@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+.tools/
+*.tsbuildinfo
+npm-debug.log*
