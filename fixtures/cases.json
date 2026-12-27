@@ -1,0 +1,10 @@
+[
+ {"name":"shared reads","calls":[["a",["x"],[]],["b",["x"],[]]],"expected":[0,2,0]},
+ {"name":"read writer read","calls":[["a",["x"],[]],["b",[],["x"]],["c",["x"],[]]],"expected":[2,0,1]},
+ {"name":"two reasons one edge","calls":[["a",["x"],["y"]],["b",["y"],["x"]]],"expected":[1,0,2]},
+ {"name":"duplicate key and mixed mode","calls":[["a",["x"],["x","x"]],["b",["x"],[]]],"expected":[1,0,1]},
+ {"name":"distinct namespaces","calls":[["a",[],["contractA/key"]],["b",[],["contractB/key"]]],"expected":[0,2,0]},
+ {"name":"scheduler puzzle","calls":[["A",[],["X"]],["B",[],["Y"]],["C",[],["X","Z"]],["D",[],["Y","Z"]]],"expected":[3,0,3]},
+ {"name":"single","calls":[["a",[],["x"]]],"expected":[0,1,0]},
+ {"name":"empty","calls":[],"expected":[0,0,0]}
+]
