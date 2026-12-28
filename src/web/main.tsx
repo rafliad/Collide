@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Database,
@@ -10,6 +10,7 @@ import {
   Activity,
   CircleHelp,
   Layers3,
+  Puzzle as PuzzleIcon,
 } from 'lucide-react'
 import fixture from '../../fixtures/ledger.json' with { type: 'json' }
 import { excludeKey } from '../core/index.js'
@@ -20,6 +21,7 @@ import { load, type Model, type Selection } from './model.js'
 import '@fontsource-variable/inter'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './style.css'
+import { Puzzle } from './Puzzle.js'
 
 const example = load(fixture)
 
@@ -217,6 +219,15 @@ function Workspace({ model }: { model: Model }) {
 }
 
 function App() {
+  const [playing, setPlaying] = useState(location.hash === '#puzzle')
+  useEffect(() => {
+    function navigate() {
+      setPlaying(location.hash === '#puzzle')
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
   const { model, revision, live, field, edit, busy, problem, request, apply } = useLedger(example)
   const batch = model?.batch
   const synthetic = batch?.kind === 'synthetic'
@@ -229,10 +240,25 @@ function App() {
             <Layers3 />
             COLLIDE<span>Soroban profiler</span>
           </div>
-          <button onClick={() => help.current?.showModal()}>
-            <CircleHelp />
-            Guide
-          </button>
+          <nav className="actions">
+            <a className="switch-view" href={playing ? '#profiler' : '#puzzle'}>
+              {playing ? (
+                <>
+                  <Activity />
+                  Profiler
+                </>
+              ) : (
+                <>
+                  <PuzzleIcon />
+                  Puzzle
+                </>
+              )}
+            </a>
+            <button hidden={playing} onClick={() => help.current?.showModal()}>
+              <CircleHelp />
+              Guide
+            </button>
+          </nav>
         </div>
       </header>
       <dialog aria-label="Guide" ref={help}>
@@ -255,7 +281,8 @@ function App() {
           latency.
         </p>
       </dialog>
-      <main className="wrap">
+      {playing && <Puzzle />}
+      <main className="wrap" hidden={playing}>
         <div className="between heading">
           <h1>Potential footprint conflicts</h1>
           <div className="actions">

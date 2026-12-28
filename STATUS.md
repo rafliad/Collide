@@ -1,6 +1,6 @@
 # Delivery status
 
-P0 through P4 have local verification evidence. The first hosted pull request run and owner review are pending.
+P0 through P5 have local verification evidence. The first hosted pull request run and owner review are pending.
 
 | Phase | Implementation | Evidence / SHA | Reviewer |
 |---|---|---|---|
@@ -9,7 +9,7 @@ P0 through P4 have local verification evidence. The first hosted pull request ru
 | P2 Web | Passed | [Local checks](#p2-web) · tree `4517bce` | Pending |
 | P3 Testnet | Passed | [Live and offline checks](#p3-testnet) · tree `37960ca` | Pending |
 | P4 MCP | Passed | [Client checks](#p4-mcp) · tree `3e00386` | Pending |
-| P5 Puzzle | Optional | — | Pending |
+| P5 Puzzle | Passed | [Scheduling checks](#p5-puzzle) · tree `db9cdef` | Pending |
 | P6 Release | Pending | — | Pending |
 
 For each phase append the date, branch, tested revision, checks and their outputs, screenshots or trace paths, deviations, remaining risk and next step. Use Pending, In progress, Blocked, Passed or Skipped (P5 only). Link the PR for the final commit to avoid self-referencing commit hashes.
@@ -64,3 +64,13 @@ For each phase append the date, branch, tested revision, checks and their output
 - Synthetic and mocked live checks covered engine parity, reversed endpoint modes, pagination, the response budget, invalid IDs, oversized requests, untrusted labels, fixed upstream destinations and the optional local origin check.
 - Online `npm run smoke:mcp -- --live` first hit the 10-second Horizon timeout. Retries at 04:04 and 04:08 UTC matched ledger 6481194 with 58 eligible calls, 65 pairs, 20 isolates, 80 contested keys and seven causes on the inspected pair.
 - Testnet retention, existing Vite warnings, hosted CI and owner review remain open considerations. P5 is optional. P6 is the next required phase.
+
+## P5 Puzzle
+
+2026-12-28 · `master` · base `782ce95` · tested tree `db9cdefd67a7060582b23aef0225441b75e967d7` before this status update.
+
+- Node 24.24.0 on Windows x64. `npm run verify` passed offline, including the oracle, typecheck, lint, 37/37 tests, exact fixture comparison, TypeScript and Vite build. `npm run smoke:mcp` and `npm run smoke:web -- --puzzle-evidence` passed. No dependency changes.
+- The [390px conflict check](docs/p5/conflict.png) rejected C and D together on key Z. Browser checks also covered missing calls, duplicate prevention, removal, reset and adding a third round. Unit tests rejected excess workers, excess calls, duplicate IDs and incompatible permissions.
+- [Desktop comparison](docs/p5/solved.png) shows next-fit FIFO A+B / C / D in three rounds (4/6 slots, 67% rounded) and degree order C+B / D+A in two (4/4 slots, 100%). The [keyboard solution](docs/p5/mobile.png) placed A+D / B+C. The two-worker capacity bound proves two rounds optimal here. A separate six-call test confirms the heuristic can lose.
+- Chrome opened `http://127.0.0.1:4173/#puzzle` and returned to the original 34-call, six-pair report. The puzzle uses synthetic inputs and equal-duration rounds. It does not predict Stellar execution speed.
+- Existing Vite warnings remain. Hosted CI and owner review are pending. Next is P6 release verification, including the clean-clone rehearsal and fresh live checks.

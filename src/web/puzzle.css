@@ -1,0 +1,276 @@
+.switch-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 550;
+  color: var(--purple);
+  text-decoration: none;
+  border-radius: 7px;
+  padding: 8px;
+}
+.switch-view:hover {
+  background: var(--soft);
+}
+.switch-view svg,
+.puzzle svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.actions button[hidden] {
+  display: none;
+}
+.puzzle {
+  max-width: 1100px;
+}
+.puzzle .heading {
+  justify-content: flex-start;
+  gap: 16px;
+}
+.puzzle .heading span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--purple);
+  font-weight: 550;
+  font-size: 13px;
+}
+.puzzle p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.play {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  gap: 20px;
+  margin-top: 24px;
+  align-items: start;
+}
+.puzzle .bar button {
+  color: var(--muted);
+  font-size: 13px;
+}
+.board {
+  padding: 24px;
+}
+.tray {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.tray button {
+  border: 1px solid var(--line);
+  flex-direction: column;
+  padding: 16px 0;
+  gap: 4px;
+  background: #fafafe;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tray button[aria-pressed='true'],
+.tray button:enabled:hover {
+  border-color: var(--purple);
+  background: var(--soft);
+  color: var(--purple);
+}
+.tray button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--purple);
+}
+.tray button:disabled {
+  opacity: 1;
+  border-style: dashed;
+  background: transparent;
+}
+.tray strong {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.tray code {
+  font-weight: 600;
+  color: inherit;
+}
+.hint {
+  font-size: 13px;
+  margin: 17px 0 24px;
+}
+.round {
+  display: grid;
+  grid-template-columns: 76px 1fr 1fr;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.round > strong {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.round > strong:first-child {
+  text-align: left;
+}
+.round button {
+  height: 76px;
+  border-radius: 7px;
+  position: relative;
+  background: #faf9ff;
+  border: 1px dashed var(--muted);
+  color: var(--purple);
+}
+.round .slot:enabled:hover {
+  border-color: var(--purple);
+  background: var(--soft);
+}
+.round .placed {
+  background: var(--purple);
+  border: 0;
+  color: white;
+  font-size: 21px;
+}
+.round .placed:hover {
+  background: #4425a9;
+}
+.placed svg {
+  position: absolute;
+  right: 12px;
+}
+.feedback {
+  margin: 18px 0;
+  min-height: 46px;
+  display: grid;
+  align-items: center;
+  color: var(--muted);
+}
+.feedback div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+}
+.invalid {
+  color: #93263d;
+  background: #fff1f4;
+}
+.valid {
+  color: #125c54;
+  background: #dbf5f2;
+}
+.board .primary {
+  width: auto;
+  padding-inline: 18px;
+}
+.strategy,
+.bound {
+  padding: 18px 22px;
+}
+.strategy {
+  border-bottom: 1px solid var(--line);
+}
+.strategy h3 {
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+.strategy strong {
+  font-size: 14px;
+  color: var(--purple);
+}
+.strategy p,
+.bound p {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.strategy summary {
+  color: var(--purple);
+  font-weight: 540;
+  font-size: 13px;
+  padding: 8px 0 0;
+}
+.strategy details .between {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.occupancy {
+  display: flex;
+  gap: 5px;
+  margin: 11px 0 4px;
+}
+.occupancy span {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+}
+.occupancy i {
+  height: 10px;
+  flex: 1;
+  background: var(--line);
+  border-radius: 2px;
+}
+.occupancy .filled {
+  background: var(--purple);
+}
+.bound {
+  background: #f8f7ff;
+}
+.puzzle footer {
+  max-width: 78ch;
+  line-height: 1.65;
+}
+@media (max-width: 850px) {
+  .play {
+    grid-template-columns: 1fr;
+    margin-top: 16px;
+  }
+  .puzzle .heading {
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: row;
+    gap: 6px;
+  }
+}
+@media (max-width: 600px) {
+  .board,
+  .strategy,
+  .bound {
+    padding: 14px;
+  }
+  .tray {
+    gap: 6px;
+  }
+  .tray button {
+    padding: 10px 0;
+    font-size: 12px;
+  }
+  .tray code {
+    display: block;
+    font-size: 12px;
+  }
+  .round {
+    grid-template-columns: 56px 1fr 1fr;
+    gap: 8px;
+  }
+  .round button {
+    height: 56px;
+  }
+  .placed svg {
+    right: 6px;
+  }
+  .feedback {
+    font-size: 13px;
+    margin: 12px 0;
+  }
+  .board .primary {
+    padding-inline: 10px;
+  }
+  .board .between {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .puzzle .heading span {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .puzzle .heading h1 {
+    font-size: 21px;
+  }
+}

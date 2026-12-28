@@ -25,7 +25,7 @@ export function useLedger(example: Model) {
       : model === example
         ? '?example=' + example.batch.ledger
         : ''
-    history.replaceState(null, '', '/' + query)
+    history.replaceState(null, '', '/' + query + location.hash)
   }
 
   async function request(input?: string) {

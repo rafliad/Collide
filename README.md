@@ -5,8 +5,8 @@ contract calls request access to the same ledger entry. A shared key with at
 least one writer indicates a potential conflict. It does not prove a value
 changed or measure time lost.
 
-**P4** provides a local web inspector and two read-only MCP tools backed by
-one TypeScript engine, offline decoder and live Testnet adapter.
+**P5** includes a local web inspector, a synthetic scheduling puzzle and two
+read-only MCP tools backed by one TypeScript engine, offline decoder and live Testnet adapter.
 See [STATUS.md](STATUS.md) for verification results.
 
 ## Verify a fresh checkout
@@ -51,6 +51,35 @@ the data, SDK and fonts. For development use `npm run dev`.
 3. Use **Import JSON** to choose a file or paste a batch from the
    [input examples](docs/03-interfaces.md). Invalid input leaves the previous
    report intact. **Reset example** returns to the bundled ledger.
+
+## Try the scheduling puzzle
+
+With the demo running, open [Puzzle](http://127.0.0.1:4173/#puzzle) or choose
+**Puzzle** in the header. This exercise uses four synthetic calls. The
+profiler keeps its current report while you play.
+
+1. Select C, then an empty worker slot in round one. Try D in the other slot.
+   Both write Z, so the board rejects D and explains the conflict.
+2. Choose **Start over**. Place all four calls once. Use clicks or Tab and
+   Enter or Space. Select a placed call to remove it. **Add round** lets you
+   try longer schedules. Only occupied rounds count.
+3. Compare the score with next-fit FIFO and the degree heuristic. Expand
+   either strategy to see its assignments. The model assumes equal durations
+   and identical workers. Utilization is occupied slots divided by available
+   slots. These scores describe the exercise and cannot predict Stellar throughput.
+
+<details>
+<summary>Solution and lower bound</summary>
+
+A and D can share round one, then B and C can share round two. With four
+calls and two workers, the capacity bound is ⌈4 / 2⌉ = 2 rounds. This
+schedule reaches it. Next-fit FIFO places A and B together, then C alone
+and D alone. See the [scored board](docs/p5/solved.png).
+
+</details>
+
+Run `npm run smoke:web -- --puzzle-evidence` after a build to regenerate the
+desktop and mobile screenshots.
 
 ## Inspect a recent Testnet ledger
 
