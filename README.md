@@ -73,6 +73,16 @@ the inspector adds a distinguishing fragment or shows the full key.
 Expanding or copying always gives the original Base64 key. Try the
 [second example](fixtures/testnet-6481194.json) to inspect 80 distinct keys.
 
+## Compare two voting contracts
+
+Open **Import JSON** and load [one counter](experiments/voting/examples/global.json)
+and then [four counters](experiments/voting/examples/partitioned.json).
+The same 100 synthetic voters produced 4,950 and 1,200 conflicting pairs
+respectively. Inspect `vote000` and `vote001` to see why their counters
+no longer overlap. The [local Wasm experiment](experiments/voting/README.md)
+tracks changed application keys with mocked authorization. These examples
+are separate from the recorded Testnet inputs. Rust is optional for replay.
+
 ## Try the scheduling puzzle
 
 With the demo running, open [Puzzle](http://127.0.0.1:4173/#puzzle) or choose

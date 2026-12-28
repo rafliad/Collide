@@ -132,6 +132,17 @@ try {
   }
   console.log('80 unique keys, four clipboard checks and stable exclusions passed at 390px.')
   await page.setViewportSize({ width: 1440, height: 1000 })
+  for (const [layout, pairs, keys] of [['global', 4950, 1], ['partitioned', 1200, 4]]) {
+    await button('Import JSON').click()
+    await page.getByLabel('Choose JSON file').setInputFiles('experiments/voting/examples/' + layout + '.json')
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    await metrics([100, pairs, 0, keys])
+    assert.match(await page.locator('.source').innerText(), /synthetic/i)
+    await button('Exclude key').click()
+    await metrics([100, pairs - pairs / keys, 100 / keys, keys - 1])
+    await button('Reset').click()
+    await metrics([100, pairs, 0, keys])
+  }
   const paste = async (calls) => {
     await button('Import JSON').click()
     await page.getByLabel('Batch JSON').fill(JSON.stringify({ kind: 'synthetic', calls }))

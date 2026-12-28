@@ -92,3 +92,11 @@ For each phase append the date, branch, tested revision, checks and their output
 - R2 · [Before](docs/review/before.png) and [after](docs/review/after.png) at 390px on ledger 6481194. Unique visible identifiers increased from 78 to 80. `npm run smoke:web -- --review-evidence` checked all four affected keys against their full copied values and verified stable identifiers through exclusion/reset.
 - R3 · `npm run smoke:mcp` passed without proxy settings, including environment allowlist assertions. A temporary loopback CONNECT proxy restricted to Horizon recorded one tunnel from the live script at 10:04 UTC. Summary and pair inspection matched 6481194 (58 calls, 65 pairs, 20 isolates, 80 contested keys, seven causes). No private CA was required.
 - R4 · Updated the submission draft. Node 24.24.0 `npm run verify` passed 37 tests, the complete fixture comparison and build with existing Vite warnings. No engine change. Final clean checkout, hosted CI, license, organizer response and owner approval are tracked separately.
+
+## P5.5 Controlled voting comparison
+
+2026-12-28 · [Reproduction and example inputs](experiments/voting/README.md) · local experiment passed. No deployment or Testnet votes. Reviewer approval pending.
+
+- Rust 1.99.1, Stellar CLI and Soroban SDK 30.1.0. Direct Cargo Wasm compilation required the Stellar CLI. Initial snapshot assertions exposed one temporary authorization nonce per vote plus one at Wasm registration. The test now checks them separately and retains all other differences.
+- `node experiments/voting/run.mjs` built and ran both Wasm variants in the SDK host, then repeated with Cargo offline. Regenerated batches and all 104 aliases matched. Each variant accepted the same 100 synthetic voters for candidate 7 and rejected 200 duplicates. Authorization was mocked. `cargo fmt --check` and Oxlint passed.
+- One shared counter produced 4,950 conflicting pairs. Four counters with 25 writers each produced 1,200. The full keys identify the shared count for vote000 / vote001 in the global layout and vote000 / vote004 in the partitioned layout. `npm run smoke:web` verified both imports, exclusion and reset. These are application state changes in a local experiment, without network or throughput claims.
