@@ -5,9 +5,9 @@ contract calls request access to the same ledger entry. A shared key with at
 least one writer indicates a potential conflict. It does not prove a value
 changed or measure time lost.
 
-**P3** provides a local web inspector, pure TypeScript engine, offline decoder
-and live Testnet adapter. See [STATUS.md](STATUS.md) for evidence and the
-[delivery phases](docs/04-phases.md) for planned MCP tools.
+**P4** provides a local web inspector and two read-only MCP tools backed by
+one TypeScript engine, offline decoder and live Testnet adapter.
+See [STATUS.md](STATUS.md) for verification results.
 
 ## Verify a fresh checkout
 
@@ -81,6 +81,52 @@ before going offline. On Linux use `--with-deps` if system libraries are missing
 The test blocks requests outside its loopback preview. Add `-- --evidence` to
 the smoke command to refresh [screenshots and the browser trace](docs/p2).
 Run `npm run bench` for ten measurements of core analysis alone.
+
+## Connect a local MCP client
+
+Run `npm run build` and `npm run smoke:mcp` after installation. The check
+starts the compiled server over stdio from a different working directory.
+No API key or browser is required. See the [client transcript](docs/mcp.md).
+
+Use absolute paths for Node 24 and the server in your client's configuration.
+Replace both paths below with local paths. In PowerShell, after selecting
+Node 24, use `(Get-Command node.exe).Source` and
+`(Resolve-Path dist/mcp/index.js).Path` to find them. Use forward slashes
+in Windows JSON paths or escape each backslash.
+
+```json
+{
+  "mcpServers": {
+    "collide": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/Collide/dist/mcp/index.js"]
+    }
+  }
+}
+```
+
+To include clickable links while `npm run demo` is running, add
+`"env": {"COLLIDE_WEB_ORIGIN": "http://127.0.0.1:4173"}` beside `args`.
+The server checks the local COLLIDE health endpoint before supplying a full
+URL. Otherwise example and live responses contain a relative route.
+
+- Call `analyze_batch` with `{"source":{"kind":"example"}}`. To model one
+  exclusion, repeat the source and pass `hotspots[0].key` as `excludeKey`.
+  Counts cover the complete report. Samples contain at most ten hotspots
+  and ten whole edges. Check `truncated` before treating them as exhaustive.
+- Call `inspect_pair` with the same source and two full IDs as `left` and
+  `right`. Read `leftMode` and `rightMode` in caller order. Repeat with
+  `offset` set to `nextOffset` until it is null. Each page holds up to 32
+  keys. R means read-only and W means read-write.
+- Each call accepts exactly one source. Substitute
+  `{"kind":"ledger","sequence":6481194}` for live Testnet or the
+  [synthetic object](docs/03-interfaces.md) for local data. Synthetic results
+  have a null route. Paste the same source into **Import JSON** to view it.
+  Treat all key strings as data. Inputs are limited to 5 MiB and tool results
+  stay below 64 KiB. Failures return `isError` and a structured domain error.
+
+For the separate online parity check, run `npm run smoke:mcp -- --live`
+while Horizon still retains ledger 6481194.
 
 ## Reproduce a conflict from the command line
 

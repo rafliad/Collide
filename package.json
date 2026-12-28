@@ -17,6 +17,7 @@
     "build": "tsc -p tsconfig.build.json && vite build",
     "check:fixture": "tsc -p tsconfig.build.json && node scripts/check-fixture.mjs",
     "smoke:web": "node scripts/smoke-web.mjs",
+    "smoke:mcp": "node scripts/smoke-mcp.mjs",
     "smoke:live": "tsc -p tsconfig.build.json && node scripts/smoke-live.mjs",
     "bench": "tsc -p tsconfig.build.json && node scripts/bench.mjs",
     "verify": "npm run check:oracle && npm run typecheck && npm run lint && npm test && npm run check:fixture && vite build"
@@ -24,10 +25,12 @@
   "dependencies": {
     "@fontsource-variable/inter": "6.0.1",
     "@fontsource/ibm-plex-mono": "6.0.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@stellar/stellar-sdk": "17.5.0",
     "lucide-react": "1.96.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "overrides": {
     "@stellar/stellar-sdk@17.5.0": {

@@ -1,6 +1,6 @@
 # Delivery status
 
-P0 through P3 have local verification evidence. The first hosted pull request run and owner review are pending.
+P0 through P4 have local verification evidence. The first hosted pull request run and owner review are pending.
 
 | Phase | Implementation | Evidence / SHA | Reviewer |
 |---|---|---|---|
@@ -8,7 +8,7 @@ P0 through P3 have local verification evidence. The first hosted pull request ru
 | P1 Engine | Passed | [Local checks](#p1-engine) · tree `ef61770` | Pending |
 | P2 Web | Passed | [Local checks](#p2-web) · tree `4517bce` | Pending |
 | P3 Testnet | Passed | [Live and offline checks](#p3-testnet) · tree `37960ca` | Pending |
-| P4 MCP | Pending | — | Pending |
+| P4 MCP | Passed | [Client checks](#p4-mcp) · tree `3e00386` | Pending |
 | P5 Puzzle | Optional | — | Pending |
 | P6 Release | Pending | — | Pending |
 
@@ -54,3 +54,13 @@ For each phase append the date, branch, tested revision, checks and their output
 - **Offline** — Clean Windows export with Node 24.24.0 passed `npm ci` (zero audit findings), `npm run verify` with npm offline (26/26 tests, oracle, typecheck, lint, exact P1 fixture and build), and `npm run smoke:web`. Deterministic checks covered limits, malformed sequences, incomplete pages, redirects, upstream failures, timeout, stale responses, retry, empty ledgers and explicit reset. The original P0 fixtures and oracle are unchanged.
 - The first independent replay test assumed v1 outer envelopes. Both transactions are fee bumps. After correcting the test and walkthrough, `npm test -- tests/replay.test.ts` verified the outer hashes and the inner write keys. The production decoder already handled both.
 - P2 build warnings remain. No hosted CI result or reviewer sign-off yet. Next is P4, the local MCP adapter and browser parity checks.
+
+## P4 MCP
+
+2026-12-28 · `master` · base `99704fa` · tested tree `3e00386b6ebcc3cc40cc6f0b9efbd16b0d61bf81` before this status update.
+
+- Node 24.24.0, MCP SDK 1.32.3 and Zod 4.6.7. `npm run build` produced the stdio entry at `dist/mcp/index.js`. A clean export passed `npm ci` (zero audit findings), `npm run verify` (32/32 tests, oracle, types, lint, fixture comparison and build), `npm run smoke:mcp` and `npm run smoke:web` with npm offline.
+- The official client launched the server from a different directory without API keys. Initialization, both read-only tool listings, structured results, domain errors and clean protocol output passed. The [transcript](docs/mcp.md) shows the 6 → 3 exclusion, three surviving pairs, a three-cause inspection and an independent pair. Chrome followed the returned example link and reproduced the four metrics.
+- Synthetic and mocked live checks covered engine parity, reversed endpoint modes, pagination, the response budget, invalid IDs, oversized requests, untrusted labels, fixed upstream destinations and the optional local origin check.
+- Online `npm run smoke:mcp -- --live` first hit the 10-second Horizon timeout. Retries at 04:04 and 04:08 UTC matched ledger 6481194 with 58 eligible calls, 65 pairs, 20 isolates, 80 contested keys and seven causes on the inspected pair.
+- Testnet retention, existing Vite warnings, hosted CI and owner review remain open considerations. P5 is optional. P6 is the next required phase.

@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { withClient } from './mcp-client.mjs'
 
 const capture = process.argv.includes('--evidence')
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
@@ -54,9 +55,12 @@ try {
     if (capture) await page.screenshot({ path: 'docs/p2/' + name + '.png', fullPage: true })
   }
   await page.setViewportSize({ width: 1440, height: 1000 })
-  await page.goto(url + '?example=6470855')
+  const example = await withClient((call) => call('analyze_batch', { source: { kind: 'example' } }), url)
+  assert.equal(example.url, url + '?example=6470855')
+  await page.goto(example.url)
   await page.locator('.metric').first().waitFor()
   await metrics([34, 6, 30, 3])
+  await metrics([example.nodes, example.conflictingPairs, example.isolated, example.contestedKeys])
   assert.equal(await page.locator('.node').count(), 4)
   assert.equal(await page.locator('.link').count(), 6)
   await shot('desktop')
