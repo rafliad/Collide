@@ -1,6 +1,6 @@
 # Delivery status
 
-P0 through P5 have local verification evidence. The first hosted pull request run and owner review are pending.
+P0 through P5 passed local checks. P6 technical rehearsal passed. Licensing and submission eligibility remain open. Hosted CI and owner review are pending.
 
 | Phase | Implementation | Evidence / SHA | Reviewer |
 |---|---|---|---|
@@ -10,7 +10,7 @@ P0 through P5 have local verification evidence. The first hosted pull request ru
 | P3 Testnet | Passed | [Live and offline checks](#p3-testnet) · tree `37960ca` | Pending |
 | P4 MCP | Passed | [Client checks](#p4-mcp) · tree `3e00386` | Pending |
 | P5 Puzzle | Passed | [Scheduling checks](#p5-puzzle) · tree `db9cdef` | Pending |
-| P6 Release | Pending | — | Pending |
+| P6 Release | In progress | [Release rehearsal](#p6-release) · runtime `d59b36a` | Pending |
 
 For each phase append the date, branch, tested revision, checks and their outputs, screenshots or trace paths, deviations, remaining risk and next step. Use Pending, In progress, Blocked, Passed or Skipped (P5 only). Link the PR for the final commit to avoid self-referencing commit hashes.
 
@@ -74,3 +74,13 @@ For each phase append the date, branch, tested revision, checks and their output
 - [Desktop comparison](docs/p5/solved.png) shows next-fit FIFO A+B / C / D in three rounds (4/6 slots, 67% rounded) and degree order C+B / D+A in two (4/4 slots, 100%). The [keyboard solution](docs/p5/mobile.png) placed A+D / B+C. The two-worker capacity bound proves two rounds optimal here. A separate six-call test confirms the heuristic can lose.
 - Chrome opened `http://127.0.0.1:4173/#puzzle` and returned to the original 34-call, six-pair report. The puzzle uses synthetic inputs and equal-duration rounds. It does not predict Stellar execution speed.
 - Existing Vite warnings remain. Hosted CI and owner review are pending. Next is P6 release verification, including the clean-clone rehearsal and fresh live checks.
+
+## P6 Release
+
+2026-12-28 · `master` · clean local clone of `d59b36accc5515f5b4cee01960b18910d9304df5` on Windows x64 with Node 24.24.0. P6 changes only documentation, notices and evidence.
+
+- **Installation** began with no node_modules. `npm ci` installed 178 packages and reported zero vulnerabilities.
+- **Offline rehearsal** with npm offline mode after installation. `npm run verify` passed the independent oracle, strict types, lint, 37 tests in seven files, compiled fixture comparison and production build. Vite warned about a 646.59 kB JS chunk and Lucide directives. `npm run smoke:mcp` passed stdio checks. `npm run smoke:web` passed desktop, mobile, keyboard, import, dense graph, exclusion, reset and puzzle checks with external browser requests blocked.
+- **Demo** started with `npm run demo` on loopback port 4173. A paced automated Chrome run allowed only this origin. From navigation after startup, the [three-key pair](docs/p6/pair.png) appeared at 5.24 s, [Balance exclusion](docs/p6/excluded.png) at 15.35 s and the two surviving Reserve causes at 21.07 s. Reset finished at **26.29 s**. Calls / pairs / isolates / keys went from 34 / 6 / 30 / 3 to 34 / 3 / 31 / 2 and back. See [timings](docs/p6/timing.json) and [silent screenshot sequence](docs/p6/walkthrough.mp4). This measures scripted interactions with reading pauses, excluding build and server startup.
+- **Online checks** ran separately. At 09:43:57 UTC `npm run smoke:live` observed [ledger 6485474](https://horizon-testnet.stellar.org/ledgers/6485474/transactions?limit=200&include_failed=true&order=asc). Of 42 transactions, one failed, 15 were out of scope and 26 were eligible, with 29 pairs, 16 isolates and 30 contested keys. At 09:44:10 UTC `npm run smoke:mcp -- --live` matched ledger 6481194 with 58 calls, 65 pairs, 20 isolates, 80 contested keys and seven causes on the inspected pair. Testnet history can expire.
+- **Release decision** remains pending. The [submission draft](docs/submission.md) covers event requirements and ownership of observed data. The owner deferred the project license. Check redistribution rights, individual eligibility and organizer acceptance of read-only evidence before submission. The GitHub repo is public but these commits remain local. No hosted CI URL, publication or submission.

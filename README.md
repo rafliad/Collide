@@ -5,9 +5,25 @@ contract calls request access to the same ledger entry. A shared key with at
 least one writer indicates a potential conflict. It does not prove a value
 changed or measure time lost.
 
-**P5** includes a local web inspector, a synthetic scheduling puzzle and two
-read-only MCP tools backed by one TypeScript engine, offline decoder and live Testnet adapter.
-See [STATUS.md](STATUS.md) for verification results.
+**Four calls share a Balance entry. Why do three pairs still conflict when
+you ignore it?** In Testnet ledger 6470855, three of the calls also request
+write access to two distinct Reserve entries. Inspect the keys yourself in
+the [local demo](#how-to-run) or see the [walkthrough](docs/submission.md).
+
+## How to run
+
+Use Node.js 24 from the repository root. No environment variables, wallet,
+credentials or deployed services are required.
+
+```sh
+npm ci
+npm run demo
+```
+
+Open the [recorded example](http://127.0.0.1:4173/?example=6470855).
+Select a **3** on the graph, then **Balance → Exclude key**. The pair count
+drops from six to three. Inspect a surviving pair and press **Reset**.
+Only live lookups need network access after installation.
 
 ## Verify a fresh checkout
 
@@ -163,7 +179,9 @@ Run `npm run check:fixture`. It builds the project, checks every sorted edge
 and cause, and prints the three surviving pairs and one full permission trace.
 
 1. Find records 35 and 30 (zero-based) in [ledger.json](fixtures/ledger.json).
-   Their hashes start with `91291664` and `d032b638`.
+   These outer hashes identify observed transactions submitted by other Testnet participants.
+   - `9129166465d75f992fd55f942d25f8e7ab0c03b2064ede0a5316771d9f1a2488`
+   - `d032b638e13b54972cb02c32bcf35d1ab94d751b77acc19108b674c4cf65c0ad`
 2. [decodeBatch](src/stellar/decode.ts) decodes each `envelope_xdr` on Testnet,
    checks the outer hash, and reads `v1.tx.ext.sorobanData.resources.footprint`.
    Both `readWrite` arrays contain Reserve entries at positions 2 and 3 and
@@ -194,5 +212,23 @@ explains why ignoring one shared Balance key leaves three pairs.
   recorded input. [Eight synthetic cases](fixtures/cases.json) cover small
   workloads separately. The [oracle](checks/oracle.cjs) is for verification only.
   Review changes to the fixtures and their provenance independently.
-- The supplied data pack specifies no separate fixture license. The project
-  license and any redistribution notices await owner review before release.
+
+## Scope and event work
+
+Import either a Testnet object with `network`, `ledger` and `records`
+(`hash`, `successful`, `envelope_xdr`), or a synthetic object with
+`kind: "synthetic"` and `calls` (`id`, `readOnly`, `readWrite`).
+See [valid examples](docs/03-interfaces.md). The profiler considers successful
+host function invocations within one batch. A matching hash checks envelope
+consistency. It cannot establish ledger inclusion. Ignoring a key models a
+hypothesis and cannot establish that a contract change would be safe.
+
+The starting pack supplied the spec, fixtures, expected data and oracle.
+During Full Orbit, the December 27–28 commits added the build and tests,
+TypeScript engine, decoder, React inspector, live Horizon adapter, two MCP
+tools and synthetic scheduling puzzle. See [verification evidence](STATUS.md).
+COLLIDE reads Testnet and never creates, signs or submits transactions.
+
+The owner has deferred licensing the original code. See [third-party
+notices](THIRD-PARTY-NOTICES.txt) for direct dependencies. The supplied
+data pack specifies no separate fixture license. Redistribution review is pending.
