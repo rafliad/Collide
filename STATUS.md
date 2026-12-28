@@ -1,12 +1,12 @@
 # Delivery status
 
-P0 and P1 have local verification evidence. The first hosted pull request run and independent review are pending.
+P0 through P2 have local verification evidence. The first hosted pull request run and owner review are pending.
 
 | Phase | Implementation | Evidence / SHA | Reviewer |
 |---|---|---|---|
 | P0 Setup | Passed | [Local checks](#p0-setup) · tree `2919e7d` | Pending |
 | P1 Engine | Passed | [Local checks](#p1-engine) · tree `ef61770` | Pending |
-| P2 Web | Pending | — | Pending |
+| P2 Web | Passed | [Local checks](#p2-web) · tree `4517bce` | Pending |
 | P3 Testnet | Pending | — | Pending |
 | P4 MCP | Pending | — | Pending |
 | P5 Puzzle | Optional | — | Pending |
@@ -33,3 +33,14 @@ For each phase append the date, branch, tested revision, checks and their output
 - [Pair trace](README.md#reproduce-a-conflict-offline) covers records 35 and 30. Removing Balance from the model leaves three pairs and 31 isolates. Each surviving pair shares two distinct Reserve writes. Reset reproduced the original report exactly.
 - All eight micro cases and 100 seeded comparisons (seed 6470855) passed, including reversed order and mixed modes. The 100-call global counter produced 4,950 pairs versus 1,200 across four partitions. The 119,400-reason input was rejected. Tests also cover fee bumps, missing footprints, malformed batches, duplicate IDs, key identity and exclusions.
 - The findings concern declared access. Browser compatibility and live network behavior remain untested at this phase. Next is P2, the offline web inspector. Allow about five focused hours for P2 and 13 more for P3, P4 and P6, excluding the optional puzzle.
+
+## P2 Web
+
+2026-12-28 · `master` · base `95fc36f` · tested tree `4517bceaebffb3c420ddd8233ea4c21569eae95b` before this status update.
+
+- A clean export passed `npm ci` (92 packages installed, zero audit findings), `npm run verify` with npm offline (oracle, strict types, lint, 20/20 tests, exact fixture comparison, Vite build) and `npm run smoke:web`. Chrome 159 ran the built site with all requests outside the loopback preview blocked.
+- `npm run demo` initially served the wrong directory. After sharing the Vite configuration with the test preview, Chrome opened `/?example=6470855` on 127.0.0.1 port 4173 and displayed 34 eligible, 6 pairs, 30 isolated and 3 contested keys.
+- [Desktop](docs/p2/desktop.png) and [390px](docs/p2/mobile.png) checks covered graph and keyboard table selection, expanding isolates, [pair permissions and copying a full hash](docs/p2/pair.png), [exclusion](docs/p2/excluded.png) and [reset](docs/p2/reset.png). The [browser trace](docs/p2/trace.json) records the rendered state at each step. Excluding Balance keeps A, C and D connected through both Reserve keys. Reset restores all six pairs.
+- The browser test also exercised a two-call synthetic import, invalid file recovery, empty and read-only batches, escaped markup, and pagination and neighborhood selection with 4,950 edges.
+- `npm run bench` measured a **5.15 ms median** over 10 core-only runs with 100 calls sharing a counter (4,950 pairs). Intel Core i7-13620H, Windows x64, Node 24.24.0. Target below 500 ms.
+- Vite warned about the JS chunk exceeding 500 kB and Lucide's client directives. No browser errors occurred in the smoke run. Hosted CI and other browser engines remain unverified. Next is P3, bounded read-only Testnet ingestion.

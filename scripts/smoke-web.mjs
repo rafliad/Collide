@@ -1,0 +1,143 @@
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+
+const capture = process.argv.includes('--evidence')
+const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
+const url = server.resolvedUrls.local[0]
+const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+let browser
+try {
+  browser = await chromium.launch(
+    process.platform === 'win32' && existsSync(chrome) ? { executablePath: chrome } : {},
+  )
+  const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })
+  const errors = []
+  await context.route('**/*', (route) => {
+    if (route.request().url().startsWith(url)) return route.continue()
+    errors.push(route.request().url())
+    return route.abort()
+  })
+  const page = await context.newPage()
+  page.on('pageerror', (error) => {
+    errors.push(error.message)
+    console.error(error)
+  })
+  page.setDefaultTimeout(5000)
+  const button = (name) => page.getByRole('button', { name, exact: true }).first()
+  const trace = []
+  const record = async (action) => {
+    const snapshot = await page.evaluate(() => ({
+      elapsedMs: performance.now(),
+      source: document.querySelector('.source').innerText,
+      metrics: document.querySelector('.metrics').innerText,
+      notice: document.querySelector('.notice')?.innerText,
+      nodes: [...document.querySelectorAll('.node')].map((el) => [el.innerText, el.title]),
+      pairs: [...document.querySelectorAll('.cause')].map((el) => [
+        el.getAttribute('aria-label'),
+        el.innerText,
+      ]),
+      inspector: document.querySelector('#inspector').innerText,
+    }))
+    trace.push({ action, ...snapshot })
+  }
+  const metrics = async (expected) =>
+    assert.deepEqual(await page.locator('.metric strong').allTextContents(), expected.map(String))
+  const shot = async (name) => {
+    await page.evaluate(() => document.fonts.ready)
+    assert(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'Page overflow: ' + name,
+    )
+    if (capture) await page.screenshot({ path: 'docs/p2/' + name + '.png', fullPage: true })
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto(url + '?example=6470855')
+  await page.locator('.metric').first().waitFor()
+  await metrics([34, 6, 30, 3])
+  assert.equal(await page.locator('.node').count(), 4)
+  assert.equal(await page.locator('.link').count(), 6)
+  await shot('desktop')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await shot('mobile')
+  await page.locator('.isolates summary').click()
+  assert.equal(await page.locator('.isolates button').count(), 30)
+  await page.locator('.isolates summary').click()
+  await page.locator('.node').first().click()
+  await page.getByText('Call footprint').waitFor()
+  await page.locator('.cause').filter({ hasText: '3' }).first().click()
+  await page.getByText('Contributing keys (3)').waitFor()
+  assert.equal(await page.locator('.W').count(), 6)
+  await button('Copy call ID').click()
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^[a-f0-9]{64}$/)
+  await shot('pair')
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await button('Table').press('Enter')
+  await page.locator('.pairs button').first().press('Enter')
+  await page.getByText('Contributing keys (1)').waitFor()
+  await button('Graph').click()
+  await page.locator('.rank tbody button').nth(1).click()
+  assert.equal(await page.locator('.node.active').count(), 3)
+  await page.locator('.rank tbody button').first().click()
+  await record('Select first ranked key')
+  await button('Exclude key').click()
+  await metrics([34, 3, 31, 2])
+  await record('Exclude key')
+  assert.deepEqual(await page.locator('.node.active strong').allTextContents(), ['A', 'C', 'D'])
+  assert.match(trace[1].notice, /both Reserve keys/)
+  await shot('excluded')
+  await button('Reset').click()
+  await metrics([34, 6, 30, 3])
+  await record('Reset')
+  assert.deepEqual(trace[0].pairs, trace[2].pairs)
+  if (capture) await writeFile('docs/p2/trace.json', JSON.stringify(trace, null, 2) + '\n')
+  await shot('reset')
+  const paste = async (calls) => {
+    await button('Import JSON').click()
+    await page.getByLabel('Batch JSON').fill(JSON.stringify({ kind: 'synthetic', calls }))
+    await button('Analyze JSON').click()
+  }
+  const a = { id: 'A', readOnly: ['price'], readWrite: ['balance'] }
+  const b = { id: 'B', readOnly: ['balance'], readWrite: [] }
+  await paste([a, b])
+  await metrics([2, 1, 0, 1])
+  await page.locator('.cause').click()
+  assert.equal(await page.locator('.R').count(), 1)
+  assert.equal(await page.locator('.W').count(), 1)
+  await button('Import JSON').click()
+  await page.getByLabel('Choose JSON file').setInputFiles({
+    name: 'invalid.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{'),
+  })
+  await page.getByRole('alert').filter({ hasText: 'BAD_INPUT' }).waitFor()
+  await page.keyboard.press('Escape')
+  await metrics([2, 1, 0, 1])
+  await paste([])
+  await page.getByText('No eligible calls').waitFor()
+  await paste([b, { ...b, id: 'C' }])
+  await page.getByText('No overlapping writes').waitFor()
+  await paste(Array.from({ length: 100 }, (_, i) => ({ ...a, id: String(i) })))
+  await metrics([100, 4950, 0, 1])
+  assert.equal(await page.locator('.pairs tbody tr').count(), 10)
+  await button('Next page').click()
+  await page.getByText('Page 2 of 495').waitFor()
+  await page.locator('.pairs select').selectOption('1')
+  await page.getByText('Page 1 of 10').waitFor()
+  await page.setViewportSize({ width: 390, height: 844 })
+  const long = '<img src=x>'.repeat(11)
+  await paste([a, b].map((call) => ({ ...call, readWrite: [long] })))
+  assert.equal(await page.locator('img').count(), 0)
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await button('Reset example').click()
+  await metrics([34, 6, 30, 3])
+  assert.deepEqual(errors, [])
+  console.log(
+    'Browser smoke passed. Local requests only. Desktop, mobile, clipboard, keyboard, exclusion/reset, import, empty states, dense table.',
+  )
+} finally {
+  await browser?.close()
+  await server.close()
+}

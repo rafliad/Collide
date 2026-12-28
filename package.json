@@ -12,12 +12,21 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings src tests scripts",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json",
-    "check:fixture": "npm run build && node scripts/check-fixture.mjs",
-    "verify": "npm run check:oracle && npm run typecheck && npm run lint && npm test && npm run check:fixture"
+    "dev": "vite --host 127.0.0.1",
+    "demo": "npm run build && vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "build": "tsc -p tsconfig.build.json && vite build",
+    "check:fixture": "tsc -p tsconfig.build.json && node scripts/check-fixture.mjs",
+    "smoke:web": "node scripts/smoke-web.mjs",
+    "bench": "tsc -p tsconfig.build.json && node scripts/bench.mjs",
+    "verify": "npm run check:oracle && npm run typecheck && npm run lint && npm test && npm run check:fixture && vite build"
   },
   "dependencies": {
-    "@stellar/stellar-sdk": "17.5.0"
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "@stellar/stellar-sdk": "17.5.0",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "overrides": {
     "@stellar/stellar-sdk@17.5.0": {
@@ -26,8 +35,12 @@
   },
   "devDependencies": {
     "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "oxlint": "1.99.0",
+    "playwright-core": "1.66.1",
     "typescript": "7.1.2",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   }
 }

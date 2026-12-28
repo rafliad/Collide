@@ -1,4 +1,4 @@
-import { FeeBumpTransaction, Networks, TransactionBuilder, xdr } from '@stellar/stellar-sdk'
+import { FeeBumpTransaction, Networks, TransactionBuilder, type xdr } from '@stellar/stellar-sdk/base'
 import { InputError, normalize, type Call } from '../core/index.js'
 import { toHex } from './hex.js'
 

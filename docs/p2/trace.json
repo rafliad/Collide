@@ -1,0 +1,140 @@
+[
+  {
+    "action": "Select first ranked key",
+    "elapsedMs": 1118.5,
+    "source": "Recorded Testnet\nLedger 6470855\n45 received · 4 failed · 7 non-invocations",
+    "metrics": "Eligible calls\n34\nCalls included in analysis\nConflicting pairs\n6\nPairs sharing a key with a writer\nIsolated calls\n30\nCalls without conflicts\nContested keys\n3\nKeys causing at least one conflict",
+    "nodes": [
+      [
+        "A\n912916…2488",
+        "9129166465d75f992fd55f942d25f8e7ab0c03b2064ede0a5316771d9f1a2488"
+      ],
+      [
+        "B\ncbb05d…b9c9",
+        "cbb05d45bce6d41f3001a462d0717c35be96e78abf34cfc3c8138820f191b9c9"
+      ],
+      [
+        "C\nd032b6…c0ad",
+        "d032b638e13b54972cb02c32bcf35d1ab94d751b77acc19108b674c4cf65c0ad"
+      ],
+      [
+        "D\nea91e9…d2d8",
+        "ea91e9160fa58268b38cbd54fdac63a8c0b3570a20cdb570ffb95f760644d2d8"
+      ]
+    ],
+    "pairs": [
+      [
+        "Inspect pair 9129166465d75f992fd55f942d25f8e7ab0c03b2064ede0a5316771d9f1a2488 and cbb05d45bce6d41f3001a462d0717c35be96e78abf34cfc3c8138820f191b9c9",
+        "1"
+      ],
+      [
+        "Inspect pair 9129166465d75f992fd55f942d25f8e7ab0c03b2064ede0a5316771d9f1a2488 and d032b638e13b54972cb02c32bcf35d1ab94d751b77acc19108b674c4cf65c0ad",
+        "3"
+      ],
+      [
+        "Inspect pair 9129166465d75f992fd55f942d25f8e7ab0c03b2064ede0a5316771d9f1a2488 and ea91e9160fa58268b38cbd54fdac63a8c0b3570a20cdb570ffb95f760644d2d8",
+        "3"
+      ],
+      [
+        "Inspect pair cbb05d45bce6d41f3001a462d0717c35be96e78abf34cfc3c8138820f191b9c9 and d032b638e13b54972cb02c32bcf35d1ab94d751b77acc19108b674c4cf65c0ad",
+        "1"
+      ],
+      [
+        "Inspect pair cbb05d45bce6d41f3001a462d0717c35be96e78abf34cfc3c8138820f191b9c9 and ea91e9160fa58268b38cbd54fdac63a8c0b3570a20cdb570ffb95f760644d2d8",
+        "1"
+      ],
+      [
+        "Inspect pair d032b638e13b54972cb02c32bcf35d1ab94d751b77acc19108b674c4cf65c0ad and ea91e9160fa58268b38cbd54fdac63a8c0b3570a20cdb570ffb95f760644d2d8",
+        "3"
+      ]
+    ],
+    "inspector": "Inspector\nLedger key\nBalance (persistent)\ncontractData · Base64\nAAAABgA…m9RRAAAAAQ==\nAffected pairs\n6\nOnly cause\n3\nReaders / writers\n0 / 4\nExclude key\nHypothetical only. This does not change the ledger.\nCalls touching this key\nInspect call\nW · Write\ncbb05d4…8820f191b9c9\nInspect call\nW · Write\nd032b63…74c4cf65c0ad\nInspect call\nW · Write\nea91e91…5f760644d2d8\nInspect call\nW · Write\n9129166…771d9f1a2488"
+  },
+  {
+    "action": "Exclude key",
+    "elapsedMs": 1180.5,
+    "source": "Recorded Testnet\nLedger 6470855\n45 received · 4 failed · 7 non-invocations",
+    "metrics": "Eligible calls\n34\nCalls included in analysis\nConflicting pairs\n3\nPairs sharing a key with a writer\nIsolated calls\n31\nCalls without conflicts\nContested keys\n2\nKeys causing at least one conflict",
+    "notice": "Excluding Balance · 6 → 3 pairs (-3)\nEvery remaining pair still shares both Reserve keys.\nReset",
+    "nodes": [
+      [
+        "A\n912916…2488",
+        "9129166465d75f992fd55f942d25f8e7ab0c03b2064ede0a5316771d9f1a2488"
+      ],
+      [
+        "C\nd032b6…c0ad",
+        "d032b638e13b54972cb02c32bcf35d1ab94d751b77acc19108b674c4cf65c0ad"
+      ],
+      [
+        "D\nea91e9…d2d8",
+        "ea91e9160fa58268b38cbd54fdac63a8c0b3570a20cdb570ffb95f760644d2d8"
+      ]
+    ],
+    "pairs": [
+      [
+        "Inspect pair 9129166465d75f992fd55f942d25f8e7ab0c03b2064ede0a5316771d9f1a2488 and d032b638e13b54972cb02c32bcf35d1ab94d751b77acc19108b674c4cf65c0ad",
+        "2"
+      ],
+      [
+        "Inspect pair 9129166465d75f992fd55f942d25f8e7ab0c03b2064ede0a5316771d9f1a2488 and ea91e9160fa58268b38cbd54fdac63a8c0b3570a20cdb570ffb95f760644d2d8",
+        "2"
+      ],
+      [
+        "Inspect pair d032b638e13b54972cb02c32bcf35d1ab94d751b77acc19108b674c4cf65c0ad and ea91e9160fa58268b38cbd54fdac63a8c0b3570a20cdb570ffb95f760644d2d8",
+        "2"
+      ]
+    ],
+    "inspector": "Inspector\nLedger key\n\nOriginal permissions shown. Pair causes reflect the exclusion.\n\nBalance (persistent)\ncontractData · Base64\nAAAABgA…m9RRAAAAAQ==\nOriginal affected pairs\n6\nOriginally the only cause\n3\nReaders / writers\n0 / 4\nReset exclusion\nHypothetical only. This does not change the ledger.\nCalls touching this key\nInspect call\nW · Write\ncbb05d4…8820f191b9c9\nInspect call\nW · Write\nd032b63…74c4cf65c0ad\nInspect call\nW · Write\nea91e91…5f760644d2d8\nInspect call\nW · Write\n9129166…771d9f1a2488"
+  },
+  {
+    "action": "Reset",
+    "elapsedMs": 1368.2999999523163,
+    "source": "Recorded Testnet\nLedger 6470855\n45 received · 4 failed · 7 non-invocations",
+    "metrics": "Eligible calls\n34\nCalls included in analysis\nConflicting pairs\n6\nPairs sharing a key with a writer\nIsolated calls\n30\nCalls without conflicts\nContested keys\n3\nKeys causing at least one conflict",
+    "nodes": [
+      [
+        "A\n912916…2488",
+        "9129166465d75f992fd55f942d25f8e7ab0c03b2064ede0a5316771d9f1a2488"
+      ],
+      [
+        "B\ncbb05d…b9c9",
+        "cbb05d45bce6d41f3001a462d0717c35be96e78abf34cfc3c8138820f191b9c9"
+      ],
+      [
+        "C\nd032b6…c0ad",
+        "d032b638e13b54972cb02c32bcf35d1ab94d751b77acc19108b674c4cf65c0ad"
+      ],
+      [
+        "D\nea91e9…d2d8",
+        "ea91e9160fa58268b38cbd54fdac63a8c0b3570a20cdb570ffb95f760644d2d8"
+      ]
+    ],
+    "pairs": [
+      [
+        "Inspect pair 9129166465d75f992fd55f942d25f8e7ab0c03b2064ede0a5316771d9f1a2488 and cbb05d45bce6d41f3001a462d0717c35be96e78abf34cfc3c8138820f191b9c9",
+        "1"
+      ],
+      [
+        "Inspect pair 9129166465d75f992fd55f942d25f8e7ab0c03b2064ede0a5316771d9f1a2488 and d032b638e13b54972cb02c32bcf35d1ab94d751b77acc19108b674c4cf65c0ad",
+        "3"
+      ],
+      [
+        "Inspect pair 9129166465d75f992fd55f942d25f8e7ab0c03b2064ede0a5316771d9f1a2488 and ea91e9160fa58268b38cbd54fdac63a8c0b3570a20cdb570ffb95f760644d2d8",
+        "3"
+      ],
+      [
+        "Inspect pair cbb05d45bce6d41f3001a462d0717c35be96e78abf34cfc3c8138820f191b9c9 and d032b638e13b54972cb02c32bcf35d1ab94d751b77acc19108b674c4cf65c0ad",
+        "1"
+      ],
+      [
+        "Inspect pair cbb05d45bce6d41f3001a462d0717c35be96e78abf34cfc3c8138820f191b9c9 and ea91e9160fa58268b38cbd54fdac63a8c0b3570a20cdb570ffb95f760644d2d8",
+        "1"
+      ],
+      [
+        "Inspect pair d032b638e13b54972cb02c32bcf35d1ab94d751b77acc19108b674c4cf65c0ad and ea91e9160fa58268b38cbd54fdac63a8c0b3570a20cdb570ffb95f760644d2d8",
+        "3"
+      ]
+    ],
+    "inspector": "Inspector\nLedger key\nBalance (persistent)\ncontractData · Base64\nAAAABgA…m9RRAAAAAQ==\nAffected pairs\n6\nOnly cause\n3\nReaders / writers\n0 / 4\nExclude key\nHypothetical only. This does not change the ledger.\nCalls touching this key\nInspect call\nW · Write\ncbb05d4…8820f191b9c9\nInspect call\nW · Write\nd032b63…74c4cf65c0ad\nInspect call\nW · Write\nea91e91…5f760644d2d8\nInspect call\nW · Write\n9129166…771d9f1a2488"
+  }
+]

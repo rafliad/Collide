@@ -5,8 +5,8 @@ contract calls request access to the same ledger entry. A shared key with at
 least one writer indicates a potential conflict. It does not prove a value
 changed or measure time lost.
 
-**P1** provides a pure TypeScript engine and offline Testnet decoder. The web
-inspector, live Testnet adapter and local MCP tools are planned in
+**P2** provides a local web inspector, pure TypeScript engine and offline
+Testnet decoder. The live Testnet adapter and local MCP tools are planned in
 the [delivery phases](docs/04-phases.md). See [STATUS.md](STATUS.md) for evidence.
 
 ## Verify a fresh checkout
@@ -37,7 +37,32 @@ TypeScript checks, Oxlint, Vitest and a TypeScript build into `dist/`. It stops
 on the first failure. It also runs the compiled engine against the frozen
 reference. Run `npm test` for the Vitest suite alone.
 
-## Reproduce a conflict offline
+## Inspect a conflict in the browser
+
+After installation run `npm run demo`, then open the
+[recorded ledger](http://127.0.0.1:4173/?example=6470855). The build includes
+the data, SDK and fonts. For development use `npm run dev`.
+
+1. Choose a line marked **3**, or use **Table** to open a three-key pair.
+   Expand the hashes and keys to compare the two write permissions.
+2. Select **Balance** under **Contested keys** and choose **Exclude key**.
+   Six pairs become three. Each surviving pair shares both Reserve entries.
+   **Reset** restores all six.
+3. Use **Import JSON** to choose a file or paste a batch from the
+   [input examples](docs/03-interfaces.md). Invalid input leaves the previous
+   report intact. **Reset example** returns to the bundled ledger.
+
+### Browser checks
+
+Run `npm run verify` and then `npm run smoke:web`. The smoke test uses Chrome
+at its standard Windows installation path when present. Otherwise install the
+test browser once with `npx playwright-core install --only-shell chromium`
+before going offline. On Linux use `--with-deps` if system libraries are missing.
+The test blocks requests outside its loopback preview. Add `-- --evidence` to
+the smoke command to refresh [screenshots and the browser trace](docs/p2).
+Run `npm run bench` for ten measurements of core analysis alone.
+
+## Reproduce a conflict from the command line
 
 Run `npm run check:fixture`. It builds the project, checks every sorted edge
 and cause, and prints the three surviving pairs and one full permission trace.

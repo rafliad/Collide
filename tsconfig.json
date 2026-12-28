@@ -4,7 +4,8 @@
     "module": "NodeNext",
     "verbatimModuleSyntax": true,
     "resolveJsonModule": true,
-    "types": ["node"],
+    "types": ["node", "vite/client"],
+    "jsx": "react-jsx",
     "strict": true,
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true,
@@ -12,5 +13,5 @@
     "noUnusedParameters": true,
     "noEmitOnError": true
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests", "vite.config.ts"]
 }

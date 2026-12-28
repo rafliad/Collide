@@ -1,0 +1,303 @@
+import { useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import {
+  Database,
+  Upload,
+  RotateCcw,
+  KeyRound,
+  ArrowRight,
+  X,
+  Activity,
+  CircleHelp,
+  Layers3,
+} from 'lucide-react'
+import fixture from '../../fixtures/ledger.json' with { type: 'json' }
+import { excludeKey } from '../core/index.js'
+import { Conflicts } from './Conflicts.js'
+import { Inspector } from './Inspector.js'
+import { load, type Model, type Selection } from './model.js'
+import '@fontsource-variable/inter'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import './style.css'
+
+const example = load(fixture)
+
+function Importer({ apply }: { apply: (model: Model) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [text, setText] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const version = useRef(0)
+  async function parse(file?: File) {
+    const token = ++version.current
+    setBusy(true)
+    setError('')
+    try {
+      if (file && file.size > 5 * 1024 * 1024) throw new Error('LIMIT · File exceeds 5 MiB')
+      const value = file ? await file.text() : text
+      if (version.current !== token) return
+      apply(load(value))
+      dialog.current?.close()
+      setText('')
+    } catch (e) {
+      if (version.current === token) setError(e instanceof Error ? e.message : 'Could not read JSON')
+    } finally {
+      if (version.current === token) setBusy(false)
+    }
+  }
+  return (
+    <>
+      <button className="outline" onClick={() => dialog.current?.showModal()}>
+        <Upload />
+        Import JSON
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label="Import JSON"
+        onClose={() => {
+          version.current++
+          setError('')
+          setBusy(false)
+        }}
+      >
+        <div className="between">
+          <h2>Import JSON</h2>
+          <button aria-label="Close" onClick={() => dialog.current?.close()}>
+            <X />
+          </button>
+        </div>
+        <p>Choose a Testnet batch or paste a synthetic workload. Up to 5 MiB, processed locally.</p>
+        <input
+          aria-label="Choose JSON file"
+          type="file"
+          accept=".json,application/json"
+          disabled={busy}
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            if (file) void parse(file)
+            e.target.value = ''
+          }}
+        />
+        <textarea
+          aria-label="Batch JSON"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder='{"kind":"synthetic","calls":[{"id":"A","readOnly":[],"readWrite":["balance"]}]}'
+        />
+        {error && <p role="alert">{error}. Check the input and try again.</p>}
+        <button className="primary" disabled={busy || !text.trim()} onClick={() => void parse()}>
+          {busy ? 'Reading…' : 'Analyze JSON'}
+        </button>
+      </dialog>
+    </>
+  )
+}
+
+function Workspace({ model }: { model: Model }) {
+  const { original, batch, label } = model
+  const first = original.hotspots[0]?.key
+  const [selection, setSelection] = useState<Selection>(first ? { key: first } : null)
+  const [excluded, setExcluded] = useState<string>()
+  const [report, setReport] = useState(original)
+  function select(next: Selection) {
+    setSelection(next)
+    document.getElementById('inspector')?.focus({ preventScroll: true })
+    if (window.innerWidth <= 850)
+      document.getElementById('inspector')?.scrollIntoView({ block: 'start' })
+  }
+  function exclude(key?: string) {
+    setExcluded(key)
+    setReport(key ? excludeKey(batch.calls, key) : original)
+    const current = key ?? excluded
+    if (current) setSelection({ key: current })
+    window.scrollTo(0, 0)
+  }
+  const common = { model, selection, select }
+  const shared = report.hotspots.filter((h) => h.affectedPairs === report.conflictingPairs)
+  function explanation() {
+    if (!report.conflictingPairs) return 'No conflicting pairs remain.'
+    if (!shared.length) return 'Select a surviving pair to see its remaining causes.'
+    const names = shared.map((h) => label(h.key))
+    if (names.length === 2 && names[0] === names[1])
+      return 'Every remaining pair still shares both ' + names[0] + ' keys.'
+    return 'Every remaining pair still shares ' + names[0] + '.'
+  }
+  return (
+    <>
+      {excluded && (
+        <div className="notice" role="status">
+          <span>
+            Excluding <strong>{label(excluded)}</strong> · {original.conflictingPairs} →{' '}
+            {report.conflictingPairs} pairs ({report.conflictingPairs - original.conflictingPairs})<br />
+            {explanation()}
+          </span>
+          <button onClick={() => exclude()}>
+            <RotateCcw />
+            Reset
+          </button>
+        </div>
+      )}
+      <div className="metrics">
+        {[
+          ['Eligible calls', report.nodes, 'Calls included in analysis'],
+          ['Conflicting pairs', report.conflictingPairs, 'Pairs sharing a key with a writer'],
+          ['Isolated calls', report.isolated, 'Calls without conflicts'],
+          ['Contested keys', report.contestedKeys, 'Keys causing at least one conflict'],
+        ].map(([name, value, definition]) => (
+          <div key={name} className="metric">
+            <span>{name}</span>
+            <strong>{value}</strong>
+            <small>{definition}</small>
+          </div>
+        ))}
+      </div>
+      <div className="workspace">
+        <div>
+          <Conflicts key={excluded ? 'excluded' + excluded : 'original'} {...common} report={report} />
+          <section className="rank">
+            <div className="bar">
+              <h2>
+                <KeyRound />
+                Contested keys
+              </h2>
+              <small>Ranked by affected pairs</small>
+            </div>
+            {!report.hotspots.length ? (
+              <p className="pad">No contested keys in this model.</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Key</th>
+                    <th>Readers</th>
+                    <th>Writers</th>
+                    <th>Pairs</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.hotspots.map((h) => (
+                    <tr
+                      key={h.key}
+                      className={
+                        selection && 'key' in selection && selection.key === h.key ? 'chosen' : ''
+                      }
+                      onClick={() => select({ key: h.key })}
+                    >
+                      <td>
+                        <button onClick={() => select({ key: h.key })}>
+                          {label(h.key)}
+                          {batch.kind === 'testnet' && <code>{h.key.slice(-12)}</code>}
+                        </button>
+                      </td>
+                      <td>{h.readers}</td>
+                      <td>{h.writers}</td>
+                      <td>
+                        <span className="meter">
+                          <i
+                            style={{
+                              width: (100 * h.affectedPairs) / report.hotspots[0]!.affectedPairs + '%',
+                            }}
+                          />
+                        </span>
+                        {h.affectedPairs}
+                        <ArrowRight />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        </div>
+        <Inspector {...common} exclude={exclude} excluded={excluded} />
+      </div>
+    </>
+  )
+}
+
+function App() {
+  const [data, setData] = useState({ model: example, revision: 0 })
+  function apply(model: Model) {
+    setData((old) => ({ model, revision: old.revision + 1 }))
+    history.replaceState(null, '', model === example ? '/?example=' + fixture.ledger : '/')
+  }
+  const { model, revision } = data
+  const { batch } = model
+  const synthetic = batch.kind === 'synthetic'
+  const help = useRef<HTMLDialogElement>(null)
+  return (
+    <>
+      <header>
+        <div className="wrap between">
+          <div className="brand">
+            <Layers3 />
+            COLLIDE<span>Soroban profiler</span>
+          </div>
+          <button onClick={() => help.current?.showModal()}>
+            <CircleHelp />
+            Guide
+          </button>
+        </div>
+      </header>
+      <dialog aria-label="Guide" ref={help}>
+        <div className="between">
+          <h2>Reading the map</h2>
+          <button aria-label="Close" onClick={() => help.current?.close()}>
+            <X />
+          </button>
+        </div>
+        <p>
+          Each point represents a call. A line connects two calls when they share a key and at least one
+          requests write access. The number counts distinct causes.
+        </p>
+        <p>
+          Choose a line or table row to compare permissions. Expand identifiers for the full bytes.
+          Select a ranked key to highlight affected pairs and model its removal.
+        </p>
+        <p>
+          Write permission includes reading. A conflict does not prove a value changed or predict
+          latency.
+        </p>
+      </dialog>
+      <main className="wrap">
+        <div className="between heading">
+          <h1>Potential footprint conflicts</h1>
+          <div className="actions">
+            <button onClick={() => apply(example)}>
+              <RotateCcw />
+              Reset example
+            </button>
+            <Importer apply={apply} />
+          </div>
+        </div>
+        <div className="source">
+          <Database />
+          <strong>
+            {model === example
+              ? 'Recorded Testnet'
+              : synthetic
+                ? 'Synthetic import'
+                : 'Imported Testnet · Unverified'}
+          </strong>
+          {!synthetic && (
+            <details>
+              <summary>Ledger {batch.ledger}</summary>
+              <div>
+                {batch.closedAt} {batch.source || 'Source not supplied'}
+              </div>
+            </details>
+          )}
+          <span>
+            {batch.received} received · {batch.failed} failed · {batch.other} non-invocations
+          </span>
+        </div>
+        <Workspace key={revision} model={model} />
+        <footer>
+          <Activity />
+          Declared access only. Write permission does not confirm a value change or measure latency.
+        </footer>
+      </main>
+    </>
+  )
+}
+createRoot(document.getElementById('root')!).render(<App />)

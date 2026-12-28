@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T03:38:59.179Z",
+  "title": "Design System: COLLIDE",
+  "extensions": {
+    "shadows": [
+      { "name": "panel", "value": "0 2px 5px #20163704", "purpose": "Separate white panels from the page." },
+      { "name": "dialog", "value": "0 16px 60px #271b5a33", "purpose": "Lift the guide or import dialog above the report." }
+    ],
+    "motion": [
+      { "name": "button", "value": "background .15s, color .15s", "purpose": "Button state changes." }
+    ],
+    "breakpoints": [
+      { "name": "compact-table", "value": "1100px" },
+      { "name": "stack", "value": "850px" },
+      { "name": "mobile", "value": "600px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Exclude key",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Model the removal of the selected key.",
+      "html": "<button class='ds-primary'><svg aria-hidden='true' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M2 2l20 20M9 5Q17 3 22 12L20 15M16 18Q8 22 2 12L5 8M10 10a3 3 0 0 0 4 4'/></svg>Exclude key</button>",
+      "css": ".ds-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;border:0;border-radius:7px;padding:11px;background:var(--purple,#603ad6);color:white;font:550 14px/1.5 'Inter Variable',sans-serif;cursor:pointer;transition:background .15s,color .15s}.ds-primary:hover{background:#4425a9}.ds-primary:focus-visible{outline:3px solid #8d71ff;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Inspect one conflict in context",
+    "overview": "Source and metrics stay above the map and the evidence for the current selection.",
+    "keyCharacteristics": ["Tabular counts", "Expandable identifiers", "Text and shape for permissions"]
+  }
+}
