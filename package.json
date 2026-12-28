@@ -10,10 +10,11 @@
   "scripts": {
     "check:oracle": "node checks/oracle.cjs",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings src tests",
+    "lint": "oxlint --deny-warnings src tests scripts",
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
-    "verify": "npm run check:oracle && npm run typecheck && npm run lint && npm test && npm run build"
+    "check:fixture": "npm run build && node scripts/check-fixture.mjs",
+    "verify": "npm run check:oracle && npm run typecheck && npm run lint && npm test && npm run check:fixture"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"

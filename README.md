@@ -5,8 +5,8 @@ contract calls request access to the same ledger entry. A shared key with at
 least one writer indicates a potential conflict. It does not prove a value
 changed or measure time lost.
 
-**P0** provides a reproducible build and offline fixture checks. The analysis
-engine, web inspector, live Testnet adapter and local MCP tools are planned in
+**P1** provides a pure TypeScript engine and offline Testnet decoder. The web
+inspector, live Testnet adapter and local MCP tools are planned in
 the [delivery phases](docs/04-phases.md). See [STATUS.md](STATUS.md) for evidence.
 
 ## Verify a fresh checkout
@@ -34,7 +34,30 @@ npm run verify
 Use `npm.cmd` in PowerShell if script execution is restricted. Only the install
 needs network access. Verification runs the independent oracle, strict
 TypeScript checks, Oxlint, Vitest and a TypeScript build into `dist/`. It stops
-on the first failure. Run `npm test` for the sanity tests alone.
+on the first failure. It also runs the compiled engine against the frozen
+reference. Run `npm test` for the Vitest suite alone.
+
+## Reproduce a conflict offline
+
+Run `npm run check:fixture`. It builds the project, checks every sorted edge
+and cause, and prints the three surviving pairs and one full permission trace.
+
+1. Find records 35 and 30 (zero-based) in [ledger.json](fixtures/ledger.json).
+   Their hashes start with `91291664` and `d032b638`.
+2. [decodeBatch](src/stellar/decode.ts) decodes each `envelope_xdr` on Testnet,
+   checks the outer hash, and reads `v1.tx.ext.sorobanData.resources.footprint`.
+   Both `readWrite` arrays contain Reserve entries at positions 2 and 3 and
+   Balance at position 4. Compare the full Base64 keys in the command output.
+   The two Reserve entries have the same label and different serialized bytes.
+3. [analyze](src/core/index.ts) counts this pair once with three causes.
+   Four calls share Balance, but only three also share the two Reserve keys.
+   Excluding Balance leaves all three pairs among those three calls. Analyzing
+   the original calls again restores all six pairs.
+
+For programmatic use, pass a JSON string or parsed object in either
+[input format](docs/03-interfaces.md) to `decodeBatch`. Pass its `calls` to
+`analyze` or `excludeKey(calls, fullKey)`. Imported metadata is unverified.
+No requests or ledger changes occur.
 
 ## Inspect the reference data
 

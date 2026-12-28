@@ -1,11 +1,11 @@
 # Delivery status
 
-P0 has local verification evidence. The first hosted pull request run and independent review are pending.
+P0 and P1 have local verification evidence. The first hosted pull request run and independent review are pending.
 
 | Phase | Implementation | Evidence / SHA | Reviewer |
 |---|---|---|---|
 | P0 Setup | Passed | [Local checks](#p0-setup) · tree `2919e7d` | Pending |
-| P1 Engine | Pending | — | Pending |
+| P1 Engine | Passed | [Local checks](#p1-engine) · tree `ef61770` | Pending |
 | P2 Web | Pending | — | Pending |
 | P3 Testnet | Pending | — | Pending |
 | P4 MCP | Pending | — | Pending |
@@ -24,4 +24,12 @@ For each phase append the date, branch, tested revision, checks and their output
 - `npm run verify` passed offline in the workspace and with npm offline in the clean export. The oracle, strict typecheck, lint, both Vitest tests and build passed. A separate import of `dist/stellar/hex.js` confirmed the emitted code preserves leading zeroes. A temporary failing test produced exit 1 and prevented the build. It was removed before the passing runs.
 - [PR workflow](.github/workflows/verify.yml) validated with actionlint 1.7.12. It requests only `contents: read` and runs `npm ci` and `npm run verify`. Both commands ran locally with `CI=true`. No hosted Ubuntu run or reviewer sign-off yet.
 
-Next is P1. Implement the independent engine and compare every pair and cause with the reference. The current counts come from the oracle.
+## P1 Engine
+
+2026-12-28 · `master` · base `58f799b` · tested Git tree `ef6177027f5fa55c0918181cc80e86cff42b27fb` before this status update.
+
+- Node 24.24.0 and Stellar SDK 17.5.0. A clean export passed `npm ci` (82 packages, zero audit findings) and `npm run verify` with npm offline. Oracle, strict typecheck, lint, Vitest (20/20), build and compiled fixture comparison passed. The existing fixtures and oracle are unchanged.
+- `npm run check:fixture` decoded 45 records. Four failed, all 41 successful outer hashes matched, seven other transactions were excluded and 34 calls remained. The full sorted projection matched the frozen JSON after common serialization. Six pairs, 30 isolates and three contested keys.
+- [Pair trace](README.md#reproduce-a-conflict-offline) covers records 35 and 30. Removing Balance from the model leaves three pairs and 31 isolates. Each surviving pair shares two distinct Reserve writes. Reset reproduced the original report exactly.
+- All eight micro cases and 100 seeded comparisons (seed 6470855) passed, including reversed order and mixed modes. The 100-call global counter produced 4,950 pairs versus 1,200 across four partitions. The 119,400-reason input was rejected. Tests also cover fee bumps, missing footprints, malformed batches, duplicate IDs, key identity and exclusions.
+- The findings concern declared access. Browser compatibility and live network behavior remain untested at this phase. Next is P2, the offline web inspector. Allow about five focused hours for P2 and 13 more for P3, P4 and P6, excluding the optional puzzle.
