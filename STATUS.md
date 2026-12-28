@@ -1,16 +1,17 @@
 # Delivery status
 
-P0 through P5 passed local checks. P6 technical rehearsal passed. Licensing and submission eligibility remain open. Hosted CI and owner review are pending.
+P0 through P5 passed local checks. The external review of `a0606f8` requested targeted changes. The review fixes and local voting experiment await re-review. Licensing, eligibility, hosted CI and submission are separate open items.
 
 | Phase | Implementation | Evidence / SHA | Reviewer |
 |---|---|---|---|
-| P0 Setup | Passed | [Local checks](#p0-setup) · tree `2919e7d` | Pending |
-| P1 Engine | Passed | [Local checks](#p1-engine) · tree `ef61770` | Pending |
-| P2 Web | Passed | [Local checks](#p2-web) · tree `4517bce` | Pending |
-| P3 Testnet | Passed | [Live and offline checks](#p3-testnet) · tree `37960ca` | Pending |
-| P4 MCP | Passed | [Client checks](#p4-mcp) · tree `3e00386` | Pending |
-| P5 Puzzle | Passed | [Scheduling checks](#p5-puzzle) · tree `db9cdef` | Pending |
-| P6 Release | In progress | [Release rehearsal](#p6-release) · runtime `d59b36a` | Pending |
+| P0 Setup | Passed | [Local checks](#p0-setup) · tree `2919e7d` | Local pass |
+| P1 Engine | Passed | [Local checks](#p1-engine) · tree `ef61770` | Passed |
+| P2 Web | Passed | [Local checks](#p2-web) · tree `4517bce` | Revision requested (R2) |
+| P3 Testnet | Passed | [Live and offline checks](#p3-testnet) · tree `37960ca` | Passed |
+| P4 MCP | Passed | [Client checks](#p4-mcp) · tree `3e00386` | Proxy caveat (R3) |
+| P5 Puzzle | Passed | [Scheduling checks](#p5-puzzle) · tree `db9cdef` | Passed |
+| P5.5 Voting | Passed locally | [Wasm experiment](#p55-controlled-voting-comparison) · `995786a` | Pending |
+| P6 Release | In progress | [Rehearsal](#p6-release) · [review fixes](#p61-review-fixes) · [follow-up](#p62-release-recheck) | Changes requested |
 
 For each phase append the date, branch, tested revision, checks and their outputs, screenshots or trace paths, deviations, remaining risk and next step. Use Pending, In progress, Blocked, Passed or Skipped (P5 only). Link the PR for the final commit to avoid self-referencing commit hashes.
 
@@ -100,3 +101,12 @@ For each phase append the date, branch, tested revision, checks and their output
 - Rust 1.99.1, Stellar CLI and Soroban SDK 30.1.0. Direct Cargo Wasm compilation required the Stellar CLI. Initial snapshot assertions exposed one temporary authorization nonce per vote plus one at Wasm registration. The test now checks them separately and retains all other differences.
 - `node experiments/voting/run.mjs` built and ran both Wasm variants in the SDK host, then repeated with Cargo offline. Regenerated batches and all 104 aliases matched. Each variant accepted the same 100 synthetic voters for candidate 7 and rejected 200 duplicates. Authorization was mocked. `cargo fmt --check` and Oxlint passed.
 - One shared counter produced 4,950 conflicting pairs. Four counters with 25 writers each produced 1,200. The full keys identify the shared count for vote000 / vote001 in the global layout and vote000 / vote004 in the partitioned layout. `npm run smoke:web` verified both imports, exclusion and reset. These are application state changes in a local experiment, without network or throughput claims.
+
+## P6.2 Release recheck
+
+2026-12-28 · Fresh local clone of `995786a34f7a7de499dbea706b2384d1e5db4ece` with no dependencies present. This follow-up changes CI, documentation, notices and timing evidence only.
+
+- Windows x64, Node 24.24.0. `npm ci --prefer-offline --no-audit` installed 178 packages. With npm offline, `npm run verify` passed the oracle, types, lint, all 37 tests, exact fixture projection and production build. Existing Vite warnings remain. `npm run smoke:mcp` and `npm run smoke:web` passed, including both synthetic voting imports and all four formerly ambiguous keys.
+- `npm run demo` started on 127.0.0.1:4173. The [paced Chrome check](docs/review/timing.json) reached Balance exclusion at 16.79 seconds, inspected a surviving pair at 22.89 seconds and reset at 28.55 seconds after navigation. The recorded pair count went 6 → 3 → 6. The browser allowed only that local origin.
+- Separately, `npm run smoke:live` observed [Testnet ledger 6485831](https://horizon-testnet.stellar.org/ledgers/6485831/transactions?limit=200&include_failed=true&order=asc) at 10:13:40 UTC. Of 45 transactions, eight failed, 22 were outside scope and 15 were eligible. One pair shared one contested key, leaving 13 isolates. These transactions came from other participants.
+- The workflow now covers PRs and master pushes. The local YAML syntax check passed. Hosted CI evidence and reviewer approval remain pending. The [organizer question and owner checklist](docs/submission.md#owner-checklist-before-submission) remain open. No owner license selected. Registration, individual eligibility and submission unverified.

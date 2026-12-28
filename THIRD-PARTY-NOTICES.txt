@@ -1,5 +1,13 @@
 COLLIDE third-party notices
 
+Optional local voting experiment
+
+soroban-sdk 30.1.0 (Apache-2.0)
+https://github.com/stellar/rs-soroban-sdk
+The Apache License 2.0 text appears below with the Stellar JavaScript SDK.
+See experiments/voting/Cargo.lock for Rust dependency versions. The CLI
+and compiled Wasm files are not included in the repository.
+
 Direct runtime dependencies, including bundled fonts and icons. The following
 terms apply to their respective packages. No license for original COLLIDE
 code or observed Testnet records is granted by these notices. See package-lock.json
