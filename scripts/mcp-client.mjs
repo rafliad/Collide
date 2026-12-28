@@ -4,12 +4,21 @@ import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 
+export function clientEnvironment(env, origin) {
+  const names = [
+    'NODE_USE_ENV_PROXY', 'NODE_EXTRA_CA_CERTS',
+    'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', 'https_proxy', 'http_proxy', 'no_proxy',
+  ]
+  const network = Object.fromEntries(names.filter((key) => env[key] !== undefined).map((key) => [key, env[key]]))
+  return origin ? { ...network, COLLIDE_WEB_ORIGIN: origin } : network
+}
+
 export async function withClient(run, origin) {
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [fileURLToPath(new URL('../dist/mcp/index.js', import.meta.url))],
     cwd: tmpdir(),
-    env: origin ? { COLLIDE_WEB_ORIGIN: origin } : {},
+    env: clientEnvironment(process.env, origin),
   })
   const client = new Client({ name: 'collide-check', version: '1.0.0' })
   const errors = []

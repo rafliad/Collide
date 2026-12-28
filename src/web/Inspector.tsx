@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Copy, Check, PanelRight, ArrowRight, EyeOff, RotateCcw, KeyRound } from 'lucide-react'
 import type { Common, Model } from './model.js'
 
-function Value({ value, name }: { value: string; name: string }) {
+function Value({ value, name, tag }: { value: string; name: string; tag?: string | undefined }) {
   const [feedback, setFeedback] = useState('')
   async function copy() {
     try {
@@ -17,7 +17,7 @@ function Value({ value, name }: { value: string; name: string }) {
     <div className="value">
       <details>
         <summary>
-          <code>{value.length > 22 ? value.slice(0, 7) + '…' + value.slice(-12) : value}</code>
+          <code>{tag ?? (value.length > 22 ? value.slice(0, 7) + '…' + value.slice(-12) : value)}</code>
         </summary>
         <code>{value}</code>
       </details>
@@ -38,7 +38,7 @@ function FullKey({ model, value }: { model: Model; value: string }) {
   return (
     <>
       <small>{info ? info.kind + ' · Base64' : 'Synthetic key'}</small>
-      <Value value={value} name="key" />
+      <Value value={value} name="key" tag={model.tags.get(value)} />
     </>
   )
 }

@@ -130,7 +130,7 @@ function Workspace({ model }: { model: Model }) {
       {excluded && (
         <div className="notice" role="status">
           <span>
-            Excluding <strong>{label(excluded)}</strong> · {original.conflictingPairs} →{' '}
+            Excluding <strong>{label(excluded)}</strong> {model.tags.get(excluded)} · {original.conflictingPairs} →{' '}
             {report.conflictingPairs} pairs ({report.conflictingPairs - original.conflictingPairs})<br />
             {explanation()}
           </span>
@@ -189,7 +189,7 @@ function Workspace({ model }: { model: Model }) {
                       <td>
                         <button onClick={() => select({ key: h.key })}>
                           {label(h.key)}
-                          {batch.kind === 'testnet' && <code>{h.key.slice(-12)}</code>}
+                          {batch.kind === 'testnet' && <code>{model.tags.get(h.key)}</code>}
                         </button>
                       </td>
                       <td>{h.readers}</td>

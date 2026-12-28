@@ -4,6 +4,9 @@ import { writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import { withClient } from './mcp-client.mjs'
+import { analyze } from '../dist/core/index.js'
+import { decodeBatch } from '../dist/stellar/decode.js'
+import replay from '../fixtures/testnet-6481194.json' with { type: 'json' }
 
 const capture = process.argv.includes('--evidence')
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
@@ -98,6 +101,37 @@ try {
   assert.deepEqual(trace[0].pairs, trace[2].pairs)
   if (capture) await writeFile('docs/p2/trace.json', JSON.stringify(trace, null, 2) + '\n')
   await shot('reset')
+  await button('Import JSON').click()
+  await page.getByLabel('Choose JSON file').setInputFiles('fixtures/testnet-6481194.json')
+  const rows = page.locator('.rank tbody button')
+  await rows.nth(79).waitFor({ timeout: 30000 })
+  await metrics([58, 65, 20, 80])
+  const ranked = analyze(decodeBatch(replay).calls).hotspots
+  const names = await rows.allTextContents()
+  assert.equal(new Set(names).size, 80)
+  await page.setViewportSize({ width: 390, height: 844 })
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  if (process.argv.includes('--review-evidence'))
+    await page.locator('.rank').screenshot({ path: 'docs/review/after.png' })
+  for (const suffix of ['PC2lAAAAAQ==', 'AwAAAAAAAAAA']) {
+    const matches = ranked.filter(({ key }) => key.endsWith(suffix))
+    assert.equal(matches.length, 2)
+    for (const item of matches) {
+      const index = ranked.indexOf(item)
+      const tag = await rows.nth(index).locator('code').innerText()
+      await rows.nth(index).click()
+      assert.equal(await page.locator('#inspector summary code').first().innerText(), tag)
+      await button('Copy key').click()
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), item.key)
+      await button('Exclude key').click()
+      assert((await page.locator('.notice').innerText()).includes(tag))
+      assert.deepEqual(await rows.allTextContents(), names.filter((_, i) => i !== index))
+      await button('Reset').click()
+      assert.deepEqual(await rows.allTextContents(), names)
+    }
+  }
+  console.log('80 unique keys, four clipboard checks and stable exclusions passed at 390px.')
+  await page.setViewportSize({ width: 1440, height: 1000 })
   const paste = async (calls) => {
     await button('Import JSON').click()
     await page.getByLabel('Batch JSON').fill(JSON.stringify({ kind: 'synthetic', calls }))

@@ -440,6 +440,9 @@ td button {
   padding: 4px 0;
   flex-wrap: wrap;
 }
+.rank code, .notice, .value code {
+  overflow-wrap: anywhere;
+}
 .rank code {
   color: var(--muted);
   font-size: 11px;

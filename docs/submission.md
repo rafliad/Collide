@@ -20,7 +20,7 @@ measures declared overlap and makes no prediction about execution time.
 
 ## Judge walkthrough
 
-- **Repository** [rafliad/Collide](https://github.com/rafliad/Collide) · owner publication of the tested revision pending.
+- **Repository** [rafliad/Collide](https://github.com/rafliad/Collide). The [reviewed revision](https://github.com/rafliad/Collide/commit/a0606f8689b09e85549617ae9bcb2ca2eeda5396) was public on December 28. Verify the final revision before submission.
 - **Run locally** with Node 24. Run `npm ci`, then `npm run demo`. No keys or environment settings required.
 - **Replay** the [recorded ledger](http://127.0.0.1:4173/?example=6470855). Choose a graph link marked **3** and compare the [write permissions](p6/pair.png).
 - **Test the hypothesis** by selecting **Balance** and **Exclude key**. Inspect [the three surviving pairs](p6/excluded.png), select one for its Reserve keys, then **Reset**.
@@ -42,8 +42,8 @@ as **December 30 at 03:00 WIB** (December 29 at 20:00 UTC).
   (18 and local majority), location, citizenship, residence, sanctions,
   cryptocurrency restrictions, organizer or judge connections and existing
   agreements. Individual eligibility has not been assessed.
-- Resolve licensing and rights to redistribute the supplied materials. Publish
-  the reviewed source and verify the public checkout. Only event-period work
+- Resolve licensing and rights to redistribute the supplied materials. Confirm
+  the public checkout contains the final fixes. Only event-period work
   counts, and judging uses the repository at the deadline.
 - Register and submit the project on DoraHacks before the countdown expires.
   Registration, acceptance of terms and submission remain with the owner.

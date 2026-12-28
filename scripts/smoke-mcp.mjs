@@ -1,9 +1,19 @@
 import assert from 'node:assert/strict'
-import { withClient } from './mcp-client.mjs'
+import { clientEnvironment, withClient } from './mcp-client.mjs'
 import { analyze, excludeKey } from '../dist/core/index.js'
 import { decodeBatch } from '../dist/stellar/decode.js'
 import example from '../fixtures/ledger.json' with { type: 'json' }
 import replay from '../fixtures/testnet-6481194.json' with { type: 'json' }
+
+const origin = 'http://127.0.0.1:4173'
+const network = {
+  NODE_USE_ENV_PROXY: '1', HTTPS_PROXY: 'http://proxy.invalid', HTTP_PROXY: 'http://proxy.invalid',
+  NO_PROXY: 'localhost', NODE_EXTRA_CA_CERTS: '/example.pem', https_proxy: 'http://proxy.invalid',
+}
+assert.deepEqual(clientEnvironment({}), {})
+assert.deepEqual(clientEnvironment({}, origin), { COLLIDE_WEB_ORIGIN: origin })
+assert.deepEqual(clientEnvironment({ ...network, TOKEN: 'unused', NODE_OPTIONS: 'unused' }), network)
+assert.deepEqual(clientEnvironment(network, origin), { ...network, COLLIDE_WEB_ORIGIN: origin })
 
 function parity(actual, expected) {
   for (const field of ['nodes', 'conflictingPairs', 'isolated', 'contestedKeys'])

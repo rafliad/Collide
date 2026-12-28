@@ -68,6 +68,11 @@ the data, SDK and fonts. For development use `npm run dev`.
    [input examples](docs/03-interfaces.md). Invalid input leaves the previous
    report intact. **Reset example** returns to the bundled ledger.
 
+Testnet key labels show a short suffix. When two labels and suffixes match,
+the inspector adds a distinguishing fragment or shows the full key.
+Expanding or copying always gives the original Base64 key. Try the
+[second example](fixtures/testnet-6481194.json) to inspect 80 distinct keys.
+
 ## Try the scheduling puzzle
 
 With the demo running, open [Puzzle](http://127.0.0.1:4173/#puzzle) or choose
@@ -172,6 +177,15 @@ URL. Otherwise example and live responses contain a relative route.
 
 For the separate online parity check, run `npm run smoke:mcp -- --live`
 while Horizon still retains ledger 6481194.
+
+If this check fails, compare with `npm run smoke:live -- 6481194`.
+An unavailable historical ledger can still be imported from the fixture.
+If direct access succeeds but MCP cannot reach Horizon, check the environment
+of the process starting Node. The smoke client forwards `NODE_USE_ENV_PROXY`,
+`HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` (including lowercase proxy names)
+and `NODE_EXTRA_CA_CERTS` when defined. For an environment proxy, set
+`NODE_USE_ENV_PROXY=1` and bypass loopback in `NO_PROXY`. Configure external
+MCP clients separately. Keep proxy credentials and CA paths out of reports.
 
 ## Reproduce a conflict from the command line
 
