@@ -15,6 +15,7 @@ import fixture from '../../fixtures/ledger.json' with { type: 'json' }
 import { excludeKey } from '../core/index.js'
 import { Conflicts } from './Conflicts.js'
 import { Inspector } from './Inspector.js'
+import { useLedger } from './useLedger.js'
 import { load, type Model, type Selection } from './model.js'
 import '@fontsource-variable/inter'
 import '@fontsource/ibm-plex-mono/latin-400.css'
@@ -216,14 +217,9 @@ function Workspace({ model }: { model: Model }) {
 }
 
 function App() {
-  const [data, setData] = useState({ model: example, revision: 0 })
-  function apply(model: Model) {
-    setData((old) => ({ model, revision: old.revision + 1 }))
-    history.replaceState(null, '', model === example ? '/?example=' + fixture.ledger : '/')
-  }
-  const { model, revision } = data
-  const { batch } = model
-  const synthetic = batch.kind === 'synthetic'
+  const { model, revision, live, field, edit, busy, problem, request, apply } = useLedger(example)
+  const batch = model?.batch
+  const synthetic = batch?.kind === 'synthetic'
   const help = useRef<HTMLDialogElement>(null)
   return (
     <>
@@ -270,28 +266,78 @@ function App() {
             <Importer apply={apply} />
           </div>
         </div>
-        <div className="source">
-          <Database />
-          <strong>
-            {model === example
-              ? 'Recorded Testnet'
-              : synthetic
-                ? 'Synthetic import'
-                : 'Imported Testnet · Unverified'}
-          </strong>
-          {!synthetic && (
-            <details>
-              <summary>Ledger {batch.ledger}</summary>
-              <div>
-                {batch.closedAt} {batch.source || 'Source not supplied'}
-              </div>
-            </details>
-          )}
-          <span>
-            {batch.received} received · {batch.failed} failed · {batch.other} non-invocations
-          </span>
-        </div>
-        <Workspace key={revision} model={model} />
+        <form
+          className="ledger"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void request(field)
+          }}
+        >
+          <label htmlFor="sequence">Recent Testnet ledger</label>
+          <input
+            id="sequence"
+            inputMode="numeric"
+            placeholder="Sequence"
+            value={field}
+            onChange={(e) => edit(e.target.value)}
+          />
+          <button type="button" onClick={() => request()}>
+            Use latest
+          </button>
+          <button className="primary" disabled={!field}>
+            Load ledger
+          </button>
+        </form>
+        {busy && (
+          <p role="status" className="notice">
+            {busy}
+          </p>
+        )}
+        {problem && (
+          <div role="alert" className="notice">
+            {problem.message}
+            {problem.retry && <button onClick={problem.retry}>Retry</button>}
+          </div>
+        )}
+        {batch && model && (
+          <>
+            <div className="source">
+              <Database />
+              <strong>
+                {live
+                  ? 'Live Testnet'
+                  : model === example
+                    ? 'Recorded Testnet'
+                    : synthetic
+                      ? 'Synthetic import'
+                      : 'Imported Testnet · Unverified'}
+              </strong>
+              {!synthetic && (
+                <details>
+                  <summary>Ledger {batch.ledger}</summary>
+                  <div>
+                    {batch.closedAt} {batch.source || 'Source not supplied'}
+                  </div>
+                </details>
+              )}
+              <span>
+                {batch.received} received · {batch.failed} failed · {batch.other} non-invocations
+              </span>
+            </div>
+            {live && !batch.calls.length && batch.ledger && batch.ledger > 1 && (
+              <button
+                onClick={() => {
+                  const prev = String(batch.ledger! - 1)
+                  edit(prev)
+                  void request(prev)
+                }}
+              >
+                Load previous ledger
+              </button>
+            )}
+            <Workspace key={revision} model={model} />
+          </>
+        )}
         <footer>
           <Activity />
           Declared access only. Write permission does not confirm a value change or measure latency.

@@ -1,13 +1,13 @@
 # Delivery status
 
-P0 through P2 have local verification evidence. The first hosted pull request run and owner review are pending.
+P0 through P3 have local verification evidence. The first hosted pull request run and owner review are pending.
 
 | Phase | Implementation | Evidence / SHA | Reviewer |
 |---|---|---|---|
 | P0 Setup | Passed | [Local checks](#p0-setup) · tree `2919e7d` | Pending |
 | P1 Engine | Passed | [Local checks](#p1-engine) · tree `ef61770` | Pending |
 | P2 Web | Passed | [Local checks](#p2-web) · tree `4517bce` | Pending |
-| P3 Testnet | Pending | — | Pending |
+| P3 Testnet | Passed | [Live and offline checks](#p3-testnet) · tree `37960ca` | Pending |
 | P4 MCP | Pending | — | Pending |
 | P5 Puzzle | Optional | — | Pending |
 | P6 Release | Pending | — | Pending |
@@ -44,3 +44,13 @@ For each phase append the date, branch, tested revision, checks and their output
 - The browser test also exercised a two-call synthetic import, invalid file recovery, empty and read-only batches, escaped markup, and pagination and neighborhood selection with 4,950 edges.
 - `npm run bench` measured a **5.15 ms median** over 10 core-only runs with 100 calls sharing a counter (4,950 pairs). Intel Core i7-13620H, Windows x64, Node 24.24.0. Target below 500 ms.
 - Vite warned about the JS chunk exceeding 500 kB and Lucide's client directives. No browser errors occurred in the smoke run. Hosted CI and other browser engines remain unverified. Next is P3, bounded read-only Testnet ingestion.
+
+## P3 Testnet
+
+2026-12-28 · `master` · base `cc71a12` · tested tree `37960ca5cfd8bb6938e8b3f6be049867a997082f` before this status update.
+
+- **Live** — `npm run smoke:live -- 6481194 --save` found 58 eligible calls, 65 conflicting pairs and 80 contested keys. `npm run smoke:live` independently selected 6481259 and found 45 calls and 50 pairs. [Evidence](docs/evidence.md) includes the endpoints, exclusions, UTC times, full hashes and shared write.
+- **Browser** — With `npm run demo` running, `node scripts/replay-live.mjs 6481194` matched the saved report and rendered counts on two fresh live loads at 1440px and 390px. Live replay depends on Testnet retention.
+- **Offline** — Clean Windows export with Node 24.24.0 passed `npm ci` (zero audit findings), `npm run verify` with npm offline (26/26 tests, oracle, typecheck, lint, exact P1 fixture and build), and `npm run smoke:web`. Deterministic checks covered limits, malformed sequences, incomplete pages, redirects, upstream failures, timeout, stale responses, retry, empty ledgers and explicit reset. The original P0 fixtures and oracle are unchanged.
+- The first independent replay test assumed v1 outer envelopes. Both transactions are fee bumps. After correcting the test and walkthrough, `npm test -- tests/replay.test.ts` verified the outer hashes and the inner write keys. The production decoder already handled both.
+- P2 build warnings remain. No hosted CI result or reviewer sign-off yet. Next is P4, the local MCP adapter and browser parity checks.

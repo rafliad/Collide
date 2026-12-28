@@ -133,6 +133,48 @@ try {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await button('Reset example').click()
   await metrics([34, 6, 30, 3])
+  const invalid = await context.request.get(url + 'api/testnet/ledgers/-1')
+  assert.equal(invalid.status(), 400)
+  assert.equal((await invalid.json()).error.code, 'BAD_INPUT')
+  const cross = await context.request.get(url + 'api/testnet/latest', {
+    headers: { Origin: 'https://example.org' },
+  })
+  assert.equal(cross.status(), 400)
+  let release
+  const waiting = new Promise((resolve) => {
+    release = resolve
+  })
+  await page.route('**/api/testnet/**', async (route) => {
+    const path = route.request().url().split('/').at(-1)
+    if (path === 'latest') return route.fulfill({ json: { sequence: 123 } })
+    if (path === '123') await waiting
+    if (path === '121')
+      return route.fulfill({
+        status: 429,
+        json: { error: { code: 'RATE_LIMIT', message: 'Wait.', retryable: true } },
+      })
+    return route.fulfill({ json: { network: 'testnet', ledger: Number(path), records: [] } })
+  })
+  await button('Use latest').click()
+  const input = page.getByLabel('Recent Testnet ledger')
+  await page.waitForFunction(() => document.querySelector('#sequence').value === '123')
+  const started = page.waitForRequest('**/ledgers/123')
+  await button('Load ledger').click()
+  await started
+  await metrics([34, 6, 30, 3])
+  await input.fill('122')
+  await button('Load ledger').click()
+  await page.getByText('Ledger 122', { exact: true }).waitFor()
+  release()
+  await button('Load previous ledger').click()
+  await page.getByRole('alert').filter({ hasText: 'RATE_LIMIT' }).waitFor()
+  assert.equal(new URL(page.url()).search, '?ledger=122')
+  await metrics([0, 0, 0, 0])
+  await page.goto(url + '?ledger=121')
+  await button('Retry').waitFor()
+  assert.equal(await page.locator('.metrics').count(), 0)
+  await button('Reset example').click()
+  await metrics([34, 6, 30, 3])
   assert.deepEqual(errors, [])
   console.log(
     'Browser smoke passed. Local requests only. Desktop, mobile, clipboard, keyboard, exclusion/reset, import, empty states, dense table.',

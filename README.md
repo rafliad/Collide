@@ -5,9 +5,9 @@ contract calls request access to the same ledger entry. A shared key with at
 least one writer indicates a potential conflict. It does not prove a value
 changed or measure time lost.
 
-**P2** provides a local web inspector, pure TypeScript engine and offline
-Testnet decoder. The live Testnet adapter and local MCP tools are planned in
-the [delivery phases](docs/04-phases.md). See [STATUS.md](STATUS.md) for evidence.
+**P3** provides a local web inspector, pure TypeScript engine, offline decoder
+and live Testnet adapter. See [STATUS.md](STATUS.md) for evidence and the
+[delivery phases](docs/04-phases.md) for planned MCP tools.
 
 ## Verify a fresh checkout
 
@@ -51,6 +51,26 @@ the data, SDK and fonts. For development use `npm run dev`.
 3. Use **Import JSON** to choose a file or paste a batch from the
    [input examples](docs/03-interfaces.md). Invalid input leaves the previous
    report intact. **Reset example** returns to the bundled ledger.
+
+## Inspect a recent Testnet ledger
+
+In the demo, select **Use latest** to fill in the sequence or type one yourself.
+Choose **Load ledger**. A successful lookup updates the URL to `/?ledger=NUMBER`.
+The previous report keeps its original label during loading or errors.
+**Reset example** returns to the offline recording. If a ledger has no eligible
+calls, choose **Load previous ledger** to request one earlier sequence.
+
+The local Vite server exposes same-origin GET routes at `/api/testnet/latest`
+and `/api/testnet/ledgers/{sequence}`. Requests go only to Horizon Testnet.
+Each page has a 10-second deadline and a 15 MiB limit. A full page requires an
+empty continuation. Batches above 200 transactions or 5 MiB are rejected.
+Static hosting alone supports the offline inspector only.
+
+Run `npm run smoke:live` online to check one latest ledger, or
+`npm run smoke:live -- 6481194` for a specific sequence. Append `--save`
+to the sequence to create a reduced public replay in `fixtures/` without
+overwriting an existing file. See the [live evidence](docs/evidence.md)
+for the observed pair and independent verification steps.
 
 ### Browser checks
 

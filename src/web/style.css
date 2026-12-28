@@ -752,3 +752,35 @@ textarea {
     width: 230px;
   }
 }
+.ledger {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+.ledger label {
+  font-weight: 550;
+}
+.ledger input {
+  width: 9rem;
+}
+.ledger .primary {
+  width: auto;
+  padding: 10px 16px;
+}
+.ledger ~ .notice {
+  margin-bottom: 14px;
+}
+@media (max-width: 600px) {
+  .ledger label {
+    width: 100%;
+  }
+  .ledger input {
+    width: 6.8rem;
+    padding: 10px 6px;
+  }
+  .ledger .primary {
+    padding: 10px;
+  }
+}
