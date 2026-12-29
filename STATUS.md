@@ -130,3 +130,4 @@ December 29, 2026 · release/vercel based on 5876b6e. Replaces the optional Clou
 
 ## Cosmograph migration (review pending)
 - P0 baseline verify passed, 41 tests. Inventory and captures in docs/rebranding.md.
+- P1 strict typecheck and build passed. Local Vite dev Chrome rendered one canvas with 34/6/30/3. Three.Clock deprecation warning.

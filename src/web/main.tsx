@@ -1,3 +1,4 @@
+import { Galaxy } from './galaxy/Galaxy.js'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -155,6 +156,7 @@ function Workspace({ model }: { model: Model }) {
           </div>
         ))}
       </div>
+      <Galaxy {...common} report={report} />
       <div className="workspace">
         <div>
           <Conflicts key={excluded ? 'excluded' + excluded : 'original'} {...common} report={report} />
@@ -376,3 +378,4 @@ function App() {
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)
+
