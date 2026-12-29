@@ -92,6 +92,11 @@ try {
   console.log('Cold route and deferred renderer requests passed.')
   assert.equal(await sky.locator('canvas').count(), 1)
   const skyButton = (name) => sky.getByRole('button', { name, exact: true })
+  await skyButton('Guide').click()
+  const guide = sky.getByRole('dialog', { name: 'Guide' })
+  assert.equal(await guide.getByRole('link', { name: 'CLI guide' }).getAttribute('href'),
+    'https://github.com/rafliad/Collide/blob/master/docs/cli.md')
+  await guide.getByRole('button', { name: 'Close' }).click()
   const inspector = sky.locator('#inspector')
   const fullViewport = () => sky.waitForFunction(() => {
     const rect = document.querySelector('canvas')?.getBoundingClientRect()

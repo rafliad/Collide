@@ -6,9 +6,15 @@
       "contract": "CD72KPB7HXMBOJY4ITLVKJ4TQTD4IELRL25QVX77F423TLB5L6KZ3SBQ",
       "source": "GDUD5PFO6DZNUSFJFOFRVJ5CWORK5STYZWWL4KN4HJVU5GPW6XD4BIVZ",
       "method": "vote",
-      "argsXdr": [
-        "AAAAEgAAAAAAAAAAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ=",
-        "AAAAAwAAAAc="
+      "args": [
+        {
+          "type": "address",
+          "value": "GAKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIVGE"
+        },
+        {
+          "type": "u32",
+          "value": 7
+        }
       ]
     },
     {
@@ -16,9 +22,15 @@
       "contract": "CD72KPB7HXMBOJY4ITLVKJ4TQTD4IELRL25QVX77F423TLB5L6KZ3SBQ",
       "source": "GDUD5PFO6DZNUSFJFOFRVJ5CWORK5STYZWWL4KN4HJVU5GPW6XD4BIVZ",
       "method": "vote",
-      "argsXdr": [
-        "AAAAEgAAAAAAAAAAFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU=",
-        "AAAAAwAAAAc="
+      "args": [
+        {
+          "type": "address",
+          "value": "GAKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUKRKFIVCUKRL26G"
+        },
+        {
+          "type": "u32",
+          "value": 7
+        }
       ]
     },
     {
@@ -26,9 +38,15 @@
       "contract": "CD72KPB7HXMBOJY4ITLVKJ4TQTD4IELRL25QVX77F423TLB5L6KZ3SBQ",
       "source": "GDUD5PFO6DZNUSFJFOFRVJ5CWORK5STYZWWL4KN4HJVU5GPW6XD4BIVZ",
       "method": "vote",
-      "argsXdr": [
-        "AAAAEgAAAAAAAAAAFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhY=",
-        "AAAAAwAAAAc="
+      "args": [
+        {
+          "type": "address",
+          "value": "GALBMFQWCYLBMFQWCYLBMFQWCYLBMFQWCYLBMFQWCYLBMFQWCYLBMKWB"
+        },
+        {
+          "type": "u32",
+          "value": 7
+        }
       ]
     },
     {
@@ -36,9 +54,15 @@
       "contract": "CD72KPB7HXMBOJY4ITLVKJ4TQTD4IELRL25QVX77F423TLB5L6KZ3SBQ",
       "source": "GDUD5PFO6DZNUSFJFOFRVJ5CWORK5STYZWWL4KN4HJVU5GPW6XD4BIVZ",
       "method": "vote",
-      "argsXdr": [
-        "AAAAEgAAAAAAAAAAFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxc=",
-        "AAAAAwAAAAc="
+      "args": [
+        {
+          "type": "address",
+          "value": "GALROFYXC4LROFYXC4LROFYXC4LROFYXC4LROFYXC4LROFYXC4LRPFOD"
+        },
+        {
+          "type": "u32",
+          "value": 7
+        }
       ]
     }
   ]

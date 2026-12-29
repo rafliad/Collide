@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { Networks, TransactionBuilder } from '@stellar/stellar-sdk/base'
 import proof from '../experiments/voting/testnet.json' with { type: 'json' }
+import typed from '../examples/testnet-total-typed.json' with { type: 'json' }
 import scenario from '../examples/testnet-total.json' with { type: 'json' }
 import global from '../fixtures/captures/global-live.json' with { type: 'json' }
 import partitioned from '../fixtures/captures/partitioned-live.json' with { type: 'json' }
@@ -66,4 +67,22 @@ test('reject restoration, malformed responses and bad transaction data', async (
     vi.stubGlobal('fetch', async () => Response.json({ jsonrpc: '2.0', id: 1, result: { ...result, ...patch } }))
     await expect(simulateScenario(scenario)).rejects.toThrow()
   }
+})
+
+test('typed inputs normalize to the same capture and reject ambiguous or invalid calls offline', async () => {
+  const mock = vi.fn(async () => Response.json({ jsonrpc: '2.0', id: 1, result }))
+  vi.stubGlobal('fetch', mock)
+  const call = typed.calls[0]!
+  for (const change of [
+    { argsXdr: [] },
+    { args: [{ type: 'u32', value: -1 }] },
+    { args: [{ type: 'i32', value: 2147483648 }] },
+    { args: [{ type: 'bool', value: 'true' }] },
+    { args: [{ type: 'address', value: 'G'.repeat(56) }] },
+    { args: [{ type: 'symbol', value: 'invalid symbol' }] },
+  ]) {
+    await expect(simulateScenario({ ...typed, calls: [call, { ...call, id: 'bad', ...change }] })).rejects.toThrow()
+  }
+  expect(mock).not.toHaveBeenCalled()
+  expect(await simulateScenario(typed)).toEqual(global)
 })

@@ -1,4 +1,4 @@
-import { Account, Address, Contract, Networks, TransactionBuilder, xdr } from '@stellar/stellar-sdk/base'
+import { Account, Address, Contract, nativeToScVal, Networks, TransactionBuilder, xdr } from '@stellar/stellar-sdk/base'
 import { z } from 'zod'
 import { analyze, InputError } from '../core/index.js'
 import { scenario, type Capture } from './capture-schema.js'
@@ -91,7 +91,9 @@ export async function simulateScenario(input: unknown): Promise<Capture> {
     if (ids.has(call.id)) throw new InputError('BAD_INPUT', 'Duplicate call ID', index)
     ids.add(call.id)
     try {
-      const args = call.argsXdr.map(value => {
+      const args = 'args' in call ? call.args.map(({ type, value }) =>
+        type === 'address' ? new Address(value).toScVal() : nativeToScVal(value, { type })
+      ) : call.argsXdr.map(value => {
         const arg = xdr.ScVal.fromXDR(value, 'base64')
         if (arg.toXDR('base64') !== value) throw new Error()
         return arg
@@ -99,7 +101,11 @@ export async function simulateScenario(input: unknown): Promise<Capture> {
       const transaction = new TransactionBuilder(new Account(call.source, '0'), {
         fee: '100', networkPassphrase: Networks.TESTNET,
       }).addOperation(new Contract(call.contract).call(call.method, ...args)).setTimeout(0).build()
-      return { call, transaction: transaction.toXDR() }
+      const { id, contract, source, method } = call
+      return {
+        call: { id, contract, source, method, argsXdr: args.map(arg => arg.toXDR('base64')) },
+        transaction: transaction.toXDR(),
+      }
     } catch {
       throw new InputError('BAD_INPUT', 'Invalid account, contract or ScVal argument', index)
     }
