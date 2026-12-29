@@ -1,14 +1,14 @@
 # Delivery status
 
-P0 through P5 passed local checks. The external review of `a0606f8` requested targeted changes. The review fixes and local voting experiment await re-review. Licensing, eligibility, hosted CI and submission are separate open items.
+P0 through P5 passed local checks. The external review of `a0606f8` requested targeted changes. See P6.3 for the latest evidence. Earlier entries preserve the review history.
 
 | Phase | Implementation | Evidence / SHA | Reviewer |
 |---|---|---|---|
 | P0 Setup | Passed | [Local checks](#p0-setup) · tree `2919e7d` | Local pass |
 | P1 Engine | Passed | [Local checks](#p1-engine) · tree `ef61770` | Passed |
-| P2 Web | Passed | [Local checks](#p2-web) · tree `4517bce` | Revision requested (R2) |
+| P2 Web | Passed | [Local checks](#p2-web) · tree `4517bce` | R2 verified on 4b05628 |
 | P3 Testnet | Passed | [Live and offline checks](#p3-testnet) · tree `37960ca` | Passed |
-| P4 MCP | Passed | [Client checks](#p4-mcp) · tree `3e00386` | Proxy caveat (R3) |
+| P4 MCP | Passed | [Client checks](#p4-mcp) · tree `3e00386` | R3 verified on 4b05628 |
 | P5 Puzzle | Passed | [Scheduling checks](#p5-puzzle) · tree `db9cdef` | Passed |
 | P5.5 Voting | Passed locally | [Wasm experiment](#p55-controlled-voting-comparison) · `995786a` | Pending |
 | P6 Release | In progress | [Rehearsal](#p6-release) · [review fixes](#p61-review-fixes) · [follow-up](#p62-release-recheck) | Changes requested |
@@ -110,3 +110,11 @@ For each phase append the date, branch, tested revision, checks and their output
 - `npm run demo` started on 127.0.0.1:4173. The [paced Chrome check](docs/review/timing.json) reached Balance exclusion at 16.79 seconds, inspected a surviving pair at 22.89 seconds and reset at 28.55 seconds after navigation. The recorded pair count went 6 → 3 → 6. The browser allowed only that local origin.
 - Separately, `npm run smoke:live` observed [Testnet ledger 6485831](https://horizon-testnet.stellar.org/ledgers/6485831/transactions?limit=200&include_failed=true&order=asc) at 10:13:40 UTC. Of 45 transactions, eight failed, 22 were outside scope and 15 were eligible. One pair shared one contested key, leaving 13 isolates. These transactions came from other participants.
 - The workflow now covers PRs and master pushes. The local YAML syntax check passed. Hosted CI evidence and reviewer approval remain pending. The [organizer question and owner checklist](docs/submission.md#owner-checklist-before-submission) remain open. No owner license selected. Registration, individual eligibility and submission unverified.
+
+## P6.3 · Voting evidence and release preparation
+
+December 29, 2026 · release/voting-demo based on 4b05628. R2 and R3 passed the previous re-review. Original code now uses MIT. The [Testnet evidence](docs/testnet.md) documents the project's own transactions. See [deployment instructions](docs/hosting.md) for optional hosting.
+
+- Node 24 verification passed locally with 40 tests. Browser smoke passed using the available headless Chromium, including mobile comparison, exclusion and reset. Live ledger 6496013 and live MCP replay 6481194 succeeded.
+- Rebuilt both local Wasm variants with Stellar CLI 30.1.0 and Rust 1.101.0. Both workload tests passed. All 12 Testnet receipts verified online.
+- Wrangler 4.177.0 dry run succeeded. No public web deployment or event submission. Hosted CI, owner review, third-party redistribution checks and final event eligibility remain separate.

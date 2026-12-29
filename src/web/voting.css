@@ -1,0 +1,50 @@
+.voting {
+  margin: 16px 0;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.voting summary {
+  padding: 13px 16px;
+  font-weight: 650;
+  color: var(--purple);
+}
+.voting summary small { margin-left: 8px; font-weight: 450; }
+.comparison {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 14px;
+  padding: 0 16px 16px;
+  align-items: center;
+}
+.comparison p { margin-top: 6px; color: var(--muted); }
+.comparison button {
+  display: grid;
+  justify-content: stretch;
+  text-align: left;
+  padding: 14px;
+  border: 1px solid var(--line);
+}
+.comparison button[aria-pressed=true] {
+  border-color: var(--purple);
+  background: var(--soft);
+}
+.comparison button > span:first-child { display: flex; justify-content: space-between; }
+.comparison strong { font-size: 22px; }
+.comparison > small { grid-column: 1 / -1; }
+.comparison .track, .comparison .track span {
+  display: block;
+  height: 7px;
+  border-radius: 6px;
+  background: var(--line);
+}
+.comparison .track span { background: var(--purple); }
+@media (max-width: 850px) {
+  .comparison { grid-template-columns: 1fr; }
+  .voting summary small { display: block; margin-left: 16px; }
+}
+.voting .proof { border: 0; border-top: 1px solid var(--line); padding: 16px; margin: 0; }
+.proof p { margin: 6px 0; color: var(--muted); }
+.proof div { display: flex; gap: 6px 16px; flex-wrap: wrap; margin-top: 10px; }
+.proof strong { min-width: 174px; }
+.proof a { color: var(--purple); }
