@@ -15,7 +15,7 @@ const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 let browser
 try {
   browser = await chromium.launch(
-    process.platform === 'win32' && existsSync(chrome) ? { executablePath: chrome } : {},
+    { args: ['--enable-unsafe-swiftshader'], ...(process.platform === 'win32' && existsSync(chrome) ? { executablePath: chrome } : {}) },
   )
   const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })
   const errors = []
@@ -60,7 +60,45 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 })
   const example = await withClient((call) => call('analyze_batch', { source: { kind: 'example' } }), url)
   assert.equal(example.url, url + '?example=6470855')
+  // Exercise the real WebGL layer first, then run the full regression suite without WebGL.
+  const sky = await context.newPage()
+  sky.on('pageerror', (error) => errors.push(error.message))
+  await sky.emulateMedia({ reducedMotion: 'reduce' })
+  await sky.setViewportSize({ width: 1440, height: 900 })
+  await sky.goto(example.url)
+  const reasons = sky.locator('.reason')
+  await reasons.first().waitFor()
+  assert.equal(await sky.locator('canvas').count(), 1)
+  assert.equal(await reasons.count(), 6)
+  await reasons.filter({ hasText: '3' }).first().click()
+  await sky.getByText('Contributing keys (3)').waitFor()
+  await sky.locator('#inspector button').filter({ hasText: 'Balance' }).click()
+  await sky.getByRole('button', { name: 'Exclude key', exact: true }).click()
+  await sky.waitForFunction(() => document.querySelectorAll('.reason').length === 3)
+  assert.deepEqual(await reasons.allTextContents(), ['2', '2', '2'])
+  if (process.argv.includes('--galaxy-evidence')) {
+    await sky.screenshot({ path: 'docs/galaxy/excluded.png' })
+  }
+  await reasons.first().click()
+  await sky.getByText('Contributing keys (2)').waitFor()
+  assert.equal(await sky.locator('#inspector .entry').filter({ hasText: 'Reserve' }).count(), 2)
+  await sky.getByRole('button', { name: 'Reset', exact: true }).click()
+  await sky.waitForFunction(() => document.querySelectorAll('.reason').length === 6)
+  await sky.getByRole('button', { name: 'Reset view' }).click()
+  await sky.close()
+  console.log('WebGL reduced-motion pair, Balance exclusion, Reserve causes and reset passed.')
+
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type === 'webgl2' ? null : getContext.call(this, type, ...args)
+    }
+  })
   await page.goto(example.url)
+  await page.getByText(/3D unavailable/).waitFor()
+  if (process.argv.includes('--galaxy-evidence')) {
+    await page.screenshot({ path: 'docs/galaxy/fallback.png' })
+  }
   await page.locator('.metric').first().waitFor()
   await metrics([34, 6, 30, 3])
   await metrics([example.nodes, example.conflictingPairs, example.isolated, example.contestedKeys])
@@ -162,6 +200,13 @@ try {
     buffer: Buffer.from('{'),
   })
   await page.getByRole('alert').filter({ hasText: 'BAD_INPUT' }).waitFor()
+  await page.keyboard.press('Escape')
+  await metrics([2, 1, 0, 1])
+  await button('Import JSON').click()
+  await page.getByLabel('Choose JSON file').setInputFiles({
+    name: 'large.json', mimeType: 'application/json', buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
+  })
+  await page.getByRole('alert').filter({ hasText: 'LIMIT' }).waitFor()
   await page.keyboard.press('Escape')
   await metrics([2, 1, 0, 1])
   await paste([])

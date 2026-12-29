@@ -10,6 +10,20 @@ you ignore it?** In Testnet ledger 6470855, three of the calls also request
 write access to two distinct Reserve entries. Inspect the keys yourself in
 the [local demo](#how-to-run) or see the [walkthrough](docs/submission.md).
 
+## Explore the conflict galaxy
+
+![Recorded ledger 6470855](docs/galaxy/after-desktop.png)
+
+Gold stars represent contested keys. Coral calls have at least one conflict and blue calls are isolated.
+Choose a numbered link to see its causes. Drag to orbit, scroll or pinch to zoom, and use **Reset view**
+to return to the overview. **Table / 2D** opens the keyboard-accessible map below the galaxy.
+The map and inspector also work when WebGL is unavailable.
+
+The rendering and camera code adapts [Cosmograph](https://github.com/Interspace-Ventures/cosmograph)
+by Interspace Venture under the [MIT license](licenses/cosmograph-MIT.txt).
+COLLIDE supplies the Soroban analysis, report projection, inspector, voting experiment, scheduling
+exercise and MCP tools. See [migration evidence](docs/rebranding.md) and [credits](THIRD-PARTY-NOTICES.txt).
+
 ## Compare two voting contracts
 
 Open [Compare voting layouts](http://127.0.0.1:4173/#voting) after startup.
@@ -83,7 +97,7 @@ the inspector adds a distinguishing fragment or shows the full key.
 Expanding or copying always gives the original Base64 key. Try the
 [second example](fixtures/testnet-6481194.json) to inspect 80 distinct keys.
 
-## Compare two voting contracts
+## Import voting batches
 
 Open **Import JSON** and load [one counter](experiments/voting/examples/global.json)
 and then [four counters](experiments/voting/examples/partitioned.json).
