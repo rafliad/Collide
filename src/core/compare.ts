@@ -1,6 +1,6 @@
 import { analyze, InputError, type Call, type Report } from './index.js'
 
-function metrics(report: Report) {
+export function metrics(report: Report) {
   const { nodes, conflictingPairs, contestedKeys, isolated } = report
   const possiblePairs = nodes * (nodes - 1) / 2
   return {

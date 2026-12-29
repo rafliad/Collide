@@ -1,6 +1,6 @@
 # Connect COLLIDE to a coding agent
 
-[Capture footprints from Testnet simulation or recorded calls](capture.md) and pass the resulting JSON directly to the tools below.
+[Capture footprints from Testnet simulation or recorded calls](capture.md) and pass the resulting JSON directly to the tools below. You can [run the same comparison in a terminal](cli.md).
 
 Use a local MCP client that supports stdio. The web demo runs independently. No wallet, API key, hosted service or browser is needed for the bundled examples.
 

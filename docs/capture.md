@@ -21,7 +21,9 @@ npm run --silent capture -- --simulate examples/partitioned-scenario.json > afte
 
 Check the exit status before importing. Use fresh output paths because shell redirection overwrites files even when a command fails. Keep captures containing private inputs out of Git.
 
-Copy [the single-call scenario](../examples/testnet-total.json) to get started with another contract. Set network to testnet. Each entry in calls needs a stable id, deployed contract address, public source account, method and ordered argsXdr. Use an empty array for a function without arguments. Encode each argument as a Base64 ScVal with the Stellar SDK. For example, this prints the u32 argument for total(7).
+Copy [the typed scenario](../examples/testnet-total-typed.json). Set network to testnet. Each call needs a stable id, deployed contract address, public source account, method and ordered arguments. For total(7) use `"args": [{"type":"u32","value":7}]`. Use an empty array for a function without arguments.
+
+Supported types include u32 and i32 (JSON integers), bool (true or false), string (up to 32,000 UTF-16 code units), symbol (1–32 ASCII letters, digits or underscores) and address (G account or C contract). Match the deployed method's signature. For more complex values, encode the entire argument list as [argsXdr](../examples/testnet-total.json) instead. Supply exactly one form per call. Captures always store argsXdr. For example, this prints a Base64 ScVal for the same u32.
 
 ```sh
 node --input-type=module -e "import {nativeToScVal} from '@stellar/stellar-sdk/base'; console.log(nativeToScVal(7,{type:'u32'}).toXDR('base64'))"

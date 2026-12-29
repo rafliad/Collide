@@ -1,6 +1,6 @@
 # COLLIDE
 
-[Capture footprints](docs/capture.md) · [Connect MCP](docs/mcp.md) · [Developer roadmap](docs/developer-direction.md)
+[CLI quickstart](docs/cli.md) · [Capture footprints](docs/capture.md) · [Connect MCP](docs/mcp.md) · [Developer roadmap](docs/developer-direction.md)
 
 COLLIDE is a read-only profiler for Soroban developers investigating why several
 contract calls request access to the same ledger entry. A shared key with at

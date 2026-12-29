@@ -160,3 +160,12 @@ Review with [Connect MCP](docs/mcp.md) and run the voting prompt. Next investiga
 Live unsigned Testnet simulation returned 3 vs 6 read-only keys for total(7) at ledger 6511659. Four calls per layout at ledger 6511662 produced 6 vs 0 potential pairs using the engine. See [capture instructions and limits](docs/capture.md). The recorded receipt adapter preserves original key identity. No signed transactions or persistent changes occurred.
 
 Review by importing the two saved vote captures, inspecting the shared counter and running npm run smoke:mcp. Next phase is the standalone comparison CLI.
+
+## P4.3 CLI and developer guide
+
+2026-12-30 · feat/p4-3-collide-cli on ddec462 · local verification passed, reviewer pending.
+
+- npm run verify passed including 56 tests, isolated hosted compilation, CLI smoke and production build. npm run smoke:mcp passed. Browser verification runs separately in GitHub Actions.
+- CLI and stdio MCP agreed on counts and changed pair samples for 100 synthetic votes (4,950 → 1,200) and four saved simulations (6 → 0). The CLI smoke runs outside the checkout and checks exits 0, 1 and 2.
+- Live unsigned Testnet simulation of typed total(7) returned ledger 6511794. Four typed votes per layout returned six potential conflicts at 6511798 and zero at 6511799. Reversing the comparison failed a zero-point threshold. Sequential simulation can observe different state.
+- Follow the [CLI walkthrough](docs/cli.md). P4.4 will regenerate workloads from revisions for pull request checks.
