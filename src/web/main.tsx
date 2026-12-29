@@ -26,6 +26,7 @@ import { Puzzle } from './Puzzle.js'
 import { Voting } from './Voting.js'
 
 import './universe.css'
+import './sky.css'
 
 const example = load(fixture)
 
@@ -100,7 +101,13 @@ function Importer({ apply }: { apply: (model: Model) => void }) {
   )
 }
 
-function Workspace({ model }: { model: Model }) {
+export type Panel = 'data' | 'map' | 'inspector' | null
+function Workspace({ model, panel, show }: { model: Model; panel: Panel; show: (p: Panel) => void }) {
+  const close = (name: string) => (
+    <button className="fold" aria-label={'Close ' + name} onClick={() => show(null)}>
+      <X />
+    </button>
+  )
   const { original, batch, label } = model
   const first = original.hotspots[0]?.key
   const [selection, setSelection] = useState<Selection>(first ? { key: first } : null)
@@ -108,11 +115,16 @@ function Workspace({ model }: { model: Model }) {
   const [report, setReport] = useState(original)
   function select(next: Selection) {
     setSelection(next)
+    if (document.querySelector('.observatory') && !document.querySelector('.voting[open]')) {
+      show(next ? 'inspector' : null)
+      return
+    }
     document.getElementById('inspector')?.focus({ preventScroll: true })
     if (window.innerWidth <= 850)
       document.getElementById('inspector')?.scrollIntoView({ block: 'start' })
   }
   function exclude(key?: string) {
+    show(null)
     setExcluded(key)
     setReport(key ? excludeKey(batch.calls, key) : original)
     const current = key ?? excluded
@@ -132,7 +144,7 @@ function Workspace({ model }: { model: Model }) {
   return (
     <>
       {excluded && (
-        <div className="notice" role="status">
+        <div className="notice exclusion" role="status">
           <span>
             Excluding <strong>{label(excluded)}</strong> {model.tags.get(excluded)} ·{' '}
             {original.conflictingPairs} → {report.conflictingPairs} pairs (
@@ -162,70 +174,77 @@ function Workspace({ model }: { model: Model }) {
 
       <div className="workspace">
         <div>
-          <Galaxy {...common} report={report} />
-          <div id="map">
-            <Conflicts
-              key={excluded ? 'excluded' + excluded : 'original'}
-              {...common}
-              report={report}
-            />
-          </div>
-          <section className="rank">
-            <div className="bar">
-              <h2>
-                <KeyRound />
-                Contested keys
-              </h2>
-              <small>Ranked by affected pairs</small>
+          <Galaxy {...common} report={report} panel={panel} show={show} />
+          <div className="atlas">
+            {close('map')}
+            <div id="map">
+              <Conflicts
+                key={excluded ? 'excluded' + excluded : 'original'}
+                {...common}
+                report={report}
+              />
             </div>
-            {!report.hotspots.length ? (
-              <p className="pad">No contested keys in this model.</p>
-            ) : (
-              <table>
-                <thead>
-                  <tr>
-                    <th>Key</th>
-                    <th>Readers</th>
-                    <th>Writers</th>
-                    <th>Pairs</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.hotspots.map((h) => (
-                    <tr
-                      key={h.key}
-                      className={
-                        selection && 'key' in selection && selection.key === h.key ? 'chosen' : ''
-                      }
-                      onClick={() => select({ key: h.key })}
-                    >
-                      <td>
-                        <button onClick={() => select({ key: h.key })}>
-                          {label(h.key)}
-                          {batch.kind === 'testnet' && <code>{model.tags.get(h.key)}</code>}
-                        </button>
-                      </td>
-                      <td>{h.readers}</td>
-                      <td>{h.writers}</td>
-                      <td>
-                        <span className="meter">
-                          <i
-                            style={{
-                              width: (100 * h.affectedPairs) / report.hotspots[0]!.affectedPairs + '%',
-                            }}
-                          />
-                        </span>
-                        {h.affectedPairs}
-                        <ArrowRight />
-                      </td>
+            <section className="rank">
+              <div className="bar">
+                <h2>
+                  <KeyRound />
+                  Contested keys
+                </h2>
+                <small>Ranked by affected pairs</small>
+              </div>
+              {!report.hotspots.length ? (
+                <p className="pad">No contested keys in this model.</p>
+              ) : (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Key</th>
+                      <th>Readers</th>
+                      <th>Writers</th>
+                      <th>Pairs</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </section>
+                  </thead>
+                  <tbody>
+                    {report.hotspots.map((h) => (
+                      <tr
+                        key={h.key}
+                        className={
+                          selection && 'key' in selection && selection.key === h.key ? 'chosen' : ''
+                        }
+                        onClick={() => select({ key: h.key })}
+                      >
+                        <td>
+                          <button onClick={() => select({ key: h.key })}>
+                            {label(h.key)}
+                            {batch.kind === 'testnet' && <code>{model.tags.get(h.key)}</code>}
+                          </button>
+                        </td>
+                        <td>{h.readers}</td>
+                        <td>{h.writers}</td>
+                        <td>
+                          <span className="meter">
+                            <i
+                              style={{
+                                width:
+                                  (100 * h.affectedPairs) / report.hotspots[0]!.affectedPairs + '%',
+                              }}
+                            />
+                          </span>
+                          {h.affectedPairs}
+                          <ArrowRight />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          </div>
         </div>
-        <Inspector {...common} exclude={exclude} excluded={excluded} />
+        <div className="inspection">
+          {close('inspector')}
+          <Inspector {...common} exclude={exclude} excluded={excluded} />
+        </div>
       </div>
     </>
   )
@@ -242,6 +261,25 @@ function App() {
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
   const { model, revision, live, field, edit, busy, problem, request, apply } = useLedger(example)
+  const [panel, setPanel] = useState<Panel>(null)
+  function show(next: Panel) {
+    if (!next && panel) document.getElementById('toggle-' + panel)?.focus({ preventScroll: true })
+    setPanel(next)
+    if (next)
+      requestAnimationFrame(() => {
+        const selector =
+          next === 'data' ? '#sequence' : next === 'inspector' ? '#inspector' : '.atlas .fold'
+        document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true })
+      })
+  }
+  useEffect(() => setPanel(null), [revision, playing])
+  useEffect(() => {
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) show(null)
+    }
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [panel])
   const batch = model?.batch
   const synthetic = batch?.kind === 'synthetic'
   const help = useRef<HTMLDialogElement>(null)
@@ -265,6 +303,7 @@ function App() {
                   onClick={() => {
                     const panel = document.querySelector<HTMLDetailsElement>('.voting')
                     if (panel) panel.open = true
+                    setPanel(null)
                   }}
                 >
                   Voting
@@ -304,17 +343,32 @@ function App() {
           least one requests write access. The number counts distinct causes.
         </p>
         <p>
-          Choose a line, number or table row to compare permissions. Expand identifiers for the full
-          bytes. Select a ranked key to highlight affected pairs and model its removal.
+          Drag to orbit, pinch or scroll to zoom and right-drag to pan. Faint orbits only guide
+          placement. Choose a line, number or table row to compare permissions. Expand identifiers for
+          the full bytes. Select a ranked key to highlight affected pairs and model its removal.
         </p>
         <p>
           Write permission includes reading. A conflict does not prove a value changed or predict
           latency.
         </p>
+        <footer>
+          <a href="https://github.com/rafliad/Collide">GitHub</a>
+          <a href="https://github.com/rafliad/Collide/tree/master/docs">Docs</a>
+          <a href="https://github.com/Interspace-Ventures/cosmograph">Cosmograph credit</a>
+          <a href={new URL('../../THIRD-PARTY-NOTICES.txt', import.meta.url).href}>Licenses</a>
+        </footer>
       </dialog>
       {playing && <Puzzle />}
-      <main className="wrap analysis" hidden={playing}>
+      <main className="wrap analysis" data-panel={panel ?? 'none'} hidden={playing}>
         <div className="controls">
+          <button className="fold" aria-label="Close data" onClick={() => show(null)}>
+            <X />
+          </button>
+          {batch && (
+            <small className="data-count">
+              {batch.received} received · {batch.failed} failed · {batch.other} non-invocations
+            </small>
+          )}
           <div className="between heading">
             <h1>See contention before you change your contract.</h1>
             <div className="actions">
@@ -387,6 +441,7 @@ function App() {
             </div>
             {live && !batch.calls.length && batch.ledger && batch.ledger > 1 && (
               <button
+                className="previous"
                 onClick={() => {
                   const prev = String(batch.ledger! - 1)
                   edit(prev)
@@ -396,17 +451,9 @@ function App() {
                 Load previous ledger
               </button>
             )}
-            <Workspace key={revision} model={model} />
+            <Workspace key={revision} model={model} panel={panel} show={show} />
           </>
         )}
-        <footer>
-          <Activity />
-          Declared access only. Write permission does not confirm a value change or measure latency.
-          <a href="https://github.com/rafliad/Collide">GitHub</a>
-          <a href="https://github.com/rafliad/Collide/tree/master/docs">Docs</a>
-          <a href="https://github.com/Interspace-Ventures/cosmograph">Cosmograph credit</a>
-          <a href={new URL('../../THIRD-PARTY-NOTICES.txt', import.meta.url).href}>Licenses</a>
-        </footer>
       </main>
     </>
   )

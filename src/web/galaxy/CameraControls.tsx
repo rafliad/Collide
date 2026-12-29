@@ -10,9 +10,11 @@ function easeInOutCubic(t: number): number {
 export type Point = [number, number, number]
 export function CameraController({
   focus,
+  inspecting,
   reset,
   reduced,
 }: {
+  inspecting: boolean
   focus: Point | null
   reset: number
   reduced: boolean
@@ -41,13 +43,21 @@ export function CameraController({
     return () => orbit.dispose()
   }, [camera, gl, invalidate, reduced])
   useLayoutEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return
+    const { width: w, height: h } = size
+    if (!inspecting) camera.clearViewOffset()
+    else if (w <= 850) camera.setViewOffset(w, h, 0, Math.min(h * 0.19, 180), w, h)
+    else camera.setViewOffset(w, h, 192, 0, w, h)
+    invalidate()
+  }, [camera, size, inspecting, invalidate])
+  useLayoutEffect(() => {
     const orbit = orbitRef.current
     if (!orbit) return
     const target = new THREE.Vector3(...(focus ?? [0, 0, 0]))
     const end = target
       .clone()
       .add(
-        new THREE.Vector3(0, 0, (focus ? 690 : 895) * Math.max(1, (1.37 * size.height) / size.width)),
+        new THREE.Vector3(0, 0, (focus ? 730 : 940) * Math.max(1, (1.21 * size.height) / size.width)),
       )
     flight.current = {
       start: camera.position.clone(),

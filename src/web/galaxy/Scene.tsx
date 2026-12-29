@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { CameraController, type Point } from './CameraControls.js'
 export default function Scene({
   children,
+  inspecting,
   focus,
   reset,
   clear,
@@ -14,6 +15,7 @@ export default function Scene({
   reduced,
 }: {
   children: ReactNode
+  inspecting: boolean
   focus: Point | null
   reset: number
   clear: () => void
@@ -80,18 +82,18 @@ export default function Scene({
 
         <ambientLight intensity={0.32} />
         <hemisphereLight args={['#2a3050', '#070710', 0.3]} />
-        <directionalLight position={[-4, 6, 3]} intensity={2.8} />
+        <directionalLight position={[-4, 6, 3]} intensity={4.1} />
         <Stars
           radius={6000}
           depth={1500}
-          count={10500}
-          factor={76}
+          count={19800}
+          factor={100}
           saturation={0}
           fade
           speed={reduced ? 0 : 0.4}
         />
         {children}
-        <CameraController focus={focus} reset={reset} reduced={reduced} />
+        <CameraController inspecting={inspecting} focus={focus} reset={reset} reduced={reduced} />
       </Canvas>
     </div>
   )

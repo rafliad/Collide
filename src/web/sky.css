@@ -1,0 +1,501 @@
+/* The document layout remains the keyboard and WebGL fallback. */
+.atlas,
+.inspection {
+  display: contents;
+}
+.fold {
+  display: none;
+}
+.data-count {
+  display: none;
+}
+:root:has(.analysis:not([hidden]) .observatory):not(:has(.voting[open])) {
+  --edge: clamp(16px, 2.4vw, 40px);
+  --top: max(var(--edge), env(safe-area-inset-top));
+  --bottom: max(var(--edge), env(safe-area-inset-bottom));
+  --overlay: rgba(11, 17, 29, 0.96);
+  overflow: hidden;
+  background: #03030a;
+  & .observatory::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 540px 200px at 110px 40px, #03030aec, transparent);
+  }
+  & header {
+    position: fixed;
+    inset: var(--top) var(--edge) auto;
+    z-index: 4;
+    background: none;
+    border: 0;
+    pointer-events: none;
+  }
+  & header .wrap {
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
+  & header .actions {
+    pointer-events: auto;
+    gap: 12px;
+  }
+  & header .brand {
+    font-size: 24px;
+    font-weight: 730;
+    gap: 10px;
+    letter-spacing: 0.06em;
+  }
+  & header .brand svg {
+    width: 34px;
+    height: 34px;
+  }
+  & header .brand span,
+  & header .actions svg:not(button svg),
+  & header .switch-view:first-child {
+    display: none;
+  }
+  & header button,
+  & header .switch-view {
+    color: #d6e1f4;
+    font-size: 14px;
+    border: 0;
+    padding: 8px;
+    gap: 6px;
+  }
+  & header button:hover,
+  & header .switch-view:hover {
+    color: white;
+    background: #ffffff15;
+  }
+  & .analysis,
+  & .workspace,
+  & .workspace > div:first-child {
+    display: contents;
+  }
+  & .observatory,
+  & .cosmos {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+    isolation: isolate;
+    z-index: 0;
+  }
+
+  & .observatory > p {
+    position: fixed;
+    inset: 44% 10% auto;
+    text-align: center;
+    pointer-events: none;
+    z-index: 2;
+  }
+  & .source,
+  & .metrics {
+    position: fixed;
+    left: var(--edge);
+    top: calc(var(--top) + 48px);
+    z-index: 2;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: none;
+    width: auto;
+  }
+  & .source {
+    font:
+      14px 'Inter Variable',
+      sans-serif;
+    gap: 10px;
+  }
+  & .source svg,
+  & .source span {
+    display: none;
+  }
+
+  & .source strong {
+    color: #adc5de;
+    font-weight: 450;
+  }
+  & .source summary {
+    color: #f9fafc;
+  }
+  & .source details div {
+    left: -80px;
+    right: auto;
+    top: 28px;
+    max-width: 75vw;
+  }
+  & .metrics {
+    top: calc(var(--top) + 76px);
+    display: flex;
+    gap: 14px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  & .metric {
+    display: flex;
+    gap: 4px;
+    align-items: baseline;
+    flex-direction: row-reverse;
+    color: #b6c2d6;
+    font-size: 12px;
+    text-transform: lowercase;
+    padding: 0;
+    border: 0;
+  }
+  & .metric strong {
+    font-size: 14px;
+    color: #fff;
+    order: 0;
+    font-weight: 550;
+  }
+  & .metric:nth-child(2) strong {
+    color: #ffab79;
+  }
+  & .metric small {
+    display: none;
+  }
+  & .viewbar {
+    z-index: 5;
+    position: fixed;
+    top: auto;
+    bottom: var(--bottom);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    background: #0d1320ed;
+    border: 1px solid #ffffff29;
+    padding: 5px;
+    border-radius: 16px;
+    pointer-events: auto;
+  }
+  & .viewbar button {
+    border: 0;
+    background: transparent;
+    padding: 0 15px;
+    height: 44px;
+    white-space: nowrap;
+    font-size: 13px;
+    color: #dce6f7;
+    border-radius: 11px;
+    gap: 8px;
+  }
+  & .viewbar svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.6;
+  }
+  & .viewbar button:is(:hover, [aria-expanded='true']) {
+    color: #ffd1ad;
+    background: #ffffff12;
+  }
+  & .sky-key {
+    z-index: 2;
+    pointer-events: none;
+    display: grid;
+    grid-template-columns: auto auto;
+    position: fixed;
+    left: var(--edge);
+    right: auto;
+    bottom: calc(var(--bottom) + 6px);
+    gap: 10px 18px;
+    font-size: 12px;
+    color: #bbc9dc;
+  }
+  & .star-label {
+    font-size: 12px;
+    background: transparent;
+    text-shadow: 0 1px 4px #000;
+    max-width: 18vw;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    color: #eff5ff;
+  }
+  & .star-label[title] {
+    font:
+      550 14px 'Inter Variable',
+      sans-serif;
+    color: #ffe3b1;
+  }
+  & .star-label:hover {
+    background: #1c2436;
+  }
+  & .reason {
+    background: #241c1c;
+    color: #ffe5ce;
+    border-color: #cc926b;
+    width: 28px;
+    height: 28px;
+  }
+  & .reason:hover {
+    background: #ffad78;
+    color: #0b0d14;
+  }
+  & .controls,
+  & .atlas,
+  & .inspection {
+    display: none;
+    position: fixed;
+    z-index: 3;
+    inset: calc(var(--top) + 60px) var(--edge) auto auto;
+    max-height: calc(100dvh - var(--top) - var(--bottom) - 136px);
+    max-width: calc(100vw - 2 * var(--edge));
+    width: 360px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--overlay);
+    border: 1px solid #ffffff24;
+    border-radius: 16px;
+  }
+  & .analysis[data-panel='data'] .controls,
+  & .analysis[data-panel='map'] .atlas,
+  & .analysis[data-panel='inspector'] .inspection {
+    display: block;
+  }
+  & .fold {
+    display: flex;
+    position: absolute;
+    right: 8px;
+    top: 5px;
+    z-index: 6;
+    width: 42px;
+    height: 42px;
+  }
+  & .inspection #inspector,
+  & .atlas section {
+    position: static;
+    border: 0;
+    background: none;
+    border-radius: 0;
+  }
+  & .inspection .bar,
+  & #map .bar {
+    padding-right: 52px;
+    min-height: 54px;
+  }
+  & .inspection {
+    overflow: hidden;
+  }
+  & #inspector .body {
+    min-height: 0;
+    max-height: calc(100dvh - var(--top) - var(--bottom) - 194px);
+    overflow: auto;
+  }
+  & .atlas {
+    width: min(640px, 60vw);
+  }
+  & #map {
+    margin: 0;
+  }
+  & .atlas .rank {
+    margin: 0;
+  }
+  & .controls {
+    padding: 20px;
+    top: auto;
+    bottom: calc(var(--bottom) + 68px);
+    right: 50%;
+    transform: translateX(50%);
+    width: 420px;
+  }
+  & .data-count {
+    display: block;
+    margin: 0 30px 16px 0;
+    font-size: 12px;
+  }
+  & .controls .heading {
+    margin: 0 0 12px;
+  }
+  & .controls .actions {
+    gap: 8px;
+  }
+  & .ledger {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 6px;
+  }
+  & .ledger label {
+    display: block;
+    grid-column: 1/-1;
+  }
+  & .ledger input {
+    width: 100%;
+    min-width: 0;
+  }
+  & .notice,
+  & .previous {
+    position: fixed;
+    z-index: 2;
+    bottom: calc(var(--bottom) + 70px);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 24px);
+    width: max-content;
+    margin: 0;
+    font-size: 13px;
+    max-height: 22dvh;
+    overflow: auto;
+  }
+  & .notice:not(.exclusion) {
+    top: calc(var(--top) + 116px);
+    bottom: auto;
+    z-index: 5;
+  }
+  & .analysis[data-panel='data'] .exclusion {
+    display: none;
+  }
+  & .previous {
+    background: var(--overlay);
+  }
+  & .analysis:not([data-panel='none']) .previous {
+    display: none;
+  }
+  @media (max-width: 1120px) {
+    & .sky-key {
+      bottom: calc(var(--bottom) + 76px);
+      gap: 6px 12px;
+      font-size: 11px;
+    }
+    &:has(.exclusion) .sky-key {
+      display: none;
+    }
+  }
+  @media (max-width: 850px) {
+    --edge: 16px;
+    & .inspection,
+    & .atlas {
+      top: auto;
+      bottom: calc(var(--bottom) + 68px);
+      left: var(--edge);
+      width: auto;
+      max-height: 48dvh;
+    }
+    & #inspector .body {
+      max-height: calc(48dvh - 58px);
+    }
+    & .analysis:not([data-panel='none']) .exclusion {
+      display: none;
+    }
+    & .inspection .bar,
+    & #map .bar {
+      padding-left: 14px;
+    }
+    & .source {
+      top: calc(var(--top) + 44px);
+    }
+    & .metrics {
+      top: calc(var(--top) + 70px);
+      gap: 6px 12px;
+      flex-wrap: wrap;
+      max-width: calc(100vw - 32px);
+    }
+    & .metric {
+      font-size: 11px;
+    }
+    & .metric strong {
+      font-size: 12px;
+    }
+    & .viewbar button {
+      padding: 0 10px;
+    }
+    & .sky-key {
+      display: flex;
+      justify-content: center;
+      right: var(--edge);
+      flex-wrap: wrap;
+    }
+  }
+  @media (max-width: 600px) {
+    & header .brand {
+      font-size: 18px;
+      gap: 6px;
+    }
+    & header .brand svg {
+      width: 26px;
+      height: 26px;
+    }
+    & header .actions {
+      gap: 0;
+    }
+    & header button {
+      font-size: 0;
+      gap: 0;
+    }
+    & header button,
+    & header .switch-view {
+      min-height: 40px;
+      padding: 6px;
+    }
+    & header .switch-view {
+      font-size: 13px;
+    }
+    & .metrics {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 4px 16px;
+    }
+    & .metric {
+      justify-content: end;
+      font-size: 12px;
+    }
+    & .metric strong {
+      font-size: 13px;
+    }
+    & .viewbar {
+      width: calc(100vw - 32px);
+    }
+    & .viewbar button {
+      flex: 1;
+      flex-direction: column;
+      gap: 4px;
+      height: 50px;
+      padding: 0 2px;
+      font-size: 11px;
+    }
+    & .star-label,
+    & .star-label[title] {
+      font-size: 10px;
+      max-width: 21vw;
+    }
+    & .reason {
+      width: 23px;
+      height: 23px;
+      font-size: 11px;
+    }
+    & .controls {
+      padding: 14px;
+      font-size: 12px;
+    }
+    & .controls .actions {
+      gap: 2px;
+    }
+    & .controls .actions button,
+    & .ledger button {
+      padding: 8px 6px;
+    }
+    & .sky-key {
+      display: grid;
+      width: max-content;
+      margin: auto;
+      bottom: calc(var(--bottom) + 80px);
+    }
+  }
+}
+.analysis:has(.voting[open]) .observatory {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .workspace > div > .atlas {
+    display: contents;
+  }
+}

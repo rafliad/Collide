@@ -174,44 +174,10 @@ section,
   min-width: 0;
 }
 .cosmos {
-  height: clamp(490px, calc(100dvh - 252px), 1040px);
   cursor: grab;
 }
 .cosmos:active {
   cursor: grabbing;
-}
-.viewbar,
-.sky-key,
-.observatory > small {
-  position: absolute;
-  z-index: 2;
-  left: 18px;
-  right: 18px;
-  font-size: 12px;
-  pointer-events: none;
-}
-.viewbar {
-  top: 14px;
-  gap: 8px;
-}
-.viewbar strong {
-  font-size: 15px;
-  letter-spacing: -0.02em;
-  margin-right: auto;
-}
-.viewbar button {
-  background: #111929e6;
-  border: 1px solid #303c50;
-  pointer-events: auto;
-}
-.sky-key {
-  bottom: 16px;
-  gap: 8px 18px;
-  color: #c2cce0;
-}
-.observatory > small {
-  top: 48px;
-  font-size: 11px;
 }
 .sky-key span:before {
   content: '';
@@ -356,11 +322,6 @@ footer a:first-of-type {
   .workspace > div {
     display: contents;
   }
-  .workspace .observatory {
-    display: block;
-    width: 100%;
-    order: 0;
-  }
   #map {
     order: 2;
     width: 100%;
@@ -386,9 +347,6 @@ footer a:first-of-type {
   }
   .metric:nth-child(3) {
     border-left: 1px solid var(--line);
-  }
-  .cosmos {
-    height: clamp(380px, 85vw, 560px);
   }
   .analysis .heading {
     flex-direction: row;
@@ -433,26 +391,6 @@ footer a:first-of-type {
   }
   .source details div {
     right: -35px;
-  }
-  .viewbar,
-  .sky-key,
-  .observatory > small {
-    left: 9px;
-    right: 9px;
-    font-size: 10px;
-  }
-  .sky-key {
-    bottom: 9px;
-    gap: 5px 12px;
-  }
-  .viewbar strong {
-    font-size: 13px;
-  }
-  .viewbar {
-    top: 8px;
-  }
-  .observatory > small {
-    top: 39px;
   }
   .metrics {
     margin-bottom: 8px;
@@ -512,11 +450,6 @@ footer a:first-of-type {
 [role='alert'] {
   color: #ffaca4;
 }
-.observatory:has(> p) {
-  min-height: 140px;
-  padding: 56px 18px;
-  font-size: 13px;
-}
 .observatory:has(> p) .sky-key {
   display: none;
 }
@@ -531,10 +464,19 @@ footer a:first-of-type {
   isolation: isolate;
   overflow: hidden;
 }
-.legend { background: #0e1420; }
-.legend i, .legend b { background: #f39563; }
-.legend em { border-color: #ac7157; }
+.legend {
+  background: #0e1420;
+}
+.legend i,
+.legend b {
+  background: #f39563;
+}
+.legend em {
+  border-color: #ac7157;
+}
 @media (pointer: coarse) {
   /* Let vertical swipes scroll the page while horizontal drags orbit. */
-  .cosmos canvas { touch-action: pan-y !important; }
+  .analysis:not([data-panel='none']) .cosmos canvas {
+    touch-action: pan-y !important;
+  }
 }

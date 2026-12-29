@@ -9,15 +9,15 @@ Local cosmograph-main/cosmograph-main archive, no Git metadata. artifacts/cosmog
 Run `npm ci` and `npm run demo`, then open [ledger 6470855](http://127.0.0.1:4173/?example=6470855).
 Choose a **3**, inspect the W/W permissions and select **Balance → Exclude key**.
 The metrics change from 34 / 6 / 30 / 3 to 34 / 3 / 31 / 2. Select a **2** and expand the two
-Reserve keys to compare the bytes. **Reset** restores six pairs. **Reset view** only moves the camera.
+Reserve keys to compare the bytes. **Reset** restores six pairs. **Reset view** closes the overlay and restores the overview without changing the report.
 Use **Voting** or **Puzzle** to explore the other workloads.
 
 [Desktop](galaxy/after-desktop.png) · [Mobile](galaxy/after-mobile.png) ·
-[Exclusion](galaxy/excluded.png) · [Fallback](galaxy/fallback.png) ·
+[Inspector](galaxy/inspector.png) · [Mobile inspector](galaxy/mobile-inspector.png) · [Exclusion](galaxy/excluded.png) · [Fallback](galaxy/fallback.png) ·
 [Silent walkthrough](galaxy/walkthrough.mp4)
 
 The 18-second video uses six Chrome screenshots at three seconds each. The automated run with motion
-enabled reached the first screenshot at 6.8 seconds and the restored report at 16.0 seconds, including
+enabled reached the first screenshot at 3.1 seconds and the restored report at 11.2 seconds, including
 deliberate pauses. These are local review timings, not Stellar performance measurements.
 
 ## Source and integration
@@ -28,7 +28,7 @@ archive and `src/web/galaxy/` in COLLIDE. SHA-256 values below identify the inpu
 | File | Adapted portion | Source SHA-256 |
 | --- | --- | --- |
 | Scene.tsx | Canvas, lighting, Stars, DPR monitoring, missed-click guard | 59B588ADFB3CC0C1249A922141AC560BC329F2C237C34E5B1577E3C4BFC65347 |
-| GalaxySystem.tsx | Seeded solar granulation and glow sprite | 4DEC647902EA0EB837A5487BE0CBBF77385846DA28963B4EAED5CA288D99E64A |
+| GalaxySystem.tsx | Seeded solar granulation, glow sprite, procedural gas giant texture and batched orbit lines | 4DEC647902EA0EB837A5487BE0CBBF77385846DA28963B4EAED5CA288D99E64A |
 | CameraControls.tsx | Cubic flight easing, interpolation and damped orbit settings | 289BA91DE0867EA9739816AEF1F75F80687DA6EDC673D85156EC51C87352B3B2 |
 
 The unchanged [MIT license](../licenses/cosmograph-MIT.txt) matches the archive byte for byte.
@@ -47,7 +47,7 @@ No compiler checks were disabled. The donor app was not run standalone.
 - `src/web/galaxy/Galaxy.tsx` handles lazy loading, WebGL failure, focus and reduced motion. The system
   batches all conflict segments, instances anchors above twelve keys and disables picking on fading links.
   Above twelve pairs or six keys, corresponding floating labels are omitted to reduce clutter. The
-  exact edges and keys remain available below the canvas. Dense lines may overlap visually.
+  exact edges and keys remain available via Table / 2D. Dense lines may overlap visually.
 - `index.html`, `src/web/main.tsx`, `src/web/orbit.svg`, `src/web/universe.css` and
   `src/web/Voting.tsx` supply the shell, metadata and navigation. Existing analysis, inspector,
   Horizon routes, voting contracts, puzzle, MCP, Vite and Vercel configuration remain in place.
@@ -77,3 +77,14 @@ handler tests ran. No cloud build, deployment, push or event submission.
 allow licensed third-party contributions and score work done during the event. Credit the renderer
 as pre-existing. Use COLLIDE's own voting experiment for project activity and the recorded ledger
 as an observed workload. Individual eligibility and submission remain with the owner.
+
+## Full-screen inspector
+
+The WebGL workspace uses the full viewport. The ledger and compact counts stay at the top left.
+Data, Table / 2D and Inspector share a floating toolbar. The camera shifts for a side panel on
+desktop or a bottom sheet on mobile. Escape closes the panel and retains the selection.
+The map and table remain the default when WebGL is unavailable. Voting and Puzzle keep their own layouts.
+
+The additional gas giant texture function comes from the same licensed GalaxySystem source above.
+The orbit tracks adapt its single-buffer line technique to COLLIDE layout coordinates. The faint
+background dust and orbit guides carry no analytical meaning. Only the lines between calls represent pairs.

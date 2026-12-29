@@ -16,7 +16,10 @@ the [local demo](#how-to-run) or see the [walkthrough](docs/submission.md).
 
 Gold stars represent contested keys. Coral calls have at least one conflict and blue calls are isolated.
 Choose a numbered link to see its causes. Drag to orbit, scroll or pinch to zoom, and use **Reset view**
-to return to the overview. **Table / 2D** opens the keyboard-accessible map below the galaxy.
+to return to the overview. **Table / 2D** opens the keyboard-accessible map and ranked keys.
+Choose **Data** to load another ledger, import JSON or reset the example.
+The floating **Inspector** opens on selection. Collapse it with Escape or the close button
+and reopen it to resume inspection. On phones it occupies the lower half of the screen.
 The map and inspector also work when WebGL is unavailable.
 
 The rendering and camera code adapts [Cosmograph](https://github.com/Interspace-Ventures/cosmograph)

@@ -91,13 +91,153 @@ function sunSurfaceTexture(): THREE.Texture | null {
   _sunSurfaceTex = t
   return t
 }
-export function Body({ radius, color, onPick }: { radius: number; color: string; onPick: () => void }) {
+function gasGiantTexture(palette: string[], seed: number): THREE.Texture | null {
+  if (typeof document === 'undefined') return null
+  const w = 1024
+  const h = 512
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d')
+  if (!ctx) return null
+  const rng = mulberry32(seed)
+
+  // Base vertical gradient through the palette.
+  const g = ctx.createLinearGradient(0, 0, 0, h)
+  palette.forEach((col, i) => g.addColorStop(i / (palette.length - 1), col))
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, w, h)
+
+  // Wavy latitudinal bands (alternating lighten/darken) for atmospheric flow.
+  const nBands = 28
+  for (let b = 0; b < nBands; b++) {
+    const yc = (b / nBands) * h + (rng() - 0.5) * 6
+    const bh = (h / nBands) * (0.55 + rng() * 1.0)
+    const lighten = rng() > 0.5
+    ctx.globalAlpha = 0.12 + rng() * 0.2
+    ctx.fillStyle = lighten ? 'rgb(255,255,255)' : 'rgb(0,0,0)'
+    const amp = 3 + rng() * 9
+    const freq = 1 + rng() * 3
+    const phase = rng() * Math.PI * 2
+    ctx.beginPath()
+    for (let x = 0; x <= w; x += 8) {
+      const yy = yc + Math.sin((x / w) * Math.PI * 2 * freq + phase) * amp
+      if (x === 0) ctx.moveTo(x, yy)
+      else ctx.lineTo(x, yy)
+    }
+    for (let x = w; x >= 0; x -= 8) {
+      const yy = yc + bh + Math.sin((x / w) * Math.PI * 2 * freq + phase + 1.3) * amp
+      ctx.lineTo(x, yy)
+    }
+    ctx.closePath()
+    ctx.fill()
+  }
+
+  // A few oval storms for life.
+  const storms = 3 + Math.floor(rng() * 3)
+  for (let s = 0; s < storms; s++) {
+    const sx = rng() * w
+    const sy = h * (0.28 + rng() * 0.44)
+    const rx = 16 + rng() * 42
+    const ry = 7 + rng() * 15
+    ctx.globalAlpha = 0.2 + rng() * 0.22
+    ctx.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.5)'
+    ctx.beginPath()
+    ctx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.globalAlpha = 1
+
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = THREE.RepeatWrapping
+  t.anisotropy = 4
+  return t
+}
+
+let planet: THREE.Texture | null = null
+function planetTexture() {
+  return (planet ??= gasGiantTexture(
+    ['#7b8393', '#e4e6ef', '#9395a8', '#f7edd7', '#b2b7c8', '#868fa3'],
+    306,
+  ))
+}
+
+// Adapted from the donor's batched OrbitLines. Tracks are layout guides only.
+function OrbitLines({ tracks }: { tracks: Projection['tracks'] }) {
+  const positions = useMemo(() => {
+    const segments = 192
+    const data = new Float32Array(tracks.length * segments * 6)
+    let ptr = 0
+    for (const { center, radius } of tracks) {
+      for (let i = 0; i < segments; i++) {
+        for (const tick of [i, i + 1]) {
+          data.set(orbit(center, (tick / segments) * 2 * Math.PI, radius), ptr)
+          ptr += 3
+        }
+      }
+    }
+    return data
+  }, [tracks])
+  return (
+    <lineSegments raycast={() => {}}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <lineBasicMaterial color="#9fcaff" transparent opacity={0.19} depthWrite={false} />
+    </lineSegments>
+  )
+}
+
+function Stardust() {
+  const points = useMemo(() => {
+    const random = mulberry32(158)
+    const data = new Float32Array(42000 * 3)
+    for (let i = 0; i < data.length; i += 3) {
+      const x = (random() - 0.5) * 15000
+      const width = 220 + random() ** 2 * 1900
+      data[i] = x
+      data[i + 1] = x * 0.36 + 400 * Math.sin(x / 1650) + (random() + random() + random() - 1.5) * width
+      data[i + 2] = -4200 + random() * 1200
+    }
+    return data
+  }, [])
+  return (
+    <points raycast={() => {}}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[points, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        size={1.15}
+        sizeAttenuation={false}
+        transparent
+        opacity={0.22}
+        color="#b7cfff"
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  )
+}
+
+function Body({
+  radius,
+  color,
+  onPick,
+  world,
+}: {
+  world?: boolean
+  radius: number
+  color: string
+  onPick: () => void
+}) {
   return (
     <>
-      <sprite scale={[radius * 7, radius * 7, 1]} raycast={() => {}}>
+      <sprite scale={[radius * (world ? 4 : 8), radius * (world ? 4 : 8), 1]} raycast={() => {}}>
         <spriteMaterial
           map={glowTexture()}
           color={color}
+          opacity={world ? 0.3 : 1}
           blending={THREE.AdditiveBlending}
           transparent
           depthWrite={false}
@@ -111,10 +251,10 @@ export function Body({ radius, color, onPick }: { radius: number; color: string;
       >
         <sphereGeometry args={[radius, 32, 24]} />
         <meshStandardMaterial
-          map={sunSurfaceTexture()}
+          map={world ? planetTexture() : sunSurfaceTexture()}
           color={color}
           emissive={color}
-          emissiveIntensity={0.48}
+          emissiveIntensity={world ? 0.08 : 0.62}
         />
       </mesh>
     </>
@@ -125,7 +265,7 @@ import { useMemo, useRef, useLayoutEffect, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei/web/Html.js'
 import type { Common } from '../model.js'
-import type { Projection } from './adapter.js'
+import { orbit, type Projection } from './adapter.js'
 import type { Edge } from '../../core/index.js'
 
 type Links = Projection['links']
@@ -244,11 +384,13 @@ export default function GalaxySystem({
   const labels = links.length <= 12
   return (
     <>
+      <Stardust />
+      <OrbitLines tracks={scene.tracks} />
       <sprite position={[-420, 90, -450]} scale={[1900, 1500, 1]} raycast={() => {}}>
         <spriteMaterial
           map={glowTexture()}
           color="#18366b"
-          opacity={0.52}
+          opacity={0.78}
           transparent
           depthWrite={false}
           blending={THREE.AdditiveBlending}
@@ -258,7 +400,7 @@ export default function GalaxySystem({
         <spriteMaterial
           map={glowTexture()}
           color="#692e43"
-          opacity={0.35}
+          opacity={0.54}
           transparent
           depthWrite={false}
           blending={THREE.AdditiveBlending}
@@ -277,7 +419,11 @@ export default function GalaxySystem({
               onPick={() => select({ key })}
             />
             {anchors.length <= 6 && (
-              <Html center position={[0, -radius - 24, 0]} zIndexRange={[5, 1]}>
+              <Html
+                center
+                position={[0, (radius + 24) * (position[0] > 0 ? 1 : -1), 0]}
+                zIndexRange={[5, 1]}
+              >
                 <button
                   className="star-label"
                   title={model.tags.get(key)}
@@ -303,12 +449,13 @@ export default function GalaxySystem({
           ('id' in selection
             ? selection.id === id
             : 'edge' in selection && selection.edge.pair.includes(id))
-        const radius = parent ? (bodies.length > 55 ? 7 : 19) : 8
+        const radius = parent ? (bodies.length > 55 ? 7 : 22) : 10
         return (
           <group key={uid} position={position}>
             <Body
+              world
               radius={radius}
-              color={picked ? '#ffffff' : parent ? '#ff7050' : '#79bbff'}
+              color={picked ? '#ffffff' : parent ? '#ff9360' : '#88c4ff'}
               onPick={() => select({ id })}
             />
             {(picked || member) && (

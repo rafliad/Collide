@@ -2,11 +2,11 @@ import type { Report } from '../../core/index.js'
 import type { Model } from '../model.js'
 import type { Point } from './CameraControls.js'
 
-function orbit(center: Point, angle: number, radius: number): Point {
+export function orbit(center: Point, angle: number, radius: number): Point {
   return [
     center[0] + radius * Math.cos(angle),
-    center[1] + radius * 0.72 * Math.sin(angle),
-    center[2] + radius * 0.17 * Math.sin(2 * angle),
+    center[1] + radius * (0.63 * Math.sin(angle) + 0.16 * Math.cos(angle)),
+    center[2] + radius * 0.28 * Math.sin(angle),
   ]
 }
 export function project(model: Model, report: Report) {
@@ -37,13 +37,17 @@ export function project(model: Model, report: Report) {
     groups.set(parent, group)
     parents.set(call.id, parent)
   }
+  const tracks: { center: Point; radius: number }[] = []
   const positions = new Map<string, Point>()
   for (const [key, ids] of groups) {
     const center: Point = key === null ? [0, 0, 0] : byKey.get(key)!.position
     const radius = key === null ? 524 : count <= 3 ? 228 : Math.max(45, 265 / Math.sqrt(count))
+    const lanes = ids.length > 12 ? 3 : 1
+    for (let lane = 0; lane < lanes; lane++)
+      tracks.push({ center, radius: radius * (1 - 0.085 * lane) })
     ids.sort().forEach((id, i) => {
       const angle = (2 * Math.PI * i) / ids.length + 0.61
-      positions.set(id, orbit(center, angle, radius * (ids.length > 12 ? 1 - 0.18 * (i % 2) : 1)))
+      positions.set(id, orbit(center, angle, radius * (1 - 0.085 * (i % lanes))))
     })
   }
   const bodies = model.batch.calls.map(({ id }) => ({
@@ -61,6 +65,6 @@ export function project(model: Model, report: Report) {
       end: positions.get(b)!,
     }
   })
-  return { anchors, bodies, links, positions, byKey }
+  return { tracks, anchors, bodies, links, positions, byKey }
 }
 export type Projection = ReturnType<typeof project>
