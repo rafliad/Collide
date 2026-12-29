@@ -109,10 +109,94 @@ export function Body({radius,color,onPick}:{radius:number,color:string,onPick:()
     </mesh>
   </>
 }
+
+import {useMemo,useRef,useLayoutEffect,useState} from 'react'
+import {useFrame} from '@react-three/fiber'
+import {Html} from '@react-three/drei/web/Html.js'
 import type {Common} from '../model.js'
-import type {Report} from '../../core/index.js'
-export default function GalaxySystem({report,select}:Common & {report:Report}){
-  return report.hotspots.map(({key},i)=><group key={key} position={[(i-1)*190,0,0]}>
-    <Body color="#ff9955" radius={40} onPick={()=>select({key})}/>
-  </group>)
+import type {Projection} from './adapter.js'
+import type {Edge} from '../../core/index.js'
+
+type Links=Projection['links']
+
+function Lines({links,select,highlight,fade=false}:{
+  links:Links,select:Common['select'],highlight:(edge:Edge)=>boolean,fade?:boolean
+}){
+  const material=useRef<THREE.LineBasicMaterial>(null)
+  const points=useMemo(()=>new Float32Array(links.flatMap(l=>[...l.start,...l.end])),[links])
+  const colors=new Float32Array(links.flatMap(({edge})=>{
+    const c=new THREE.Color(fade?'#79869c':highlight(edge)?'#ffb47e':'#59465b').toArray()
+    return [...c,...c]
+  }))
+  useFrame((_s,dt)=>{
+    if(fade&&material.current)material.current.opacity=Math.max(0,material.current.opacity-dt*1.8)
+  })
+  return <lineSegments raycast={fade?()=>{}:THREE.LineSegments.prototype.raycast}
+    onClick={e=>{
+      if(e.index===undefined||e.delta>5||fade)return
+      e.stopPropagation()
+      select({edge:links[Math.floor(e.index/2)]!.edge})
+    }}>
+    <bufferGeometry>
+      <bufferAttribute attach="attributes-position" args={[points,3]}/>
+      <bufferAttribute attach="attributes-color" args={[colors,3]}/>
+    </bufferGeometry>
+    <lineBasicMaterial ref={material} vertexColors transparent opacity={fade?.65:1} toneMapped={false}/>
+  </lineSegments>
 }
+
+export default function GalaxySystem({model,scene,select,selection,reduced}:Common & {scene:Projection,reduced:boolean}){
+  const {anchors,bodies,links}=scene
+  const previous=useRef(links)
+  const [ghosts,setGhosts]=useState<Links>([])
+  useLayoutEffect(()=>{
+    const active=new Set(links.map(l=>l.uid))
+    const removed=previous.current.filter(l=>!active.has(l.uid))
+    previous.current=links
+    setGhosts(reduced?[]:removed)
+    if(!removed.length||reduced)return
+    const timer=setTimeout(()=>setGhosts([]),500)
+    return ()=>clearTimeout(timer)
+  },[links,reduced])
+  const selectedKey=selection&&'key' in selection&&scene.byKey.has(selection.key)?selection.key:null
+  function highlight(edge:Edge){
+    if(selectedKey)return edge.keys.includes(selectedKey)
+    if(selection&&'id'in selection)return edge.pair.includes(selection.id)
+    return !selection||!('edge'in selection)||selection.edge===edge
+  }
+  const labels=links.length<=12
+  return <>
+    <Lines links={links} select={select} highlight={highlight}/>
+    {ghosts.length>0&&<Lines links={ghosts} select={select} highlight={highlight} fade/>}
+    {anchors.map(({key,uid,position,radius})=>
+      <group key={uid} position={position}>
+        <Body color={selectedKey===key?'#fff19a':'#ffad44'} radius={radius} onPick={()=>select({key})}/>
+        {anchors.length<=6&&<Html center position={[0,-radius-28,0]} zIndexRange={[5,1]}>
+          <button className="star-label" onClick={e=>{e.stopPropagation();select({key})}}>{model.label(key)} · {model.tags.get(key)?.slice(-6)}</button>
+        </Html>}
+      </group>)}
+    {bodies.map(({id,uid,position,parent})=>{
+      const call=model.calls.get(id)!
+      const member=selectedKey&&(call.readOnly.includes(selectedKey)||call.readWrite.includes(selectedKey))
+      const picked=selection&&('id'in selection?selection.id===id:'edge'in selection&&selection.edge.pair.includes(id))
+      const radius=parent?(bodies.length>55?7:19):8
+      return <group key={uid} position={position}>
+        <Body radius={radius} color={picked?'#ffffff':parent?'#ff7050':'#79bbff'} onPick={()=>select({id})}/>
+        {(picked||member)&&<mesh raycast={()=>{}}>
+          <ringGeometry args={[radius+6,radius+8,48]}/><meshBasicMaterial color="#ffe7ca" side={THREE.DoubleSide}/>
+        </mesh>}
+        {labels&&(parent||picked)&&<Html center position={[0,42,0]} zIndexRange={[6,2]}>
+          <button className="star-label" onClick={e=>{e.stopPropagation();select({id})}}>{model.short(id)}{member?' · '+model.mode(id,selectedKey):''}</button>
+        </Html>}
+      </group>
+    })}
+    {labels&&links.map(({uid,edge,start,end})=>{
+      const point=new THREE.Vector3(...start).lerp(new THREE.Vector3(...end),.32)
+      return <Html key={uid} center position={point} zIndexRange={[8,4]}>
+        <button className="reason" aria-label={'Inspect '+edge.keys.length+' causes for '+edge.pair.join(' and ')}
+          onClick={e=>{e.stopPropagation();select({edge})}}>{edge.keys.length}</button>
+      </Html>
+    })}
+  </>
+}
+

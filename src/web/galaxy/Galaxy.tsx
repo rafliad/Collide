@@ -1,4 +1,5 @@
-import {Component,lazy,Suspense,useState,type ReactNode} from 'react'
+import {Component,lazy,useMemo,Suspense,useState,type ReactNode} from 'react'
+import {project} from './adapter.js'
 import type {Common} from '../model.js'
 import type {Report} from '../../core/index.js'
 const Scene=lazy(()=>import('./Scene.js'))
@@ -12,12 +13,23 @@ export function Galaxy(props:Common & {report:Report}){
   const [failed,fail]=useState(false)
   const [reset,setReset]=useState(0)
   const [reduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const {model,report,selection}=props
+  const scene=useMemo(()=>project(model,report),[model,report])
+  const [focus,setFocus]=useState<import('./CameraControls.js').Point|null>(null)
+  const select:Common['select']=next=>{
+    if(next&&'edge'in next){
+      const [a,b]=next.edge.pair.map(id=>scene.positions.get(id)!)
+      setFocus([(a![0]+b![0])/2,(a![1]+b![1])/2,(a![2]+b![2])/2])
+    }else setFocus(next?('id'in next?scene.positions.get(next.id):scene.byKey.get(next.key)?.position)??null:null)
+    props.select(next)
+  }
   return <Boundary>
-    <button onClick={()=>setReset(reset+1)}>Reset view</button>
+    <button onClick={()=>{setFocus(null);setReset(reset+1)}}>Reset view</button>
     {failed?<p>WebGL unavailable. Use the table below.</p>:<Suspense fallback={<p>Loading galaxy…</p>}>
-      <Scene focus={null} reduced={reduced} reset={reset} failed={()=>fail(true)} clear={()=>props.select(null)}>
-        <System {...props}/>
+      <Scene focus={focus} reduced={reduced} reset={reset} failed={()=>fail(true)} clear={()=>select(null)}>
+        <System model={model} selection={selection} select={select} scene={scene} reduced={reduced}/>
       </Scene>
     </Suspense>}
   </Boundary>
 }
+
