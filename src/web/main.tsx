@@ -300,7 +300,7 @@ function App() {
         <div className="wrap between">
           <div className="brand">
             <Orbit />
-            COLLIDE<span>Soroban profiler</span>
+            COLLIDE
           </div>
           <nav className="actions">
             {!playing && (
