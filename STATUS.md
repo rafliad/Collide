@@ -169,3 +169,11 @@ Review by importing the two saved vote captures, inspecting the shared counter a
 - CLI and stdio MCP agreed on counts and changed pair samples for 100 synthetic votes (4,950 → 1,200) and four saved simulations (6 → 0). The CLI smoke runs outside the checkout and checks exits 0, 1 and 2.
 - Live unsigned Testnet simulation of typed total(7) returned ledger 6511794. Four typed votes per layout returned six potential conflicts at 6511798 and zero at 6511799. Reversing the comparison failed a zero-point threshold. Sequential simulation can observe different state.
 - Follow the [CLI walkthrough](docs/cli.md). P4.4 will regenerate workloads from revisions for pull request checks.
+
+## P4.4 Voting pull request comparison
+
+2026-12-30 · feat/p4-4-voting-check on 4980951 · local rehearsal passed, reviewer pending.
+
+- Built both revisions with Stellar CLI 30.1.0 and Rust 1.99.1. Two disposable local commits changed the partitioned SHARDS constant from four to one and restored it. With a zero-point ceiling, the regression returned 1 (1,200 → 4,950 conflicting pairs) and the repair returned 0 (4,950 → 1,200). No contract changes are included here.
+- Local verification includes 56 tests, CLI/MCP parity and invalid trace tests. See [the walkthrough](docs/pr-checks.md) for reproduction, threshold setup and coverage. GitHub Actions verifies the submitted revisions separately.
+- This adapter profiles changed persistent entries in the fixed voting workload. It misses read-only access and unchanged writes. Next consider a second contract adapter before generalizing distribution.

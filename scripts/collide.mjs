@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { evaluate, threshold } from './policy.mjs'
 import { analyze, InputError } from '../dist/core/index.js'
 import { compareBatches, metrics } from '../dist/core/compare.js'
 import { decodeBatch } from '../dist/stellar/decode.js'
@@ -21,12 +22,6 @@ function rate(metrics) {
 
 function summary(data) {
   return data.conflictingPairs + '/' + data.possiblePairs + ' potential conflicts (' + rate(data) + ')'
-}
-
-function threshold(value) {
-  if (!value || !/^\d{1,3}(\.\d{1,4})?$/.test(value) || Number(value) > 100)
-    throw new Error('Expected 0–100 percentage points with up to four decimal places')
-  return Number(value)
 }
 
 async function run([command, ...files]) {
@@ -60,13 +55,8 @@ async function run([command, ...files]) {
   if (origins.includes('testnet') || origins[0] !== origins[1])
     throw new Error('Use two synthetic workloads or two captures of the same origin')
   const data = compareBatches(before.calls, after.calls)
-  const pairs = data.baseline.possiblePairs
-  const deltaPP = pairs ? data.deltaPairs * 100 / pairs : null
-  if (check && !pairs) throw new Error('Checking a rate requires at least two matched calls')
-  // Compare integers so equality at the configured decimal boundary always passes.
-  const passed = !check || data.deltaPairs * 1000000 <= Math.round(max * 10000) * pairs
-  if (!passed) process.exitCode = 1
-  const policy = check ? { maxRegressionPP: max, passed } : undefined
+  const { deltaPP, policy } = evaluate(data, max)
+  if (policy && !policy.passed) process.exitCode = 1
   if (json) return JSON.stringify({ ...data, origins, deltaPP, policy })
   const lines = [
     origins[0] + ' · ' + data.baseline.nodes + ' matched calls',
@@ -78,7 +68,7 @@ async function run([command, ...files]) {
     if (first) lines.push('Example ' + name + ' pair ' + first.join(' / '))
   }
   if (deltaPP !== null) lines.push('Change ' + deltaPP.toFixed(6) + ' percentage points')
-  if (check) lines.push((passed ? 'PASS' : 'FAIL') + ' · allowed increase ' + max + ' pp')
+  if (policy) lines.push((policy.passed ? 'PASS' : 'FAIL') + ' · allowed increase ' + max + ' pp')
   return lines.join('\n')
 }
 
