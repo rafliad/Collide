@@ -130,11 +130,13 @@ The previous report keeps its original label during loading or errors.
 **Reset example** returns to the offline recording. If a ledger has no eligible
 calls, choose **Load previous ledger** to request one earlier sequence.
 
-The local Vite server exposes same-origin GET routes at `/api/testnet/latest`
-and `/api/testnet/ledgers/{sequence}`. Requests go only to Horizon Testnet.
+The local Vite server and optional Vercel deployment expose same-origin GET routes
+at `/api/testnet/latest` and `/api/testnet/ledger?sequence=NUMBER`. Requests go
+only to Horizon Testnet.
 Each page has a 10-second deadline and a 15 MiB limit. A full page requires an
 empty continuation. Batches above 200 transactions or 5 MiB are rejected.
-Static hosting alone supports the offline inspector only.
+The Vercel functions reject responses above 4 MiB to stay below the platform
+payload limit. Static hosting alone supports the offline inspector only.
 
 Run `npm run smoke:live` online to check one latest ledger, or
 `npm run smoke:live -- 6481194` for a specific sequence. Append `--save`

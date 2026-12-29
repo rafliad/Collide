@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { InputError } from '../core/index.js'
 import { fetchLedger, latest } from '../stellar/horizon.js'
 import { domainError, statuses } from '../stellar/errors.js'
+import { ledgerQuery } from './route.js'
 
 export async function api(req: IncomingMessage, res: ServerResponse, next: () => void) {
   const path = req.url ?? ''
@@ -29,7 +30,10 @@ export async function api(req: IncomingMessage, res: ServerResponse, next: () =>
     const match = /^\/api\/testnet\/ledgers\/([^/]+)$/.exec(path)
     if (path === '/api/testnet/latest') res.end(JSON.stringify(await latest(controller.signal)))
     else if (match) res.end(JSON.stringify((await fetchLedger(match[1]!, controller.signal)).batch))
-    else throw new InputError('BAD_INPUT', 'Unknown Testnet route.')
+    else {
+      const input = ledgerQuery(new URL(path, 'http://' + host))
+      res.end(JSON.stringify((await fetchLedger(input, controller.signal)).batch))
+    }
   } catch (cause) {
     const error = domainError(cause)
     res.statusCode = statuses[error.code]

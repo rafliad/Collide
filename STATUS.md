@@ -118,3 +118,12 @@ December 29, 2026 · release/voting-demo based on 4b05628. R2 and R3 passed the 
 - Node 24 verification passed locally with 40 tests. Browser smoke passed using the available headless Chromium, including mobile comparison, exclusion and reset. Live ledger 6496013 and live MCP replay 6481194 succeeded.
 - Rebuilt both local Wasm variants with Stellar CLI 30.1.0 and Rust 1.101.0. Both workload tests passed. All 12 Testnet receipts verified online.
 - Wrangler 4.177.0 dry run succeeded. No public web deployment or event submission. Hosted CI, owner review, third-party redistribution checks and final event eligibility remain separate.
+
+## P6.4 · Vercel hosting preparation
+
+December 29, 2026 · release/vercel based on 5876b6e. Replaces the optional Cloudflare adapter and deployment guide with Vercel Vite hosting and two Node.js 24 functions. The local MCP and analysis engine are unchanged. The browser uses the same fixed ledger query endpoint locally and on Vercel; the old path remains accepted by the local API. Hosted responses above 4 MiB return a structured LIMIT error rather than partial data.
+
+- Node 24: `npm run verify` passed (41 tests), including both actual function exports, malformed/cross-origin requests, retry status and response-size rejection. Production build passed with the existing Vite warnings.
+- `npm run smoke:web` passed (local headless Chromium); `npm run smoke:mcp -- --live` and `npm run smoke:live` passed (live ledgers 6481194 and 6501048).
+- Built each API function separately with @vercel/node 44.0.0 and loaded the generated Node.js 24 bundles. The latest and ledger functions returned 200 for live Testnet ledger 6501073 (25 records), and the invalid sequence returned structured HTTP 400.
+- Full `vercel build` requires linked project settings; no account was linked, no public deployment attempted, and the real hosted URL remains to be verified by the owner. See [Vercel hosting guide](docs/hosting.md). Hosted CI and owner approval remain separate.

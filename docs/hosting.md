@@ -1,24 +1,34 @@
-# Optional Cloudflare Workers deployment
+# Optional Vercel deployment
 
-The local demo remains the default. No workflow publishes the app. Deploy from the repository root after reviewing the build and choosing a unique Worker name. Use an account you control. No bindings, database, wallet, Testnet credentials or MCP server are needed.
+The local demo remains the default. No workflow publishes the app. The Vercel configuration serves the Vite build from `dist/web` and runs two read-only Node.js functions. No environment variables, database, wallet, Testnet credentials or MCP server are needed.
+
+## Before deployment
+
+From the repository root, use Node 24 and run:
 
 ```sh
 npm ci
 npm run verify
-npx --yes wrangler@4.177.0 deploy --dry-run
-npx --yes wrangler@4.177.0 dev --local
+npm run smoke:mcp
+npm run demo
 ```
 
-Check the preview URL, then visit /#voting, expand both layouts and reset the example. Use latest followed by Load ledger should return Testnet data if the preview can reach Horizon. A recorded example must work without that network. Stop the preview before the next step.
+Open the local preview URL, try `/#voting`, expand both layouts and reset the example. Use latest followed by Load ledger to check live Testnet data. A recorded example works without the network. Stop the preview when finished.
 
-Only if you intend to publish publicly, sign in to the target account, confirm it and deploy. Change the example name to avoid replacing an existing Worker.
+## Connect Vercel
 
-```sh
-npx --yes wrangler@4.177.0 login
-npx --yes wrangler@4.177.0 whoami
-npx --yes wrangler@4.177.0 deploy --name your-unique-collide-name
-```
+1. Sign in to [Vercel](https://vercel.com/new) and import `rafliad/Collide` from GitHub. Authorize only the repository you intend to deploy.
+2. Select the `master` production branch and repository root (`.`). Use the Vite framework preset, Node.js 24.x and the default npm install command. The checked-in `vercel.json` sets the build command (`npm run build`) and output directory (`dist/web`). Do not override them with conflicting settings.
+3. Leave environment variables empty. Review the target account and project before clicking Deploy. Importing the repository enables deployments through its Vercel Git integration; no Vercel tokens belong in this repository.
+4. Open the deployment URL and perform the checks below. If preview deployment protection is enabled, use the production URL for the public demo only when you are ready to share it.
 
-Workers Assets serves only dist/web. The Worker handles read-only latest and ledger requests under /api/testnet/ with the same bounded Horizon transport used locally. The browser validates envelopes and computes reports. File imports remain in the browser. The local MCP transport and health check are not hosted. Keep the root URL, since the app uses root-relative paths.
+## Verify the deployed URL
 
-After deployment verify the generated URL, live loading, a rejected invalid sequence, the comparison and the puzzle. Configure rate limits and monitor usage before advertising a public endpoint. Roll back via the Worker deployment history or remove the new Worker if the checks fail.
+- Open `/` and `/#voting`, expand the comparison, reset the example, and check the scheduling puzzle.
+- Open `/api/testnet/latest` and confirm a JSON sequence. Open `/api/testnet/ledger?sequence=NUMBER` with that sequence; expect a JSON batch, or an explicit upstream/limit error.
+- Verify `/api/testnet/ledger?sequence=0` returns HTTP 400 with a JSON `BAD_INPUT` error.
+- Use latest and Load ledger in the web UI to confirm the browser can read the API from the same origin.
+
+Both API functions use the same bounded Horizon Testnet transport as the local demo and reject cross-origin or malformed requests. The hosted ledger response is capped at 4 MiB, below Vercel's 4.5 MB function payload limit; larger ledgers return HTTP 413 rather than partial data. Local analysis retains its original 5 MiB limit. The browser validates envelopes and computes reports. File imports remain in the browser; local MCP and the local health check are not hosted. Keep the project at the root URL because the app uses root-relative paths.
+
+Before advertising the endpoint, monitor usage and configure rate limits as appropriate. Roll back using the Vercel deployment history or remove the new project if checks fail.

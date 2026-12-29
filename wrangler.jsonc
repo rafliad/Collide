@@ -1,6 +1,0 @@
-{
-  "name": "collide-profiler",
-  "main": "src/server/worker.ts",
-  "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist/web", "run_worker_first": ["/api/*"] }
-}

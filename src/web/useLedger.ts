@@ -37,7 +37,7 @@ export function useLedger(example: Model) {
     setBusy(input === undefined ? 'Finding the latest ledger…' : 'Loading ledger ' + input + '…')
     try {
       const number = input === undefined ? undefined : sequence(input)
-      const path = number === undefined ? 'latest' : 'ledgers/' + number
+      const path = number === undefined ? 'latest' : 'ledger?sequence=' + number
       const response = await fetch('/api/testnet/' + path, { signal, redirect: 'error' })
       const result = await response.json()
       if (signal.aborted) return
