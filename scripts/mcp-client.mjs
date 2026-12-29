@@ -27,7 +27,7 @@ export async function withClient(run, origin) {
     await client.connect(transport)
     assert.equal(client.getServerVersion().name, 'collide')
     const { tools } = await client.listTools()
-    assert.deepEqual(tools.map((t) => t.name).sort(), ['analyze_batch', 'inspect_pair'])
+    assert.deepEqual(tools.map((t) => t.name).sort(), ['analyze_batch', 'compare_batches', 'find_hotspots', 'inspect_pair'])
     assert(tools.every((t) => t.annotations.readOnlyHint))
     async function call(name, args, errorCode) {
       const result = await client.callTool({ name, arguments: args })

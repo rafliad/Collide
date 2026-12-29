@@ -86,6 +86,9 @@ try {
   await sky.reload()
   await reasons.first().waitFor()
   assert.deepEqual(chunks(), ['Scene', 'index'])
+  const setup = sky.getByRole('link', { name: 'Connect MCP' })
+  assert(await setup.isVisible())
+  assert.equal(await setup.getAttribute('href'), 'https://github.com/rafliad/Collide/blob/master/docs/mcp.md')
   console.log('Cold route and deferred renderer requests passed.')
   assert.equal(await sky.locator('canvas').count(), 1)
   const skyButton = (name) => sky.getByRole('button', { name, exact: true })
@@ -271,6 +274,8 @@ try {
     await button('Import JSON').click()
     await page.getByLabel('Batch JSON').fill(JSON.stringify({ kind: 'synthetic', calls }))
     await button('Analyze JSON').click()
+    // The lazy decoder finishes asynchronously, even after its first import.
+    await page.getByRole('dialog', { name: 'Import JSON' }).waitFor({ state: 'hidden' })
   }
   const a = { id: 'A', readOnly: ['price'], readWrite: ['balance'] }
   const b = { id: 'B', readOnly: ['balance'], readWrite: [] }

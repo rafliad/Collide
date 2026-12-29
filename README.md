@@ -1,5 +1,7 @@
 # COLLIDE
 
+[Connect MCP](docs/mcp.md) · [Developer roadmap](docs/developer-direction.md)
+
 COLLIDE is a read-only profiler for Soroban developers investigating why several
 contract calls request access to the same ledger entry. A shared key with at
 least one writer indicates a potential conflict. It does not prove a value
@@ -177,6 +179,8 @@ the smoke command to refresh [screenshots and the browser trace](docs/p2).
 Run `npm run bench` for ten measurements of core analysis alone.
 
 ## Connect a local MCP client
+
+See the [setup guide](docs/mcp.md) for generated configuration, ranked hotspots and workload comparison. Run `npm run --silent mcp:config` after building to print the paths for this machine.
 
 Run `npm run build` and `npm run smoke:mcp` after installation. The check
 starts the compiled server over stdio from a different working directory.

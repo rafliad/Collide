@@ -160,3 +160,31 @@ test('only an explicitly configured, responsive local COLLIDE origin gets a clic
     expect(opts).toMatchObject({ method: 'HEAD', redirect: 'error' })
   }
 })
+
+test('comparison matches by ID and reports churn even when counts are unchanged', async () => {
+  const call = (id: string, key: string) => ({ id, readOnly: [], readWrite: [key] })
+  const baseline = { kind: 'synthetic', calls: [call('A','x'), call('B','x'), call('C','y')] }
+  const candidate = { kind: 'synthetic', calls: [call('C','y'), call('B','y'), call('A','x')] }
+  const result = await execute('compare_batches', { baseline, candidate })
+  expect(result.structuredContent).toMatchObject({
+    deltaPairs: 0, baseline: { conflictRate: 1 / 3 },
+    added: { count: 1, sample: [['B', 'C']] }, removed: { count: 1, sample: [['A', 'B']] },
+  })
+  const empty = { kind: 'synthetic', calls: [] }
+  expect((await execute('compare_batches', { baseline: empty, candidate: empty })).structuredContent)
+    .toMatchObject({ baseline: { conflictRate: null }, deltaPairs: 0 })
+  for (const invalid of [empty, ledger, { ...candidate, calls: [call('D','y'), call('B','y'), call('A','x')] }]) {
+    expect((await execute('compare_batches', { baseline, candidate: invalid })).isError).toBe(true)
+  }
+  expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test('hotspot pages recover the complete ranking and reject invalid offsets', async () => {
+  const source = synthetic(Array.from({ length: 27 }, (_, i) => 'key' + i))
+  const first = (await execute('find_hotspots', { source })).structuredContent!
+  const last = (await execute('find_hotspots', { source, offset: first.nextOffset })).structuredContent!
+  expect(first.nextOffset).toBe(25)
+  expect(last.nextOffset).toBeNull()
+  expect([first.hotspots, last.hotspots].flat()).toEqual(analyze(source.calls).hotspots)
+  expect((await execute('find_hotspots', { source, offset: 28 })).isError).toBe(true)
+})

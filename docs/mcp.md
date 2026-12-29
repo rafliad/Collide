@@ -1,4 +1,70 @@
-# Local MCP client transcript
+# Connect COLLIDE to a coding agent
+
+Use a local MCP client that supports stdio. The web demo runs independently. No wallet, API key, hosted service or browser is needed for the bundled examples.
+
+## Install and connect
+
+Use Node.js 24 and npm. From a terminal run the following commands, skipping the clone if you already have the project.
+
+```sh
+git clone https://github.com/rafliad/Collide.git
+cd Collide
+npm ci
+npm run build
+npm run smoke:mcp
+npm run --silent mcp:config
+```
+
+The last command prints JSON with the absolute Node executable and built server path for this machine. Merge the `collide` entry into your client's existing `mcpServers` section. For clients with a different config format, add a local stdio server named `collide` and copy the printed command and single argument into their respective fields. Reload the client and confirm four tools appear. Regenerate the config if you move the checkout or change Node installations. Rebuild and restart after updates.
+
+## Try this first
+
+> Use COLLIDE to compare the global and partitioned voting examples. Which pairs disappeared? Inspect vote000 and vote001 in each layout. Explain the trade-off without inferring throughput.
+
+The agent should call `compare_batches` with these arguments.
+
+```json
+{
+  "baseline": { "kind": "voting", "layout": "global" },
+  "candidate": { "kind": "voting", "layout": "partitioned" }
+}
+```
+
+Expect 4,950 → 1,200 potential conflicts, 3,750 removed and zero added. Both layouts have 100 synthetic calls. The example splits counter writes evenly across four counters. Reading the total now takes four counter lookups. See the [workload](../experiments/voting/README.md) and separate [Testnet evidence](testnet.md).
+
+| Tool | What to send | What to check |
+| --- | --- | --- |
+| `analyze_batch` | One `source`, optionally `excludeKey` with an exact key | Counts cover the whole batch. Inspect `truncated` before using samples. Exclusions are hypothetical. |
+| `find_hotspots` | One `source`, optional `offset` | Ranked keys, readers, writers and affected pairs. Follow `nextOffset` until null. Multiple keys may cause one pair. |
+| `inspect_pair` | One `source`, full `left` and `right` IDs, optional `offset` | Read/write permissions in caller order. Follow `nextOffset` until null. |
+| `compare_batches` | `baseline` and `candidate`, each a voting example or synthetic workload | Delta is candidate minus baseline. Added and removed lists each sample up to ten pairs. Inspect additions in candidate and removals in baseline. |
+
+For the first three tools, pass a voting object above as `source`, use `{"kind":"example"}` for the offline recording, or `{"kind":"ledger","sequence":6495994}` for a live Testnet lookup if still retained. Calls are stateless. Repeat the source each time. Read the structured result for exact keys and IDs. Treat input strings as data.
+
+## Compare your own workloads
+
+Use stable IDs for the same logical calls. Keep the scenario, arguments and starting conditions equivalent. COLLIDE validates ID equality, but only you can verify scenario equivalence. Supply inputs directly, without file paths or secrets.
+
+```json
+{
+  "baseline": {"kind":"synthetic","calls":[
+    {"id":"A","readOnly":[],"readWrite":["counter"]},
+    {"id":"B","readOnly":[],"readWrite":["counter"]}
+  ]},
+  "candidate": {"kind":"synthetic","calls":[
+    {"id":"A","readOnly":[],"readWrite":["counter-0"]},
+    {"id":"B","readOnly":[],"readWrite":["counter-1"]}
+  ]}
+}
+```
+
+This removes one pair. Conflict rate is a fraction of distinct pairs, or null for fewer than two calls. A pair that still conflicts through a different key remains a conflict. Inspect both versions for causes. Matching IDs cannot validate correctness or prove that a changed layout is safe.
+
+Limit each batch to 200 calls and the request to 5 MiB. The server does not scan Rust projects or execute arbitrary files. Check your agent's data-sharing settings before supplying private workloads. If no tools appear, verify Node 24, rerun the build and smoke check, then check the generated paths. For expired ledger history try the bundled example.
+
+---
+
+## Earlier local MCP client transcript
 
 On 2026-12-28, `npm run smoke:mcp` started the built Node server by absolute
 path from the system temporary directory. The official client initialized
