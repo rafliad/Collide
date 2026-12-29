@@ -326,6 +326,14 @@ function App() {
                 </>
               )}
             </a>
+            <a
+              className="switch-view"
+              href="https://github.com/rafliad/Collide/blob/master/docs/mcp.md"
+              aria-label="Connect MCP"
+              title="Connect MCP"
+            >
+              MCP
+            </a>
             <button hidden={playing} onClick={() => help.current?.showModal()}>
               <CircleHelp />
               Guide

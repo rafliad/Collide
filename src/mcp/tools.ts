@@ -1,4 +1,7 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import globalVotes from '../../experiments/voting/examples/global.json' with { type: 'json' }
+import partitionedVotes from '../../experiments/voting/examples/partitioned.json' with { type: 'json' }
+import { compareBatches } from '../core/compare.js'
 import fixture from '../../fixtures/ledger.json' with { type: 'json' }
 import { analyze, excludeKey, InputError, type Report } from '../core/index.js'
 import { decodeBatch, type Batch } from '../stellar/decode.js'
@@ -6,12 +9,18 @@ import { domainError } from '../stellar/errors.js'
 import { fetchLedger } from '../stellar/horizon.js'
 import { parse, type Source } from './schema.js'
 
+function workload(source: Source) {
+  if (source.kind === 'voting')
+    return source.layout === 'global' ? globalVotes : partitionedVotes
+  return source.kind === 'example' ? fixture : source
+}
+
 async function resolve(source: Source, signal?: AbortSignal) {
   if (source.kind === 'ledger') {
     const { decoded, report } = await fetchLedger(String(source.sequence), signal)
     return { decoded, report, route: '/?ledger=' + source.sequence }
   }
-  const decoded = decodeBatch(source.kind === 'example' ? fixture : source)
+  const decoded = decodeBatch(workload(source))
   const route = source.kind === 'example' ? '/?example=' + decoded.ledger : null
   return { decoded, report: analyze(decoded.calls), route }
 }
@@ -110,6 +119,21 @@ function inspect(batch: Batch, report: Report, left: string, right: string, offs
   }
 }
 
+function ranked(report: Report, offset: number) {
+  if (offset > report.hotspots.length) throw new InputError('BAD_INPUT', 'Offset exceeds hotspot count.')
+  const hotspots = []
+  let remaining = 60 * 1024
+  for (const item of report.hotspots.slice(offset, offset + 25)) {
+    remaining -= size(item) + 1
+    if (remaining < 0) break
+    hotspots.push(item)
+  }
+  const end = offset + hotspots.length
+  const truncated = end < report.hotspots.length
+  if (truncated && !hotspots.length) throw new InputError('LIMIT', 'One key exceeds the response budget.')
+  return { ...counts(report), hotspots, offset, nextOffset: truncated ? end : null, truncated }
+}
+
 export async function execute(
   name: string,
   input: unknown,
@@ -117,11 +141,20 @@ export async function execute(
 ): Promise<CallToolResult> {
   try {
     const args = parse(name, input)
+    if ('baseline' in args) {
+      const data = compareBatches(
+        decodeBatch(workload(args.baseline)).calls, decodeBatch(workload(args.candidate)).calls,
+      )
+      const text = `Synthetic comparison: ${data.baseline.conflictingPairs} → ${data.candidate.conflictingPairs} potential conflicting pairs. ${data.added.count} added, ${data.removed.count} removed. This does not measure throughput.`
+      return { content: [{ type: 'text', text }], structuredContent: { ...data, kind: 'synthetic' } }
+    }
     const { decoded, report, route } = await resolve(args.source, signal)
     const data =
       'left' in args
         ? inspect(decoded, report, args.left, args.right, args.offset)
-        : summarize(decoded, report, args.excludeKey)
+        : 'rankOffset' in args
+          ? ranked(report, args.rankOffset)
+          : summarize(decoded, report, 'excludeKey' in args ? args.excludeKey : undefined)
     const url = await browserUrl(route)
     const summary =
       'overlap' in data
@@ -134,12 +167,13 @@ export async function execute(
           ' conflicting pairs, ' +
           data.contestedKeys +
           ' contested keys.' +
-          (data.before ? ' Hypothetical exclusion removed ' + data.removedPairs + ' pairs.' : '')
+          ('before' in data && data.before ? ' Hypothetical exclusion removed ' + data.removedPairs + ' pairs.' : '')
     const text =
+      (args.source.kind === 'voting' ? 'Synthetic voting example (' + args.source.layout + '). ' : '') +
       summary +
       (data.truncated ? ' Results truncated.' : '') +
       ' ' +
-      (url ?? route ?? 'Use Import JSON with the same synthetic source.')
+      (url ?? route ?? (args.source.kind === 'voting' ? 'Open Voting in COLLIDE.' : 'Use Import JSON with the same synthetic source.'))
     const result: CallToolResult = {
       content: [{ type: 'text', text }],
       structuredContent: { ...data, route, ...(url && { url }) },

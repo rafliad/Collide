@@ -25,6 +25,21 @@ function parity(actual, expected) {
 
 await withClient(async (call, tools) => {
   console.log('Initialized collide via stdio. Read-only tools:', tools.map((t) => t.name).join(', '))
+  const baseline = { kind: 'voting', layout: 'global' }
+  const candidate = { kind: 'voting', layout: 'partitioned' }
+  const changes = await call('compare_batches', { baseline, candidate })
+  assert.equal(changes.baseline.conflictingPairs, 4950)
+  assert.equal(changes.candidate.conflictingPairs, 1200)
+  assert.equal(changes.removed.count, 3750)
+  assert.equal(changes.removed.truncated, true)
+  assert.equal(changes.added.count, 0)
+  const ranking = await call('find_hotspots', { source: candidate })
+  assert.equal(ranking.hotspots.length, 4)
+  assert.equal(ranking.hotspots[0].affectedPairs, 300)
+  for (const layout of [baseline, candidate]) {
+    const change = await call('inspect_pair', { source: layout, left: 'vote000', right: 'vote001' })
+    assert.equal(change.overlap, layout === baseline)
+  }
   const source = { kind: 'example' }
   const { calls } = decodeBatch(example)
   const expected = analyze(calls)
