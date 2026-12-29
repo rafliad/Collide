@@ -8,9 +8,53 @@
   <meta property="og:title" content="COLLIDE — Soroban Contention Profiler">
   <meta property="og:description" content="See contention before you change your contract.">
   <link rel="icon" href="/src/web/orbit.svg">
+  <link rel="stylesheet" href="/src/web/motion.css">
 </head>
 <body>
   <div id="root"></div>
+  <div id="arrival" hidden>
+    <div class="signature">
+      <svg aria-hidden="true" viewBox="0 0 740 370">
+        <ellipse cx="370" cy="185" rx="348" ry="118" pathLength="1"/>
+        <ellipse cx="370" cy="185" rx="354" ry="110" pathLength="1" transform="rotate(-12 370 185)"/>
+      </svg>
+      <strong>COLLIDE</strong>
+      <i></i><i></i>
+    </div>
+    <button type="button">Skip intro</button>
+  </div>
+  <script>
+    // Start before React and the Stellar SDK load. Nothing in the app waits for this animation.
+    (() => {
+      const intro = document.getElementById('arrival')
+      const root = document.getElementById('root')
+      const motion = matchMedia('(prefers-reduced-motion: reduce)')
+      if (motion.matches || location.hash || new URLSearchParams(location.search).has('ledger')) return
+      try {
+        if (sessionStorage.getItem('collide-intro')) return
+        sessionStorage.setItem('collide-intro', 'seen')
+      } catch { /* Storage can be unavailable in a private window. */ }
+      intro.hidden = false
+      root.inert = true
+      function key(event) {
+        if (event.key === 'Escape') finish()
+      }
+      function finish() {
+        clearTimeout(timer)
+        document.removeEventListener('keydown', key)
+        motion.removeEventListener('change', finish)
+        root.inert = false
+        intro.remove()
+      }
+      const timer = setTimeout(() => {
+        intro.classList.add('leaving')
+        setTimeout(finish, 550)
+      }, 2350)
+      document.addEventListener('keydown', key)
+      motion.addEventListener('change', finish)
+      intro.querySelector('button').onclick = finish
+    })()
+  </script>
   <script type="module" src="/src/web/main.tsx"></script>
 </body>
 </html>

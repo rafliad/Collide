@@ -2,12 +2,13 @@ import type { Report } from '../../core/index.js'
 import type { Model } from '../model.js'
 import type { Point } from './CameraControls.js'
 
-export function orbit(center: Point, angle: number, radius: number): Point {
-  return [
-    center[0] + radius * Math.cos(angle),
-    center[1] + radius * (0.63 * Math.sin(angle) + 0.16 * Math.cos(angle)),
-    center[2] + radius * 0.28 * Math.sin(angle),
-  ]
+export function orbit(center: Point, angle: number, radius: number, out: Point = [0, 0, 0]): Point {
+  const x = radius * Math.cos(angle),
+    y = radius * Math.sin(angle)
+  out[0] = center[0] + x
+  out[1] = center[1] + 0.63 * y + 0.16 * x
+  out[2] = center[2] + 0.28 * y
+  return out
 }
 export function project(model: Model, report: Report) {
   const count = report.hotspots.length
@@ -38,6 +39,7 @@ export function project(model: Model, report: Report) {
     parents.set(call.id, parent)
   }
   const tracks: { center: Point; radius: number }[] = []
+  const paths = new Map<string, { center: Point; angle: number; radius: number; speed: number }>()
   const positions = new Map<string, Point>()
   for (const [key, ids] of groups) {
     const center: Point = key === null ? [0, 0, 0] : byKey.get(key)!.position
@@ -47,13 +49,18 @@ export function project(model: Model, report: Report) {
       tracks.push({ center, radius: radius * (1 - 0.085 * lane) })
     ids.sort().forEach((id, i) => {
       const angle = (2 * Math.PI * i) / ids.length + 0.61
-      positions.set(id, orbit(center, angle, radius * (1 - 0.085 * (i % lanes))))
+      const distance = radius * (1 - 0.085 * (i % lanes))
+      // Keep calls on one lane evenly spaced. The outer lanes drift more slowly.
+      const speed = Math.min(0.21, 0.145 * Math.pow(228 / distance, 1.32))
+      paths.set(id, { center, angle, radius: distance, speed })
+      positions.set(id, orbit(center, angle, distance))
     })
   }
   const bodies = model.batch.calls.map(({ id }) => ({
     id,
     uid: 'call:' + id,
     parent: parents.get(id)!,
+    path: paths.get(id)!,
     position: positions.get(id)!,
   }))
   const links = report.edges.map((edge) => {
@@ -68,3 +75,19 @@ export function project(model: Model, report: Report) {
   return { tracks, anchors, bodies, links, positions, byKey }
 }
 export type Projection = ReturnType<typeof project>
+
+// Only presentation coordinates change. Every incident link references its body's tuple.
+export function advance(scene: Projection, time: number) {
+  for (const { path, position } of scene.bodies) {
+    orbit(path.center, path.angle + time * path.speed, path.radius, position)
+  }
+}
+
+export function writeSegments(links: Projection['links'], out: Float32Array) {
+  let i = 0
+  for (const { start, end } of links) {
+    out.set(start, i)
+    out.set(end, i + 3)
+    i += 6
+  }
+}

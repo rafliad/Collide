@@ -78,6 +78,13 @@ try {
   await fullViewport()
   assert.equal(await inspector.isVisible(), false)
   assert.equal(await reasons.count(), 6)
+  assert.equal(await sky.locator('#arrival').isVisible(), false)
+  // The first recorded segment is nearly horizontal in the initial overview.
+  // Pick the canvas 22px to the right of its cause badge, outside the HTML button.
+  const firstBadge = await reasons.first().boundingBox()
+  await sky.mouse.click(firstBadge.x + firstBadge.width / 2 + 22, firstBadge.y + firstBadge.height / 2)
+  await sky.getByText('Contributing keys (1)').waitFor({timeout:5000})
+  await skyButton('Reset view').click()
   await skyButton('Data').click()
   await sky.getByLabel('Recent Testnet ledger').waitFor()
   await sky.keyboard.press('Escape')
@@ -111,6 +118,23 @@ try {
   assert((await inspector.boundingBox()).y > 300)
   await sky.keyboard.press('Escape')
   await inspector.waitFor({ state: 'hidden' })
+  await sky.emulateMedia({ reducedMotion: 'no-preference' })
+  const waitForOrbit = async () => {
+    const box = await reasons.first().boundingBox()
+    await sky.waitForFunction(({ x, y }) => {
+      const now = document.querySelector('.reason').getBoundingClientRect()
+      return Math.hypot(now.x - x, now.y - y) > 3
+    }, box)
+  }
+  await waitForOrbit()
+  await skyButton('Pause orbits').click()
+  await skyButton('Resume orbits').waitFor()
+  await sky.waitForTimeout(300)
+  const frozen = await reasons.first().boundingBox()
+  await sky.waitForTimeout(300)
+  assert.deepEqual(await reasons.first().boundingBox(), frozen)
+  await skyButton('Resume orbits').click()
+  await waitForOrbit()
   await sky.close()
   console.log('WebGL reduced-motion pair, Balance exclusion, Reserve causes and reset passed.')
 
@@ -120,7 +144,11 @@ try {
       return type === 'webgl2' ? null : getContext.call(this, type, ...args)
     }
   })
-  await page.goto(example.url)
+  await page.goto(example.url, {waitUntil:'commit'})
+  await button('Skip intro').click()
+  await page.locator('#arrival').waitFor({state:'detached'})
+  await page.reload()
+  assert.equal(await page.locator('#arrival').isVisible(), false)
   await page.getByText(/3D unavailable/).waitFor()
   if (process.argv.includes('--galaxy-evidence')) {
     await page.screenshot({ path: 'docs/galaxy/fallback.png' })

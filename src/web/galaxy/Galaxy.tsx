@@ -1,6 +1,6 @@
-import { Component, lazy, useMemo, Suspense, useState, type ReactNode } from 'react'
+import { Component, lazy, useEffect, useMemo, Suspense, useState, type ReactNode } from 'react'
 import type { Panel } from '../main.js'
-import { Database, ListTree, PanelRight, Scan } from 'lucide-react'
+import { Database, ListTree, PanelRight, Scan, Pause, Play } from 'lucide-react'
 import { project } from './adapter.js'
 import type { Common } from '../model.js'
 import type { Report } from '../../core/index.js'
@@ -22,7 +22,14 @@ export function Galaxy(props: Common & { report: Report; panel: Panel; show: (p:
     return !probe
   })
   const [reset, setReset] = useState(0)
-  const [reduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [motion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)'))
+  const [reduced, setReduced] = useState(motion.matches)
+  const [paused, setPaused] = useState(false)
+  useEffect(() => {
+    const update = () => setReduced(motion.matches)
+    motion.addEventListener('change', update)
+    return () => motion.removeEventListener('change', update)
+  }, [motion])
   const { model, report, selection, panel, show } = props
   function tool(name: Exclude<Panel, null>, label: string, icon: ReactNode) {
     return (
@@ -37,20 +44,17 @@ export function Galaxy(props: Common & { report: Report; panel: Panel; show: (p:
     )
   }
   const scene = useMemo(() => project(model, report), [model, report])
-  const [focus, setFocus] = useState<import('./CameraControls.js').Point | null>(null)
-  const select: Common['select'] = (next) => {
-    if (next && 'edge' in next) {
-      const [a, b] = next.edge.pair.map((id) => scene.positions.get(id)!)
-      setFocus([(a![0] + b![0]) / 2, (a![1] + b![1]) / 2, (a![2] + b![2]) / 2])
-    } else
-      setFocus(
-        next
-          ? (('id' in next ? scene.positions.get(next.id) : scene.byKey.get(next.key)?.position) ??
-              null)
-          : null,
-      )
-    props.select(next)
-  }
+  const [overview, setOverview] = useState(selection)
+  const focus = useMemo(() => {
+    if (!selection || selection === overview) return null
+    if ('edge' in selection) {
+      const [a, b] = selection.edge.pair
+      return { start: scene.positions.get(a)!, end: scene.positions.get(b)! }
+    }
+    const start =
+      'id' in selection ? scene.positions.get(selection.id) : scene.byKey.get(selection.key)?.position
+    return start ? { start } : null
+  }, [scene, selection, overview])
   if (failed) return <p className="pad">3D unavailable. Use the conflict map and table below.</p>
   return (
     <div className="observatory">
@@ -58,10 +62,20 @@ export function Galaxy(props: Common & { report: Report; panel: Panel; show: (p:
         {tool('data', 'Data', <Database />)}
         {tool('map', 'Table / 2D', <ListTree />)}
         {tool('inspector', 'Inspector', <PanelRight />)}
+        {!reduced && (
+          <button
+            aria-label={paused ? 'Resume orbits' : 'Pause orbits'}
+            title={paused ? 'Resume orbits' : 'Pause orbits'}
+            onClick={() => setPaused(!paused)}
+          >
+            {paused ? <Play /> : <Pause />}
+            <span>{paused ? 'Resume' : 'Pause'}</span>
+          </button>
+        )}
         <button
           onClick={() => {
             show(null)
-            setFocus(null)
+            setOverview(selection)
             setReset(reset + 1)
           }}
         >
@@ -77,14 +91,15 @@ export function Galaxy(props: Common & { report: Report; panel: Panel; show: (p:
             reduced={reduced}
             reset={reset}
             failed={() => fail(true)}
-            clear={() => select(null)}
+            paused={paused}
+            clear={() => props.select(null)}
           >
             <System
               model={model}
               selection={selection}
-              select={select}
+              select={props.select}
               scene={scene}
-              reduced={reduced}
+              reduced={reduced || paused}
             />
           </Scene>
         </Suspense>

@@ -88,3 +88,19 @@ The map and table remain the default when WebGL is unavailable. Voting and Puzzl
 The additional gas giant texture function comes from the same licensed GalaxySystem source above.
 The orbit tracks adapt its single-buffer line technique to COLLIDE layout coordinates. The faint
 background dust and orbit guides carry no analytical meaning. Only the lines between calls represent pairs.
+
+## Orbital motion
+
+The motion update follows the time-based phase calculation in the donor GalaxySystem.
+Each call has a starting angle, lane radius and angular speed. Bodies on a lane keep their spacing.
+Each frame updates the presentation coordinates first, then camera tracking, the batched line buffer
+and cause labels. Both endpoints refer to the same coordinates as their respective planets. The
+inspector still receives the engine edge. Pausing freezes the phase while allowing camera movement.
+Manual orbit, pan or zoom releases tracking. The renderer switches to on-demand updates when hidden.
+
+The single-page app keeps the existing hash routes. The opening wordmark is HTML and CSS, so the
+React app can load behind it. It lasts about 2.9 seconds, can be skipped with Escape or the button,
+and uses session storage to avoid replay in the same tab. Reduced motion, hash links and live ledger
+URLs bypass it. If storage is unavailable a fresh load can replay the intro.
+
+[Watch the intro, moving calls and camera tracking](galaxy/orbits.mp4) in the local Chrome recording.

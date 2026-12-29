@@ -2,7 +2,7 @@ import { it, expect } from 'vitest'
 import recorded from '../fixtures/ledger.json' with { type: 'json' }
 import second from '../fixtures/testnet-6481194.json' with { type: 'json' }
 import { load } from '../src/web/model.js'
-import { project } from '../src/web/galaxy/adapter.js'
+import { advance, project, writeSegments } from '../src/web/galaxy/adapter.js'
 import { excludeKey } from '../src/core/index.js'
 
 for (const fixture of [recorded, second]) {
@@ -44,5 +44,29 @@ it('handles empty, read-only and dense batches without sampling', () => {
     expect(scene.links).toHaveLength((n * (n - 1)) / 2 || 0)
     expect(scene.bodies).toHaveLength(n)
     if (n === 200) expect(scene.bodies.every((b) => b.parent === 'a')).toBe(true)
+  }
+})
+
+it('keeps moving line endpoints on their calls before and after exclusion', () => {
+  const model = load(recorded)
+  const key = model.original.hotspots.find((h) => model.label(h.key) === 'Balance')!.key
+  for (const report of [model.original, excludeKey(model.batch.calls, key)]) {
+    const scene = project(model, report)
+    const buffer = new Float32Array(6 * scene.links.length)
+    const start = structuredClone(scene.positions)
+    for (const time of [1, 5, 25]) {
+      advance(scene, time)
+      writeSegments(scene.links, buffer)
+      for (const body of scene.bodies) {
+        expect(body.position).not.toEqual(start.get(body.id))
+      }
+      scene.links.forEach(({ edge }, i) => {
+        expect(edge).toBe(report.edges[i])
+        const expected = edge.pair.flatMap((id) => scene.positions.get(id)!)
+        expect(buffer.slice(i * 6, i * 6 + 6)).toEqual(new Float32Array(expected))
+      })
+    }
+    advance(scene, 0)
+    expect(scene.positions).toEqual(start)
   }
 })

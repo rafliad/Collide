@@ -265,7 +265,7 @@ import { useMemo, useRef, useLayoutEffect, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei/web/Html.js'
 import type { Common } from '../model.js'
-import { orbit, type Projection } from './adapter.js'
+import { advance, writeSegments, orbit, type Projection } from './adapter.js'
 import type { Edge } from '../../core/index.js'
 
 type Links = Projection['links']
@@ -282,7 +282,12 @@ function Lines({
   fade?: boolean
 }) {
   const material = useRef<THREE.LineBasicMaterial>(null)
-  const points = useMemo(() => new Float32Array(links.flatMap((l) => [...l.start, ...l.end])), [links])
+  const geometry = useRef<THREE.BufferGeometry>(null)
+  const points = useMemo(() => {
+    const data = new Float32Array(links.length * 6)
+    writeSegments(links, data)
+    return data
+  }, [links])
   const colors = new Float32Array(
     links.flatMap(({ edge }) => {
       const c = new THREE.Color(fade ? '#79869c' : highlight(edge) ? '#ffb47e' : '#59465b').toArray()
@@ -290,6 +295,12 @@ function Lines({
     }),
   )
   useFrame((_s, dt) => {
+    if (!fade && geometry.current) {
+      writeSegments(links, points)
+      geometry.current.getAttribute('position').needsUpdate = true
+      // Raycasting and frustum culling both need bounds for the current frame.
+      geometry.current.computeBoundingSphere()
+    }
     if (fade && material.current)
       material.current.opacity = Math.max(0, material.current.opacity - dt * 1.8)
   })
@@ -302,7 +313,7 @@ function Lines({
         select({ edge: links[Math.floor(e.index / 2)]!.edge })
       }}
     >
-      <bufferGeometry>
+      <bufferGeometry ref={geometry}>
         <bufferAttribute attach="attributes-position" args={[points, 3]} />
         <bufferAttribute attach="attributes-color" args={[colors, 3]} />
       </bufferGeometry>
@@ -363,6 +374,28 @@ export default function GalaxySystem({
   reduced,
 }: Common & { scene: Projection; reduced: boolean }) {
   const { anchors, bodies, links } = scene
+  const elapsed = useRef(0)
+  const worlds = useRef(new Map<string, THREE.Group>())
+  const badges = useRef(new Map<string, THREE.Group>())
+  // Cosmograph's time-based planet positions, sampled before camera and HTML projection.
+  useFrame((_, delta) => {
+    if (!reduced) elapsed.current += Math.min(delta, 0.08)
+    advance(scene, elapsed.current)
+    for (const body of bodies) {
+      const group = worlds.current.get(body.id)
+      if (group) group.position.fromArray(body.position)
+    }
+    if (links.length <= 12)
+      for (const { uid, start, end } of links) {
+        const badge = badges.current.get(uid)
+        if (badge)
+          badge.position.set(
+            start[0] * 0.68 + end[0] * 0.32,
+            start[1] * 0.68 + end[1] * 0.32,
+            start[2] * 0.68 + end[2] * 0.32,
+          )
+      }
+  }, -3)
   const previous = useRef(links)
   const [ghosts, setGhosts] = useState<Links>([])
   useLayoutEffect(() => {
@@ -451,7 +484,14 @@ export default function GalaxySystem({
             : 'edge' in selection && selection.edge.pair.includes(id))
         const radius = parent ? (bodies.length > 55 ? 7 : 22) : 10
         return (
-          <group key={uid} position={position}>
+          <group
+            key={uid}
+            ref={(node) => {
+              if (node) worlds.current.set(id, node)
+              else worlds.current.delete(id)
+            }}
+            position={position}
+          >
             <Body
               world
               radius={radius}
@@ -465,7 +505,7 @@ export default function GalaxySystem({
               </mesh>
             )}
             {labels && (parent || picked) && (
-              <Html center position={[0, position[1] > 0 ? 55 : -55, 0]} zIndexRange={[6, 2]}>
+              <Html center position={[0, 53, 0]} zIndexRange={[6, 2]}>
                 <button
                   className="star-label"
                   onClick={(e) => {
@@ -482,21 +522,28 @@ export default function GalaxySystem({
         )
       })}
       {labels &&
-        links.map(({ uid, edge, start, end }) => {
-          const point = new THREE.Vector3(...start).lerp(new THREE.Vector3(...end), 0.32)
+        links.map(({ uid, edge }) => {
           return (
-            <Html key={uid} center position={point} zIndexRange={[8, 4]}>
-              <button
-                className="reason"
-                aria-label={'Inspect ' + edge.keys.length + ' causes for ' + edge.pair.join(' and ')}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  select({ edge })
-                }}
-              >
-                {edge.keys.length}
-              </button>
-            </Html>
+            <group
+              key={uid}
+              ref={(node) => {
+                if (node) badges.current.set(uid, node)
+                else badges.current.delete(uid)
+              }}
+            >
+              <Html center zIndexRange={[8, 4]}>
+                <button
+                  className="reason"
+                  aria-label={'Inspect ' + edge.keys.length + ' causes for ' + edge.pair.join(' and ')}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    select({ edge })
+                  }}
+                >
+                  {edge.keys.length}
+                </button>
+              </Html>
+            </group>
           )
         })}
     </>

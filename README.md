@@ -12,6 +12,11 @@ the [local demo](#how-to-run) or see the [walkthrough](docs/submission.md).
 
 ## Explore the conflict galaxy
 
+The opening animation runs once per tab on the overview. Press Escape or choose **Skip intro**
+to go straight to the scene. Use **Pause** to hold the calls still while you inspect the connections.
+Selecting a call or pair follows it as it orbits. Drag or zoom to take over the camera.
+Reduced motion skips the intro and keeps the planets stationary.
+
 ![Recorded ledger 6470855](docs/galaxy/after-desktop.png)
 
 Gold stars represent contested keys. Coral calls have at least one conflict and blue calls are isolated.

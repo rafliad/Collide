@@ -1,0 +1,175 @@
+body {
+  margin: 0;
+  background: #03030a;
+}
+#arrival:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 100;
+  background: radial-gradient(ellipse at 50% 50%, #121a2c, #050711 52%, #03030a);
+  color: #fff;
+  overflow: hidden;
+}
+#arrival .signature {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(85vw, 740px, 100dvh);
+  aspect-ratio: 2;
+  isolation: isolate;
+}
+.signature svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.signature ellipse {
+  fill: none;
+  stroke: #738db966;
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  animation: trace 1.35s cubic-bezier(0.18, 0.7, 0.18, 1) both;
+}
+.signature ellipse:last-child {
+  stroke: #ecaa7566;
+  animation-delay: 0.15s;
+}
+.signature strong {
+  font:
+    700 clamp(27px, min(8vw, 10vh), 76px) / 1 'Inter Variable',
+    sans-serif;
+  padding-left: 0.15em;
+  letter-spacing: 0.15em;
+  color: #f8faff;
+  animation: assemble 1.45s cubic-bezier(0.16, 0.84, 0.21, 1) both;
+}
+.signature i {
+  position: absolute;
+  width: 2%;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  background: #fff2d4;
+  box-shadow:
+    0 0 12px #ffba64,
+    0 0 45px 8px #fc7627aa;
+  offset-path: ellipse(47% 32% at 50% 50%);
+  animation: pass 2.85s cubic-bezier(0.38, 0.08, 0.22, 1) both;
+}
+.signature i:last-child {
+  background: #d6edff;
+  box-shadow:
+    0 0 12px #83ccff,
+    0 0 45px 8px #2d76faaa;
+  animation-name: counterpass;
+}
+#arrival button {
+  position: absolute;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  right: 6vw;
+  color: #dae5fb;
+  background: transparent;
+  font:
+    14px 'Inter Variable',
+    sans-serif;
+  cursor: pointer;
+  border: 0;
+  padding: 14px 18px;
+}
+#arrival button:hover {
+  color: #ffbf99;
+}
+#arrival.leaving {
+  animation: depart 0.54s ease-in-out both;
+  pointer-events: none;
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pass {
+  from {
+    offset-distance: -32%;
+  }
+  to {
+    offset-distance: 63%;
+  }
+}
+@keyframes counterpass {
+  from {
+    offset-distance: 18%;
+  }
+  to {
+    offset-distance: 113%;
+  }
+}
+@keyframes assemble {
+  from {
+    opacity: 0;
+    letter-spacing: 0.44em;
+    filter: blur(12px);
+    transform: scale(0.72);
+  }
+}
+@keyframes depart {
+  to {
+    opacity: 0;
+    transform: scale(1.16);
+    filter: blur(6px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .puzzle .heading,
+  .puzzle .play,
+  .voting[open] .comparison,
+  .voting[open] .proof {
+    animation: enter-view 0.48s cubic-bezier(0.16, 0.84, 0.21, 1) backwards;
+  }
+  .puzzle .play,
+  .voting[open] .proof {
+    animation-delay: 75ms;
+  }
+  .analysis:not([hidden]):not(:has(.voting[open])) .cosmos {
+    animation: return-sky 0.62s cubic-bezier(0.16, 0.84, 0.21, 1) backwards;
+  }
+  .analysis:not([hidden]):not(:has(.voting[open])) .viewbar {
+    animation: lift 0.42s ease-out backwards;
+  }
+  .analysis[data-panel='map'] .atlas,
+  .analysis[data-panel='data'] .controls,
+  .analysis[data-panel='inspector'] .inspection {
+    animation: lift 0.29s cubic-bezier(0.16, 0.84, 0.21, 1) backwards;
+  }
+  .analysis .exclusion {
+    animation: lift 0.26s ease-out backwards;
+  }
+}
+@keyframes enter-view {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes return-sky {
+  from {
+    opacity: 0.2;
+    scale: 1.045;
+  }
+}
+@media (max-width: 600px) {
+  .observatory .viewbar button[aria-label] span {
+    font-size: 10px;
+  }
+}

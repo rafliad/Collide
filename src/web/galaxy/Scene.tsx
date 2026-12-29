@@ -1,14 +1,15 @@
 // Adapted from Cosmograph, MIT © 2026 Interspace Venture. See licenses/cosmograph-MIT.txt.
 import { Canvas } from '@react-three/fiber'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { PerformanceMonitor } from '@react-three/drei/core/PerformanceMonitor.js'
 import { Stars } from '@react-three/drei/core/Stars.js'
 import * as THREE from 'three'
-import { CameraController, type Point } from './CameraControls.js'
+import { CameraController, type Focus } from './CameraControls.js'
 export default function Scene({
   children,
   inspecting,
   focus,
+  paused,
   reset,
   clear,
   failed,
@@ -16,7 +17,8 @@ export default function Scene({
 }: {
   children: ReactNode
   inspecting: boolean
-  focus: Point | null
+  focus: Focus | null
+  paused: boolean
   reset: number
   clear: () => void
   failed: () => void
@@ -25,6 +27,13 @@ export default function Scene({
   // Track where the pointer went down so a drag (orbit pan / fly mouse-look)
   // that ends over empty space doesn't count as a "missed click" and clear the
   // current selection/target lock.
+  const host = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(true)
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => setVisible(!!entries[0]?.isIntersecting))
+    observer.observe(host.current!)
+    return () => observer.disconnect()
+  }, [])
   const downPos = useRef<{ x: number; y: number } | null>(null)
 
   // Adaptive resolution: start at up to 1.5x DPR, drop to 1x when the measured
@@ -37,13 +46,14 @@ export default function Scene({
   return (
     <div
       className="cosmos"
+      ref={host}
       onPointerDown={(e) => {
         downPos.current = { x: e.clientX, y: e.clientY }
       }}
     >
       <Canvas
         fallback={<p>WebGL unavailable. Use Table / 2D below.</p>}
-        frameloop={reduced ? 'demand' : 'always'}
+        frameloop={reduced || paused || !visible ? 'demand' : 'always'}
         camera={{
           position: [0, 0, 1100],
           fov: 55,
@@ -90,7 +100,7 @@ export default function Scene({
           factor={100}
           saturation={0}
           fade
-          speed={reduced ? 0 : 0.4}
+          speed={reduced || paused ? 0 : 0.4}
         />
         {children}
         <CameraController inspecting={inspecting} focus={focus} reset={reset} reduced={reduced} />
