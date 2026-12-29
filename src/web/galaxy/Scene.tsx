@@ -1,38 +1,49 @@
 // Adapted from Cosmograph, MIT © 2026 Interspace Venture. See licenses/cosmograph-MIT.txt.
-import { Canvas } from "@react-three/fiber";
-import {useRef,useState,type ReactNode} from "react"
-import {PerformanceMonitor} from "@react-three/drei/core/PerformanceMonitor.js"
-import {Stars} from "@react-three/drei/core/Stars.js"
-import * as THREE from "three";
-import {CameraController,type Point} from "./CameraControls.js"
-export default function Scene({children,focus,reset,clear,failed,reduced}:{
-  children:ReactNode,focus:Point|null,reset:number,clear:()=>void,failed:()=>void,reduced:boolean
+import { Canvas } from '@react-three/fiber'
+import { useRef, useState, type ReactNode } from 'react'
+import { PerformanceMonitor } from '@react-three/drei/core/PerformanceMonitor.js'
+import { Stars } from '@react-three/drei/core/Stars.js'
+import * as THREE from 'three'
+import { CameraController, type Point } from './CameraControls.js'
+export default function Scene({
+  children,
+  focus,
+  reset,
+  clear,
+  failed,
+  reduced,
+}: {
+  children: ReactNode
+  focus: Point | null
+  reset: number
+  clear: () => void
+  failed: () => void
+  reduced: boolean
 }) {
   // Track where the pointer went down so a drag (orbit pan / fly mouse-look)
   // that ends over empty space doesn't count as a "missed click" and clear the
   // current selection/target lock.
-  const downPos = useRef<{ x: number; y: number } | null>(null);
+  const downPos = useRef<{ x: number; y: number } | null>(null)
 
   // Adaptive resolution: start at up to 1.5x DPR, drop to 1x when the measured
   // frame rate declines (weaker GPUs, thermal throttling), climb back when it
   // recovers. PerformanceMonitor handles the sampling + hysteresis.
   const [dpr, setDpr] = useState(() =>
-    typeof window === "undefined"
-      ? 1.5
-      : Math.min(1.5, window.devicePixelRatio),
-  );
+    typeof window === 'undefined' ? 1.5 : Math.min(1.5, window.devicePixelRatio),
+  )
 
   return (
     <div
       className="cosmos"
       onPointerDown={(e) => {
-        downPos.current = { x: e.clientX, y: e.clientY };
+        downPos.current = { x: e.clientX, y: e.clientY }
       }}
     >
       <Canvas
-        frameloop={reduced?"demand":"always"}
+        fallback={<p>WebGL unavailable. Use Table / 2D below.</p>}
+        frameloop={reduced ? 'demand' : 'always'}
         camera={{
-          position: [0,0,1100],
+          position: [0, 0, 1100],
           fov: 55,
           near: 0.1,
           far: 60000,
@@ -44,15 +55,16 @@ export default function Scene({children,focus,reset,clear,failed,reduced}:{
         }}
         dpr={dpr}
         resize={{ debounce: 150 }}
-        onCreated={({ gl }) => {
-          gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.08;
-          gl.domElement.addEventListener("webglcontextlost",failed,{once:true})
+        onCreated={({ gl, raycaster }) => {
+          raycaster.params.Line.threshold = 5
+          gl.toneMapping = THREE.ACESFilmicToneMapping
+          gl.toneMappingExposure = 1.08
+          gl.domElement.addEventListener('webglcontextlost', failed, { once: true })
         }}
         onPointerMissed={(e) => {
-          const d = downPos.current;
-          const moved = d ? Math.hypot(e.clientX - d.x, e.clientY - d.y) : 0;
-          if(moved<=8) clear()
+          const d = downPos.current
+          const moved = d ? Math.hypot(e.clientX - d.x, e.clientY - d.y) : 0
+          if (moved <= 8) clear()
         }}
       >
         {/* flipflops+onFallback: if the fps hovers around the threshold and the
@@ -64,24 +76,23 @@ export default function Scene({children,focus,reset,clear,failed,reduced}:{
           onIncline={() => setDpr(Math.min(1.5, window.devicePixelRatio))}
           onFallback={() => setDpr(1)}
         />
-        <color attach="background" args={["#03030a"]} />
+        <color attach="background" args={['#03030a']} />
 
         <ambientLight intensity={0.32} />
-        <hemisphereLight args={["#2a3050", "#070710", 0.3]} />
-        <directionalLight position={[-4,6,3]} intensity={2.8} />
-          <Stars
-            radius={6000}
-            depth={1500}
-            count={6000}
-            factor={20}
-            saturation={0}
-            fade
-            speed={reduced?0:0.4}
-          />
+        <hemisphereLight args={['#2a3050', '#070710', 0.3]} />
+        <directionalLight position={[-4, 6, 3]} intensity={2.8} />
+        <Stars
+          radius={6000}
+          depth={1500}
+          count={10500}
+          factor={76}
+          saturation={0}
+          fade
+          speed={reduced ? 0 : 0.4}
+        />
         {children}
-        <CameraController focus={focus} reset={reset} reduced={reduced}/>
+        <CameraController focus={focus} reset={reset} reduced={reduced} />
       </Canvas>
     </div>
   )
 }
-

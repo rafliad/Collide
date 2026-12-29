@@ -1,202 +1,357 @@
 // Adapted from Cosmograph, MIT © 2026 Interspace Venture. See licenses/cosmograph-MIT.txt.
-import * as THREE from "three";
+import * as THREE from 'three'
 const mulberry32 = (a: number) => () => {
-  let t = (a += 0x6d2b79f5);
-  t = Math.imul(t ^ (t >>> 15), t | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
-// Soft radial glow sprite for the stellar halo (canvas, runs in-browser).
-let _glowTex: THREE.Texture | null = null;
-function glowTexture(): THREE.Texture | null {
-  if (_glowTex) return _glowTex;
-  if (typeof document === "undefined") return null;
-  const size = 256;
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const ctx = c.getContext("2d");
-  if (!ctx) return null;
-  const g = ctx.createRadialGradient(
-    size / 2,
-    size / 2,
-    0,
-    size / 2,
-    size / 2,
-    size / 2,
-  );
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.18, "rgba(255,255,255,0.7)");
-  g.addColorStop(0.4, "rgba(255,244,214,0.28)");
-  g.addColorStop(0.75, "rgba(255,238,200,0.06)");
-  g.addColorStop(1, "rgba(255,238,200,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  _glowTex = t;
-  return t;
+  let t = (a += 0x6d2b79f5)
+  t = Math.imul(t ^ (t >>> 15), t | 1)
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
 }
-let _sunSurfaceTex: THREE.Texture | null = null;
+// Soft radial glow sprite for the stellar halo (canvas, runs in-browser).
+let _glowTex: THREE.Texture | null = null
+function glowTexture(): THREE.Texture | null {
+  if (_glowTex) return _glowTex
+  if (typeof document === 'undefined') return null
+  const size = 256
+  const c = document.createElement('canvas')
+  c.width = c.height = size
+  const ctx = c.getContext('2d')
+  if (!ctx) return null
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
+  g.addColorStop(0, 'rgba(255,255,255,1)')
+  g.addColorStop(0.18, 'rgba(255,255,255,0.7)')
+  g.addColorStop(0.4, 'rgba(255,244,214,0.28)')
+  g.addColorStop(0.75, 'rgba(255,238,200,0.06)')
+  g.addColorStop(1, 'rgba(255,238,200,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, size, size)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  _glowTex = t
+  return t
+}
+let _sunSurfaceTex: THREE.Texture | null = null
 function sunSurfaceTexture(): THREE.Texture | null {
-  if (_sunSurfaceTex) return _sunSurfaceTex;
-  if (typeof document === "undefined") return null;
-  const w = 1024;
-  const h = 512;
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext("2d");
-  if (!ctx) return null;
-  const rng = mulberry32(20260624);
+  if (_sunSurfaceTex) return _sunSurfaceTex
+  if (typeof document === 'undefined') return null
+  const w = 1024
+  const h = 512
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d')
+  if (!ctx) return null
+  const rng = mulberry32(20260624)
 
   // Bright near-white base so the multiply by per-domain colour stays luminous.
-  ctx.fillStyle = "rgb(214,214,214)";
-  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgb(214,214,214)'
+  ctx.fillRect(0, 0, w, h)
 
   const blob = (x: number, y: number, r: number, col: string) => {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, col);
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  };
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r)
+    g.addColorStop(0, col)
+    g.addColorStop(1, 'rgba(0,0,0,0)')
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fill()
+  }
   // Wrap blobs across the seam so granulation tiles around the sphere.
   const wrapBlob = (x: number, y: number, r: number, col: string) => {
-    blob(x, y, r, col);
-    if (x < 28) blob(x + w, y, r, col);
-    else if (x > w - 28) blob(x - w, y, r, col);
-  };
+    blob(x, y, r, col)
+    if (x < 28) blob(x + w, y, r, col)
+    else if (x > w - 28) blob(x - w, y, r, col)
+  }
 
   // Hot granule centres (additive so cells glow brighter than the base).
-  ctx.globalCompositeOperation = "lighter";
+  ctx.globalCompositeOperation = 'lighter'
   for (let i = 0; i < 2600; i++) {
-    const a = (0.18 + rng() * 0.22).toFixed(3);
-    wrapBlob(rng() * w, rng() * h, 4 + rng() * 11, `rgba(255,255,255,${a})`);
+    const a = (0.18 + rng() * 0.22).toFixed(3)
+    wrapBlob(rng() * w, rng() * h, 4 + rng() * 11, `rgba(255,255,255,${a})`)
   }
   // Darker intergranular network between the cells.
-  ctx.globalCompositeOperation = "source-over";
+  ctx.globalCompositeOperation = 'source-over'
   for (let i = 0; i < 1500; i++) {
-    const a = (0.1 + rng() * 0.16).toFixed(3);
-    wrapBlob(rng() * w, rng() * h, 2 + rng() * 5, `rgba(0,0,0,${a})`);
+    const a = (0.1 + rng() * 0.16).toFixed(3)
+    wrapBlob(rng() * w, rng() * h, 2 + rng() * 5, `rgba(0,0,0,${a})`)
   }
   // A handful of sunspots: dark umbra inside a softer penumbra.
-  const spots = 4 + Math.floor(rng() * 4);
+  const spots = 4 + Math.floor(rng() * 4)
   for (let s = 0; s < spots; s++) {
-    const sx = rng() * w;
-    const sy = h * (0.22 + rng() * 0.56);
-    const r = 12 + rng() * 24;
-    wrapBlob(sx, sy, r * 1.9, "rgba(0,0,0,0.45)");
-    wrapBlob(sx, sy, r, "rgba(0,0,0,0.82)");
+    const sx = rng() * w
+    const sy = h * (0.22 + rng() * 0.56)
+    const r = 12 + rng() * 24
+    wrapBlob(sx, sy, r * 1.9, 'rgba(0,0,0,0.45)')
+    wrapBlob(sx, sy, r, 'rgba(0,0,0,0.82)')
   }
 
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = THREE.RepeatWrapping;
-  t.anisotropy = 4;
-  _sunSurfaceTex = t;
-  return t;
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = THREE.RepeatWrapping
+  t.anisotropy = 4
+  _sunSurfaceTex = t
+  return t
 }
-export function Body({radius,color,onPick}:{radius:number,color:string,onPick:()=>void}){
-  return <>
-    <sprite scale={[radius*7,radius*7,1]} raycast={()=>{}}>
-      <spriteMaterial map={glowTexture()} color={color} blending={THREE.AdditiveBlending} transparent depthWrite={false}/>
-    </sprite>
-    <mesh onClick={e=>{e.stopPropagation();if(e.delta<6)onPick()}}>
-      <sphereGeometry args={[radius,32,24]}/>
-      <meshStandardMaterial map={sunSurfaceTexture()} color={color} emissive={color} emissiveIntensity={0.48}/>
-    </mesh>
-  </>
+export function Body({ radius, color, onPick }: { radius: number; color: string; onPick: () => void }) {
+  return (
+    <>
+      <sprite scale={[radius * 7, radius * 7, 1]} raycast={() => {}}>
+        <spriteMaterial
+          map={glowTexture()}
+          color={color}
+          blending={THREE.AdditiveBlending}
+          transparent
+          depthWrite={false}
+        />
+      </sprite>
+      <mesh
+        onClick={(e) => {
+          e.stopPropagation()
+          if (e.delta < 6) onPick()
+        }}
+      >
+        <sphereGeometry args={[radius, 32, 24]} />
+        <meshStandardMaterial
+          map={sunSurfaceTexture()}
+          color={color}
+          emissive={color}
+          emissiveIntensity={0.48}
+        />
+      </mesh>
+    </>
+  )
 }
 
-import {useMemo,useRef,useLayoutEffect,useState} from 'react'
-import {useFrame} from '@react-three/fiber'
-import {Html} from '@react-three/drei/web/Html.js'
-import type {Common} from '../model.js'
-import type {Projection} from './adapter.js'
-import type {Edge} from '../../core/index.js'
+import { useMemo, useRef, useLayoutEffect, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { Html } from '@react-three/drei/web/Html.js'
+import type { Common } from '../model.js'
+import type { Projection } from './adapter.js'
+import type { Edge } from '../../core/index.js'
 
-type Links=Projection['links']
+type Links = Projection['links']
 
-function Lines({links,select,highlight,fade=false}:{
-  links:Links,select:Common['select'],highlight:(edge:Edge)=>boolean,fade?:boolean
-}){
-  const material=useRef<THREE.LineBasicMaterial>(null)
-  const points=useMemo(()=>new Float32Array(links.flatMap(l=>[...l.start,...l.end])),[links])
-  const colors=new Float32Array(links.flatMap(({edge})=>{
-    const c=new THREE.Color(fade?'#79869c':highlight(edge)?'#ffb47e':'#59465b').toArray()
-    return [...c,...c]
-  }))
-  useFrame((_s,dt)=>{
-    if(fade&&material.current)material.current.opacity=Math.max(0,material.current.opacity-dt*1.8)
+function Lines({
+  links,
+  select,
+  highlight,
+  fade = false,
+}: {
+  links: Links
+  select: Common['select']
+  highlight: (edge: Edge) => boolean
+  fade?: boolean
+}) {
+  const material = useRef<THREE.LineBasicMaterial>(null)
+  const points = useMemo(() => new Float32Array(links.flatMap((l) => [...l.start, ...l.end])), [links])
+  const colors = new Float32Array(
+    links.flatMap(({ edge }) => {
+      const c = new THREE.Color(fade ? '#79869c' : highlight(edge) ? '#ffb47e' : '#59465b').toArray()
+      return [...c, ...c]
+    }),
+  )
+  useFrame((_s, dt) => {
+    if (fade && material.current)
+      material.current.opacity = Math.max(0, material.current.opacity - dt * 1.8)
   })
-  return <lineSegments raycast={fade?()=>{}:THREE.LineSegments.prototype.raycast}
-    onClick={e=>{
-      if(e.index===undefined||e.delta>5||fade)return
-      e.stopPropagation()
-      select({edge:links[Math.floor(e.index/2)]!.edge})
-    }}>
-    <bufferGeometry>
-      <bufferAttribute attach="attributes-position" args={[points,3]}/>
-      <bufferAttribute attach="attributes-color" args={[colors,3]}/>
-    </bufferGeometry>
-    <lineBasicMaterial ref={material} vertexColors transparent opacity={fade?.65:1} toneMapped={false}/>
-  </lineSegments>
+  return (
+    <lineSegments
+      raycast={fade ? () => {} : THREE.LineSegments.prototype.raycast}
+      onClick={(e) => {
+        if (e.index === undefined || e.delta > 5 || fade) return
+        e.stopPropagation()
+        select({ edge: links[Math.floor(e.index / 2)]!.edge })
+      }}
+    >
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[points, 3]} />
+        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+      </bufferGeometry>
+      <lineBasicMaterial
+        ref={material}
+        vertexColors
+        transparent
+        opacity={fade ? 0.65 : 1}
+        toneMapped={false}
+      />
+    </lineSegments>
+  )
 }
 
-export default function GalaxySystem({model,scene,select,selection,reduced}:Common & {scene:Projection,reduced:boolean}){
-  const {anchors,bodies,links}=scene
-  const previous=useRef(links)
-  const [ghosts,setGhosts]=useState<Links>([])
-  useLayoutEffect(()=>{
-    const active=new Set(links.map(l=>l.uid))
-    const removed=previous.current.filter(l=>!active.has(l.uid))
-    previous.current=links
-    setGhosts(reduced?[]:removed)
-    if(!removed.length||reduced)return
-    const timer=setTimeout(()=>setGhosts([]),500)
-    return ()=>clearTimeout(timer)
-  },[links,reduced])
-  const selectedKey=selection&&'key' in selection&&scene.byKey.has(selection.key)?selection.key:null
-  function highlight(edge:Edge){
-    if(selectedKey)return edge.keys.includes(selectedKey)
-    if(selection&&'id'in selection)return edge.pair.includes(selection.id)
-    return !selection||!('edge'in selection)||selection.edge===edge
+function DenseAnchors({
+  anchors,
+  select,
+  selected,
+}: {
+  anchors: Projection['anchors']
+  select: Common['select']
+  selected: string | null
+}) {
+  const mesh = useRef<THREE.InstancedMesh>(null)
+  useLayoutEffect(() => {
+    const instances = mesh.current!
+    const matrix = new THREE.Matrix4()
+    for (const [index, anchor] of anchors.entries()) {
+      const r = anchor.radius
+      instances.setMatrixAt(index, matrix.makeScale(r, r, r).setPosition(...anchor.position))
+      instances.setColorAt(index, new THREE.Color(anchor.key === selected ? '#ffffff' : '#ffbe63'))
+    }
+    instances.instanceMatrix.needsUpdate = true
+    if (instances.instanceColor) instances.instanceColor.needsUpdate = true
+    instances.computeBoundingSphere()
+  }, [anchors, selected])
+  return (
+    <instancedMesh
+      ref={mesh}
+      args={[undefined, undefined, anchors.length]}
+      onClick={(event) => {
+        if (event.instanceId === undefined || event.delta > 5) return
+        event.stopPropagation()
+        select({ key: anchors[event.instanceId]!.key })
+      }}
+    >
+      <sphereGeometry args={[1, 16, 12]} />
+      <meshBasicMaterial map={sunSurfaceTexture()} />
+    </instancedMesh>
+  )
+}
+
+export default function GalaxySystem({
+  model,
+  scene,
+  select,
+  selection,
+  reduced,
+}: Common & { scene: Projection; reduced: boolean }) {
+  const { anchors, bodies, links } = scene
+  const previous = useRef(links)
+  const [ghosts, setGhosts] = useState<Links>([])
+  useLayoutEffect(() => {
+    const active = new Set(links.map((l) => l.uid))
+    const removed = previous.current.filter((l) => !active.has(l.uid))
+    previous.current = links
+    setGhosts(reduced ? [] : removed)
+    if (!removed.length || reduced) return
+    const timer = setTimeout(() => setGhosts([]), 500)
+    return () => clearTimeout(timer)
+  }, [links, reduced])
+  const selectedKey =
+    selection && 'key' in selection && scene.byKey.has(selection.key) ? selection.key : null
+  function highlight(edge: Edge) {
+    if (selectedKey) return edge.keys.includes(selectedKey)
+    if (selection && 'id' in selection) return edge.pair.includes(selection.id)
+    return !selection || !('edge' in selection) || selection.edge === edge
   }
-  const labels=links.length<=12
-  return <>
-    <Lines links={links} select={select} highlight={highlight}/>
-    {ghosts.length>0&&<Lines links={ghosts} select={select} highlight={highlight} fade/>}
-    {anchors.map(({key,uid,position,radius})=>
-      <group key={uid} position={position}>
-        <Body color={selectedKey===key?'#fff19a':'#ffad44'} radius={radius} onPick={()=>select({key})}/>
-        {anchors.length<=6&&<Html center position={[0,-radius-28,0]} zIndexRange={[5,1]}>
-          <button className="star-label" onClick={e=>{e.stopPropagation();select({key})}}>{model.label(key)} · {model.tags.get(key)?.slice(-6)}</button>
-        </Html>}
-      </group>)}
-    {bodies.map(({id,uid,position,parent})=>{
-      const call=model.calls.get(id)!
-      const member=selectedKey&&(call.readOnly.includes(selectedKey)||call.readWrite.includes(selectedKey))
-      const picked=selection&&('id'in selection?selection.id===id:'edge'in selection&&selection.edge.pair.includes(id))
-      const radius=parent?(bodies.length>55?7:19):8
-      return <group key={uid} position={position}>
-        <Body radius={radius} color={picked?'#ffffff':parent?'#ff7050':'#79bbff'} onPick={()=>select({id})}/>
-        {(picked||member)&&<mesh raycast={()=>{}}>
-          <ringGeometry args={[radius+6,radius+8,48]}/><meshBasicMaterial color="#ffe7ca" side={THREE.DoubleSide}/>
-        </mesh>}
-        {labels&&(parent||picked)&&<Html center position={[0,42,0]} zIndexRange={[6,2]}>
-          <button className="star-label" onClick={e=>{e.stopPropagation();select({id})}}>{model.short(id)}{member?' · '+model.mode(id,selectedKey):''}</button>
-        </Html>}
-      </group>
-    })}
-    {labels&&links.map(({uid,edge,start,end})=>{
-      const point=new THREE.Vector3(...start).lerp(new THREE.Vector3(...end),.32)
-      return <Html key={uid} center position={point} zIndexRange={[8,4]}>
-        <button className="reason" aria-label={'Inspect '+edge.keys.length+' causes for '+edge.pair.join(' and ')}
-          onClick={e=>{e.stopPropagation();select({edge})}}>{edge.keys.length}</button>
-      </Html>
-    })}
-  </>
+  const labels = links.length <= 12
+  return (
+    <>
+      <sprite position={[-420, 90, -450]} scale={[1900, 1500, 1]} raycast={() => {}}>
+        <spriteMaterial
+          map={glowTexture()}
+          color="#18366b"
+          opacity={0.52}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </sprite>
+      <sprite position={[400, -120, -380]} scale={[1540, 1240, 1]} raycast={() => {}}>
+        <spriteMaterial
+          map={glowTexture()}
+          color="#692e43"
+          opacity={0.35}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </sprite>
+      <Lines links={links} select={select} highlight={highlight} />
+      {ghosts.length > 0 && <Lines links={ghosts} select={select} highlight={highlight} fade />}
+      {anchors.length > 12 ? (
+        <DenseAnchors anchors={anchors} selected={selectedKey} select={select} />
+      ) : (
+        anchors.map(({ key, uid, position, radius }) => (
+          <group key={uid} position={position}>
+            <Body
+              color={selectedKey === key ? '#fff19a' : '#ffad44'}
+              radius={radius}
+              onPick={() => select({ key })}
+            />
+            {anchors.length <= 6 && (
+              <Html center position={[0, -radius - 24, 0]} zIndexRange={[5, 1]}>
+                <button
+                  className="star-label"
+                  title={model.tags.get(key)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    select({ key })
+                  }}
+                >
+                  {model.label(key)}{' '}
+                  <span>#{model.original.hotspots.findIndex((h) => h.key === key) + 1}</span>
+                </button>
+              </Html>
+            )}
+          </group>
+        ))
+      )}
+      {bodies.map(({ id, uid, position, parent }) => {
+        const call = model.calls.get(id)!
+        const member =
+          selectedKey && (call.readOnly.includes(selectedKey) || call.readWrite.includes(selectedKey))
+        const picked =
+          selection &&
+          ('id' in selection
+            ? selection.id === id
+            : 'edge' in selection && selection.edge.pair.includes(id))
+        const radius = parent ? (bodies.length > 55 ? 7 : 19) : 8
+        return (
+          <group key={uid} position={position}>
+            <Body
+              radius={radius}
+              color={picked ? '#ffffff' : parent ? '#ff7050' : '#79bbff'}
+              onPick={() => select({ id })}
+            />
+            {(picked || member) && (
+              <mesh raycast={() => {}}>
+                <ringGeometry args={[radius + 6, radius + 8, 48]} />
+                <meshBasicMaterial color="#ffe7ca" side={THREE.DoubleSide} />
+              </mesh>
+            )}
+            {labels && (parent || picked) && (
+              <Html center position={[0, position[1] > 0 ? 55 : -55, 0]} zIndexRange={[6, 2]}>
+                <button
+                  className="star-label"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    select({ id })
+                  }}
+                >
+                  {id.slice(0, 5)}
+                  {member ? ' · ' + model.mode(id, selectedKey) : ''}
+                </button>
+              </Html>
+            )}
+          </group>
+        )
+      })}
+      {labels &&
+        links.map(({ uid, edge, start, end }) => {
+          const point = new THREE.Vector3(...start).lerp(new THREE.Vector3(...end), 0.32)
+          return (
+            <Html key={uid} center position={point} zIndexRange={[8, 4]}>
+              <button
+                className="reason"
+                aria-label={'Inspect ' + edge.keys.length + ' causes for ' + edge.pair.join(' and ')}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  select({ edge })
+                }}
+              >
+                {edge.keys.length}
+              </button>
+            </Html>
+          )
+        })}
+    </>
+  )
 }
-

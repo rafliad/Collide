@@ -132,3 +132,4 @@ December 29, 2026 · release/vercel based on 5876b6e. Replaces the optional Clou
 - P0 baseline verify passed, 41 tests. Inventory and captures in docs/rebranding.md.
 - P1 strict typecheck and build passed. Local Vite dev Chrome rendered one canvas with 34/6/30/3. Three.Clock deprecation warning.
 - P2 four projection tests passed including 19,900 links. Chrome preview selected a three-cause galaxy link, excluded Balance, inspected both Reserve causes and reset to six links (reduced motion).
+- P3 desktop and 390px Chrome screenshots reviewed. WebGL reduced-motion flow and forced 2D regression passed, including 80 keys, puzzle, voting, invalid and oversized imports. Adjusted fallback legend contrast and vertical touch scrolling for final recheck.

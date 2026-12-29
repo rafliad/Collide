@@ -10,7 +10,7 @@ import {
   X,
   Activity,
   CircleHelp,
-  Layers3,
+  Orbit,
   Puzzle as PuzzleIcon,
 } from 'lucide-react'
 import fixture from '../../fixtures/ledger.json' with { type: 'json' }
@@ -24,6 +24,8 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import './style.css'
 import { Puzzle } from './Puzzle.js'
 import { Voting } from './Voting.js'
+
+import './universe.css'
 
 const example = load(fixture)
 
@@ -132,8 +134,9 @@ function Workspace({ model }: { model: Model }) {
       {excluded && (
         <div className="notice" role="status">
           <span>
-            Excluding <strong>{label(excluded)}</strong> {model.tags.get(excluded)} · {original.conflictingPairs} →{' '}
-            {report.conflictingPairs} pairs ({report.conflictingPairs - original.conflictingPairs})<br />
+            Excluding <strong>{label(excluded)}</strong> {model.tags.get(excluded)} ·{' '}
+            {original.conflictingPairs} → {report.conflictingPairs} pairs (
+            {report.conflictingPairs - original.conflictingPairs})<br />
             {explanation()}
           </span>
           <button onClick={() => exclude()}>
@@ -156,10 +159,17 @@ function Workspace({ model }: { model: Model }) {
           </div>
         ))}
       </div>
-      <Galaxy {...common} report={report} />
+
       <div className="workspace">
         <div>
-          <Conflicts key={excluded ? 'excluded' + excluded : 'original'} {...common} report={report} />
+          <Galaxy {...common} report={report} />
+          <div id="map">
+            <Conflicts
+              key={excluded ? 'excluded' + excluded : 'original'}
+              {...common}
+              report={report}
+            />
+          </div>
           <section className="rank">
             <div className="bar">
               <h2>
@@ -240,10 +250,27 @@ function App() {
       <header>
         <div className="wrap between">
           <div className="brand">
-            <Layers3 />
+            <Orbit />
             COLLIDE<span>Soroban profiler</span>
           </div>
           <nav className="actions">
+            {!playing && (
+              <>
+                <a className="switch-view" href="#profiler">
+                  Analyze
+                </a>
+                <a
+                  className="switch-view"
+                  href="#voting"
+                  onClick={() => {
+                    const panel = document.querySelector<HTMLDetailsElement>('.voting')
+                    if (panel) panel.open = true
+                  }}
+                >
+                  Voting
+                </a>
+              </>
+            )}
             <a className="switch-view" href={playing ? '#profiler' : '#puzzle'}>
               {playing ? (
                 <>
@@ -272,12 +299,13 @@ function App() {
           </button>
         </div>
         <p>
-          Each point represents a call. A line connects two calls when they share a key and at least one
-          requests write access. The number counts distinct causes.
+          Gold stars represent contested keys. Larger stars affect more pairs. Coral calls have
+          conflicts and blue calls are isolated. A line connects two calls when they share a key and at
+          least one requests write access. The number counts distinct causes.
         </p>
         <p>
-          Choose a line or table row to compare permissions. Expand identifiers for the full bytes.
-          Select a ranked key to highlight affected pairs and model its removal.
+          Choose a line, number or table row to compare permissions. Expand identifiers for the full
+          bytes. Select a ranked key to highlight affected pairs and model its removal.
         </p>
         <p>
           Write permission includes reading. A conflict does not prove a value changed or predict
@@ -285,39 +313,41 @@ function App() {
         </p>
       </dialog>
       {playing && <Puzzle />}
-      <main className="wrap" hidden={playing}>
-        <div className="between heading">
-          <h1>Potential footprint conflicts</h1>
-          <div className="actions">
-            <button onClick={() => apply(example)}>
-              <RotateCcw />
-              Reset example
-            </button>
-            <Importer apply={apply} />
+      <main className="wrap analysis" hidden={playing}>
+        <div className="controls">
+          <div className="between heading">
+            <h1>See contention before you change your contract.</h1>
+            <div className="actions">
+              <button onClick={() => apply(example)}>
+                <RotateCcw />
+                Reset example
+              </button>
+              <Importer apply={apply} />
+            </div>
           </div>
+          <form
+            className="ledger"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void request(field)
+            }}
+          >
+            <label htmlFor="sequence">Recent Testnet ledger</label>
+            <input
+              id="sequence"
+              inputMode="numeric"
+              placeholder="Sequence"
+              value={field}
+              onChange={(e) => edit(e.target.value)}
+            />
+            <button type="button" onClick={() => request()}>
+              Use latest
+            </button>
+            <button className="primary" disabled={!field}>
+              Load ledger
+            </button>
+          </form>
         </div>
-        <form
-          className="ledger"
-          onSubmit={(e) => {
-            e.preventDefault()
-            void request(field)
-          }}
-        >
-          <label htmlFor="sequence">Recent Testnet ledger</label>
-          <input
-            id="sequence"
-            inputMode="numeric"
-            placeholder="Sequence"
-            value={field}
-            onChange={(e) => edit(e.target.value)}
-          />
-          <button type="button" onClick={() => request()}>
-            Use latest
-          </button>
-          <button className="primary" disabled={!field}>
-            Load ledger
-          </button>
-        </form>
         <Voting apply={apply} active={model} />
         {busy && (
           <p role="status" className="notice">
@@ -372,10 +402,12 @@ function App() {
         <footer>
           <Activity />
           Declared access only. Write permission does not confirm a value change or measure latency.
+          <a href="https://github.com/rafliad/Collide">GitHub</a>
+          <a href="https://github.com/rafliad/Collide/tree/master/docs">Docs</a>
+          <a href="https://github.com/Interspace-Ventures/cosmograph">Cosmograph credit</a>
         </footer>
       </main>
     </>
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)
-

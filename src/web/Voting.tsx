@@ -35,7 +35,7 @@ export function Voting({ apply, active }: { apply: (model: Model) => void, activ
   const panel = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
     function reveal() {
-      if (location.hash === '#voting' && panel.current) panel.current.open = true
+      if (panel.current) panel.current.open = location.hash === '#voting'
     }
     reveal()
     window.addEventListener('hashchange', reveal)
