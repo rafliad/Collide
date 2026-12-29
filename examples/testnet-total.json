@@ -1,0 +1,12 @@
+{
+  "network": "testnet",
+  "calls": [
+    {
+      "id": "total-7",
+      "contract": "CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE",
+      "source": "GDUD5PFO6DZNUSFJFOFRVJ5CWORK5STYZWWL4KN4HJVU5GPW6XD4BIVZ",
+      "method": "total",
+      "argsXdr": ["AAAAAwAAAAc="]
+    }
+  ]
+}

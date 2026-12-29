@@ -270,6 +270,11 @@ try {
     await button('Reset').click()
     await metrics([100, pairs, 0, keys])
   }
+  await button('Import JSON').click()
+  await page.getByLabel('Choose JSON file').setInputFiles('fixtures/captures/global-votes.json')
+  await page.getByRole('dialog', { name: 'Import JSON' }).waitFor({ state: 'hidden' })
+  await metrics([4, 6, 0, 1])
+  assert.match(await page.locator('.source').innerText(), /simulation.*Unverified/i)
   const paste = async (calls) => {
     await button('Import JSON').click()
     await page.getByLabel('Batch JSON').fill(JSON.stringify({ kind: 'synthetic', calls }))

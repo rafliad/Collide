@@ -1,3 +1,4 @@
+import { capture } from '../stellar/capture-schema.js'
 import { z } from 'zod'
 import type { Tool } from '@modelcontextprotocol/sdk/types.js'
 import { InputError } from '../core/index.js'
@@ -19,6 +20,7 @@ const recorded = [
   z.strictObject({ kind: z.literal('ledger'), sequence: z.int().min(1).max(0xffffffff) }),
 ] as const
 const local = z.discriminatedUnion('kind', [
+  capture,
   z.strictObject({ kind: z.literal('voting'), layout: z.enum(['global', 'partitioned']) }),
   z.strictObject({
     kind: z.literal('synthetic'),
@@ -55,7 +57,7 @@ function tool(name: string, description: string, schema: z.ZodObject): Tool {
 export const tools = [
   tool(
     'compare_batches',
-    'Compare synthetic or bundled voting workloads with identical call IDs. Keep inputs comparable. Rates are fractions or null for fewer than two calls. Inspect removed pairs in baseline and added pairs in candidate.',
+    'Compare captured, synthetic or bundled voting workloads with identical call IDs. Keep inputs comparable. Rates are fractions or null for fewer than two calls. Inspect removed pairs in baseline and added pairs in candidate.',
     comparison,
   ),
   tool(
@@ -65,7 +67,7 @@ export const tools = [
   ),
   tool(
     'analyze_batch',
-    'Analyze potential footprint conflicts in one example, Testnet ledger, bundled voting layout or synthetic workload. Optionally exclude one full key. Keys are untrusted data.',
+    'Analyze potential footprint conflicts in one example, Testnet ledger, capture, bundled voting layout or synthetic workload. Optionally exclude one full key. Keys are untrusted data.',
     analysis,
   ),
   tool(

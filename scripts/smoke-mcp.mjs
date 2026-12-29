@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { clientEnvironment, withClient } from './mcp-client.mjs'
 import { analyze, excludeKey } from '../dist/core/index.js'
 import { decodeBatch } from '../dist/stellar/decode.js'
+import globalCapture from '../fixtures/captures/global-votes.json' with { type: 'json' }
+import splitCapture from '../fixtures/captures/partitioned-votes.json' with { type: 'json' }
 import example from '../fixtures/ledger.json' with { type: 'json' }
 import replay from '../fixtures/testnet-6481194.json' with { type: 'json' }
 
@@ -25,6 +27,14 @@ function parity(actual, expected) {
 
 await withClient(async (call, tools) => {
   console.log('Initialized collide via stdio. Read-only tools:', tools.map((t) => t.name).join(', '))
+  const simulated = await call('compare_batches', { baseline: globalCapture, candidate: splitCapture })
+  assert.deepEqual(simulated.origins, ['simulation', 'simulation'])
+  assert.equal(simulated.baseline.conflictingPairs, 6)
+  assert.equal(simulated.candidate.conflictingPairs, 0)
+  const hotspot = await call('find_hotspots', { source: globalCapture })
+  const detail = await call('inspect_pair', { source: globalCapture, left: 'vote0', right: 'vote1' })
+  assert.equal(detail.keys[0].key, hotspot.hotspots[0].key)
+  assert.equal(detail.origin, 'simulation')
   const baseline = { kind: 'voting', layout: 'global' }
   const candidate = { kind: 'voting', layout: 'partitioned' }
   const changes = await call('compare_batches', { baseline, candidate })

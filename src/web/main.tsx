@@ -78,7 +78,7 @@ function Importer({ apply }: { apply: (model: Model) => void }) {
             <X />
           </button>
         </div>
-        <p>Choose a Testnet batch or paste a synthetic workload. Up to 5 MiB, processed locally.</p>
+        <p>Import a Testnet batch, captured footprints or a synthetic workload. Up to 5 MiB, processed locally.</p>
         <input
           aria-label="Choose JSON file"
           type="file"
@@ -225,7 +225,7 @@ function Workspace({ model, panel, show, analyze }: { analyze: boolean; model: M
                         <td>
                           <button onClick={() => select({ key: h.key })}>
                             {label(h.key)}
-                            {batch.kind === 'testnet' && <code>{model.tags.get(h.key)}</code>}
+                            {batch.kind !== 'synthetic' && <code>{model.tags.get(h.key)}</code>}
                           </button>
                         </td>
                         <td>{h.readers}</td>
@@ -449,9 +449,11 @@ function App() {
                     ? 'Recorded Testnet'
                     : synthetic
                       ? 'Synthetic import'
-                      : 'Imported Testnet · Unverified'}
+                      : batch.kind === 'capture'
+                        ? 'Testnet capture · ' + batch.origin + ' · Unverified'
+                        : 'Imported Testnet · Unverified'}
               </strong>
-              {!synthetic && (
+              {batch.kind === 'testnet' && (
                 <details>
                   <summary>Ledger {batch.ledger}</summary>
                   <div>

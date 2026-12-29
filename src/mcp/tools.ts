@@ -145,8 +145,11 @@ export async function execute(
       const data = compareBatches(
         decodeBatch(workload(args.baseline)).calls, decodeBatch(workload(args.candidate)).calls,
       )
-      const text = `Synthetic comparison: ${data.baseline.conflictingPairs} → ${data.candidate.conflictingPairs} potential conflicting pairs. ${data.added.count} added, ${data.removed.count} removed. This does not measure throughput.`
-      return { content: [{ type: 'text', text }], structuredContent: { ...data, kind: 'synthetic' } }
+      const origin = (source: Source) => source.kind === 'capture' ? source.origin : 'synthetic'
+      const origins = [origin(args.baseline), origin(args.candidate)]
+      const kind = origins.every(value => value === 'synthetic') ? 'synthetic' : 'workload'
+      const text = `Comparison (${origins.join(' → ')}): ${data.baseline.conflictingPairs} → ${data.candidate.conflictingPairs} potential conflicting pairs. ${data.added.count} added, ${data.removed.count} removed. This does not measure throughput.`
+      return { content: [{ type: 'text', text }], structuredContent: { ...data, kind, origins } }
     }
     const { decoded, report, route } = await resolve(args.source, signal)
     const data =
@@ -156,6 +159,7 @@ export async function execute(
           ? ranked(report, args.rankOffset)
           : summarize(decoded, report, 'excludeKey' in args ? args.excludeKey : undefined)
     const url = await browserUrl(route)
+    const capture = decoded.kind === 'capture'
     const summary =
       'overlap' in data
         ? data.overlap
@@ -169,14 +173,15 @@ export async function execute(
           ' contested keys.' +
           ('before' in data && data.before ? ' Hypothetical exclusion removed ' + data.removedPairs + ' pairs.' : '')
     const text =
+      (capture ? 'Unverified Testnet capture (' + decoded.origin + '). ' : '') +
       (args.source.kind === 'voting' ? 'Synthetic voting example (' + args.source.layout + '). ' : '') +
       summary +
       (data.truncated ? ' Results truncated.' : '') +
       ' ' +
-      (url ?? route ?? (args.source.kind === 'voting' ? 'Open Voting in COLLIDE.' : 'Use Import JSON with the same synthetic source.'))
+      (url ?? route ?? (args.source.kind === 'voting' ? 'Open Voting in COLLIDE.' : 'Use Import JSON with the same source.'))
     const result: CallToolResult = {
       content: [{ type: 'text', text }],
-      structuredContent: { ...data, route, ...(url && { url }) },
+      structuredContent: { ...data, ...(capture && { origin: decoded.origin }), route, ...(url && { url }) },
     }
     if (size(result) >= 64 * 1024) throw new InputError('LIMIT', 'Response exceeds 64 KiB.')
     return result

@@ -154,3 +154,9 @@ December 29, 2026 · based on the merged PR #2 (c43b2d2). The reported Vercel bu
 Implementation ready for review. Node 24 verification passed (50 tests, fixture parity, hosted compilation and Vite build). One intermediate run timed out on mocked ledger parity, then passed on rerun without changing the timeout. The offline SDK smoke test exercised four tools, including 4,950 → 1,200 potential pairs, 3,750 removals and zero additions. Generated config resolves to the local Node binary and built server. No live ledger or hosted MCP was required or tested for this change.
 
 Review with [Connect MCP](docs/mcp.md) and run the voting prompt. Next investigate capture of representative invocations per the [roadmap](docs/developer-direction.md).
+
+### P4.2 · Footprint capture
+
+Live unsigned Testnet simulation returned 3 vs 6 read-only keys for total(7) at ledger 6511659. Four calls per layout at ledger 6511662 produced 6 vs 0 potential pairs using the engine. See [capture instructions and limits](docs/capture.md). The recorded receipt adapter preserves original key identity. No signed transactions or persistent changes occurred.
+
+Review by importing the two saved vote captures, inspecting the shared counter and running npm run smoke:mcp. Next phase is the standalone comparison CLI.
