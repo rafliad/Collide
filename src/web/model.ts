@@ -1,5 +1,5 @@
 import { analyze, type Edge } from '../core/index.js'
-import { decodeBatch } from '../stellar/decode.js'
+import type { Batch } from '../stellar/decode.js'
 
 // Compare the original keys once so exclusions cannot rename a surviving row.
 function keyTags(keys: Iterable<string>, label: (key: string) => string) {
@@ -27,8 +27,7 @@ function keyTags(keys: Iterable<string>, label: (key: string) => string) {
   return tags
 }
 
-export function load(value: unknown) {
-  const batch = decodeBatch(value)
+export function createModel(batch: Batch) {
   const original = analyze(batch.calls)
   const calls = new Map(batch.calls.map((call) => [call.id, call]))
   const mode = (id: string, key: string) => (calls.get(id)?.readWrite.includes(key) ? 'W' : 'R')
@@ -37,7 +36,7 @@ export function load(value: unknown) {
   const tags = keyTags(batch.keys.keys(), label)
   return { batch, original, calls, mode, label, short, tags }
 }
-export type Model = ReturnType<typeof load>
+export type Model = ReturnType<typeof createModel>
 export type Selection = { key: string } | { edge: Edge } | { id: string } | null
 export type Common = {
   model: Model

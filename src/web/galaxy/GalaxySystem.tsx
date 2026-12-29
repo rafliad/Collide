@@ -274,11 +274,13 @@ function Lines({
   links,
   select,
   highlight,
+  bounds,
   fade = false,
 }: {
   links: Links
   select: Common['select']
   highlight: (edge: Edge) => boolean
+  bounds?: THREE.Sphere
   fade?: boolean
 }) {
   const material = useRef<THREE.LineBasicMaterial>(null)
@@ -298,8 +300,6 @@ function Lines({
     if (!fade && geometry.current) {
       writeSegments(links, points)
       geometry.current.getAttribute('position').needsUpdate = true
-      // Raycasting and frustum culling both need bounds for the current frame.
-      geometry.current.computeBoundingSphere()
     }
     if (fade && material.current)
       material.current.opacity = Math.max(0, material.current.opacity - dt * 1.8)
@@ -313,7 +313,7 @@ function Lines({
         select({ edge: links[Math.floor(e.index / 2)]!.edge })
       }}
     >
-      <bufferGeometry ref={geometry}>
+      <bufferGeometry ref={geometry} boundingSphere={bounds ?? null}>
         <bufferAttribute attach="attributes-position" args={[points, 3]} />
         <bufferAttribute attach="attributes-color" args={[colors, 3]} />
       </bufferGeometry>
@@ -367,18 +367,24 @@ function DenseAnchors({
 }
 
 export default function GalaxySystem({
+  portal,
   model,
   scene,
   select,
   selection,
   reduced,
-}: Common & { scene: Projection; reduced: boolean }) {
+}: Common & { portal: React.RefObject<HTMLElement>; scene: Projection; reduced: boolean }) {
   const { anchors, bodies, links } = scene
+  const firstFrame = useRef(true)
   const elapsed = useRef(0)
   const worlds = useRef(new Map<string, THREE.Group>())
   const badges = useRef(new Map<string, THREE.Group>())
   // Cosmograph's time-based planet positions, sampled before camera and HTML projection.
   useFrame((_, delta) => {
+    if (firstFrame.current) {
+      firstFrame.current = false
+      requestAnimationFrame(() => document.dispatchEvent(new Event('galaxy-ready')))
+    }
     if (!reduced) elapsed.current += Math.min(delta, 0.08)
     advance(scene, elapsed.current)
     for (const body of bodies) {
@@ -414,6 +420,13 @@ export default function GalaxySystem({
     if (selection && 'id' in selection) return edge.pair.includes(selection.id)
     return !selection || !('edge' in selection) || selection.edge === edge
   }
+  // Enclose every point on every track once, avoiding two full vertex scans per frame.
+  // The sum of the orbit basis vector lengths is below 2, so 2r bounds its displacement.
+  const bounds = useMemo(() => {
+    const radius = scene.tracks.reduce((max, track) =>
+      Math.max(max, Math.hypot(...track.center) + 2 * track.radius), 0)
+    return new THREE.Sphere(new THREE.Vector3(), radius)
+  }, [scene])
   const labels = links.length <= 12
   return (
     <>
@@ -439,7 +452,7 @@ export default function GalaxySystem({
           blending={THREE.AdditiveBlending}
         />
       </sprite>
-      <Lines links={links} select={select} highlight={highlight} />
+      <Lines bounds={bounds} links={links} select={select} highlight={highlight} />
       {ghosts.length > 0 && <Lines links={ghosts} select={select} highlight={highlight} fade />}
       {anchors.length > 12 ? (
         <DenseAnchors anchors={anchors} selected={selectedKey} select={select} />
@@ -453,6 +466,7 @@ export default function GalaxySystem({
             />
             {anchors.length <= 6 && (
               <Html
+                portal={portal}
                 center
                 position={[0, (radius + 24) * (position[0] > 0 ? 1 : -1), 0]}
                 zIndexRange={[5, 1]}
@@ -505,7 +519,7 @@ export default function GalaxySystem({
               </mesh>
             )}
             {labels && (parent || picked) && (
-              <Html center position={[0, 53, 0]} zIndexRange={[6, 2]}>
+              <Html portal={portal} center position={[0, 53, 0]} zIndexRange={[6, 2]}>
                 <button
                   className="star-label"
                   onClick={(e) => {
@@ -531,7 +545,7 @@ export default function GalaxySystem({
                 else badges.current.delete(uid)
               }}
             >
-              <Html center zIndexRange={[8, 4]}>
+              <Html portal={portal} center zIndexRange={[8, 4]}>
                 <button
                   className="reason"
                   aria-label={'Inspect ' + edge.keys.length + ' causes for ' + edge.pair.join(' and ')}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { sequence } from '../stellar/sequence.js'
-import { load, type Model } from './model.js'
+import type { Model } from './model.js'
 
 const initial = new URLSearchParams(location.search).get('ledger')
 
@@ -52,7 +52,8 @@ export function useLedger(example: Model) {
       } else {
         if (result.ledger !== number || result.network !== 'testnet')
           throw new Error('INCOMPLETE · Unexpected ledger.')
-        apply(load(result), true)
+        const { load } = await import('./load.js')
+        if (!signal.aborted) apply(load(result), true)
       }
     } catch (error) {
       if (signal.aborted) return

@@ -1,5 +1,5 @@
 import { Galaxy } from './galaxy/Galaxy.js'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Database,
@@ -13,22 +13,25 @@ import {
   Orbit,
   Puzzle as PuzzleIcon,
 } from 'lucide-react'
-import fixture from '../../fixtures/ledger.json' with { type: 'json' }
+import { unpack, type pack } from './recorded.js'
 import { excludeKey } from '../core/index.js'
 import { Conflicts } from './Conflicts.js'
 import { Inspector } from './Inspector.js'
 import { useLedger } from './useLedger.js'
-import { load, type Model, type Selection } from './model.js'
+import { createModel, type Model, type Selection } from './model.js'
 import '@fontsource-variable/inter'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './style.css'
-import { Puzzle } from './Puzzle.js'
-import { Voting } from './Voting.js'
+import './puzzle.css'
+import './voting.css'
 
 import './universe.css'
 import './sky.css'
 
-const example = load(fixture)
+declare const __RECORDED_BATCH__: ReturnType<typeof pack>
+const example = createModel(unpack(__RECORDED_BATCH__))
+const Puzzle = lazy(async () => ({ default: (await import('./Puzzle.js')).Puzzle }))
+const Voting = lazy(async () => ({ default: (await import('./Voting.js')).Voting }))
 
 function Importer({ apply }: { apply: (model: Model) => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -43,6 +46,7 @@ function Importer({ apply }: { apply: (model: Model) => void }) {
     try {
       if (file && file.size > 5 * 1024 * 1024) throw new Error('LIMIT · File exceeds 5 MiB')
       const value = file ? await file.text() : text
+      const { load } = await import('./load.js')
       if (version.current !== token) return
       apply(load(value))
       dialog.current?.close()
@@ -102,7 +106,12 @@ function Importer({ apply }: { apply: (model: Model) => void }) {
 }
 
 export type Panel = 'data' | 'map' | 'inspector' | null
-function Workspace({ model, panel, show }: { model: Model; panel: Panel; show: (p: Panel) => void }) {
+function Workspace({ model, panel, show, analyze }: { analyze: boolean; model: Model; panel: Panel; show: (p: Panel) => void }) {
+  // Keep the camera on return, but never initialize a hidden WebGL canvas on a deep link.
+  const [visited, setVisited] = useState(analyze)
+  useEffect(() => {
+    if (analyze) setVisited(true)
+  }, [analyze])
   const close = (name: string) => (
     <button className="fold" aria-label={'Close ' + name} onClick={() => show(null)}>
       <X />
@@ -174,7 +183,7 @@ function Workspace({ model, panel, show }: { model: Model; panel: Panel; show: (
 
       <div className="workspace">
         <div>
-          <Galaxy {...common} report={report} panel={panel} show={show} />
+          {(visited || analyze) && <Galaxy {...common} report={report} panel={panel} show={show} />}
           <div className="atlas">
             {close('map')}
             <div id="map">
@@ -251,10 +260,12 @@ function Workspace({ model, panel, show }: { model: Model; panel: Panel; show: (
 }
 
 function App() {
-  const [playing, setPlaying] = useState(location.hash === '#puzzle')
+  const [route, setRoute] = useState(location.hash)
+  const playing = route === '#puzzle'
+  const voting = route === '#voting'
   useEffect(() => {
     function navigate() {
-      setPlaying(location.hash === '#puzzle')
+      setRoute(location.hash)
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', navigate)
@@ -272,7 +283,7 @@ function App() {
         document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true })
       })
   }
-  useEffect(() => setPanel(null), [revision, playing])
+  useEffect(() => setPanel(null), [revision, route])
   useEffect(() => {
     function escape(e: KeyboardEvent) {
       if (e.key === 'Escape' && !document.querySelector('dialog[open]')) show(null)
@@ -297,15 +308,7 @@ function App() {
                 <a className="switch-view" href="#profiler">
                   Analyze
                 </a>
-                <a
-                  className="switch-view"
-                  href="#voting"
-                  onClick={() => {
-                    const panel = document.querySelector<HTMLDetailsElement>('.voting')
-                    if (panel) panel.open = true
-                    setPanel(null)
-                  }}
-                >
+                <a className="switch-view" href="#voting">
                   Voting
                 </a>
               </>
@@ -358,7 +361,11 @@ function App() {
           <a href={new URL('../../THIRD-PARTY-NOTICES.txt', import.meta.url).href}>Licenses</a>
         </footer>
       </dialog>
-      {playing && <Puzzle />}
+      {playing && (
+        <Suspense fallback={<p role="status" className="notice">Loading puzzle…</p>}>
+          <Puzzle />
+        </Suspense>
+      )}
       <main className="wrap analysis" data-panel={panel ?? 'none'} hidden={playing}>
         <div className="controls">
           <button className="fold" aria-label="Close data" onClick={() => show(null)}>
@@ -402,7 +409,16 @@ function App() {
             </button>
           </form>
         </div>
-        <Voting apply={apply} active={model} />
+        {voting && (
+          <details className="voting" open onToggle={e => {
+            if (!e.currentTarget.open && location.hash === '#voting') location.hash = 'profiler'
+          }}>
+            <summary>Compare voting layouts <small>Local Soroban experiment</small></summary>
+            <Suspense fallback={<p role="status" className="notice">Loading voting layouts…</p>}>
+              <Voting apply={apply} active={model} />
+            </Suspense>
+          </details>
+        )}
         {busy && (
           <p role="status" className="notice">
             {busy}
@@ -451,7 +467,7 @@ function App() {
                 Load previous ledger
               </button>
             )}
-            <Workspace key={revision} model={model} panel={panel} show={show} />
+            <Workspace analyze={!playing && !voting} key={revision} model={model} panel={panel} show={show} />
           </>
         )}
       </main>

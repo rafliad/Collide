@@ -62,12 +62,31 @@ try {
   assert.equal(example.url, url + '?example=6470855')
   // Exercise the real WebGL layer first, then run the full regression suite without WebGL.
   const sky = await context.newPage()
-  sky.on('pageerror', (error) => errors.push(error.message))
+  sky.on('pageerror', (error) => { console.error(sky.url(), error.stack); errors.push(error.message) })
+  const scripts = []
+  sky.on('request', request => {
+    if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname)
+  })
+  const chunks = () => scripts.map(path => path.split('/').pop().split('-')[0]).sort()
+  await sky.goto(url + '#puzzle')
+  await sky.getByRole('heading', { name: 'Scheduling puzzle' }).waitFor()
+  assert.deepEqual(chunks(), ['Puzzle', 'index'])
+  scripts.length = 0
+  await sky.goto(url + '?example=6470855#voting')
+  await sky.locator('.comparison').waitFor()
+  assert.deepEqual(chunks(), ['Voting', 'index', 'load'])
+  scripts.length = 0
   await sky.emulateMedia({ reducedMotion: 'reduce' })
   await sky.setViewportSize({ width: 1440, height: 900 })
-  await sky.goto(example.url)
+  await sky.getByRole('link', { name: 'Analyze' }).click()
   const reasons = sky.locator('.reason')
   await reasons.first().waitFor()
+  assert.deepEqual(chunks(), ['Scene'])
+  scripts.length = 0
+  await sky.reload()
+  await reasons.first().waitFor()
+  assert.deepEqual(chunks(), ['Scene', 'index'])
+  console.log('Cold route and deferred renderer requests passed.')
   assert.equal(await sky.locator('canvas').count(), 1)
   const skyButton = (name) => sky.getByRole('button', { name, exact: true })
   const inspector = sky.locator('#inspector')
@@ -135,6 +154,19 @@ try {
   assert.deepEqual(await reasons.first().boundingBox(), frozen)
   await skyButton('Resume orbits').click()
   await waitForOrbit()
+  // Simulate a renderer arriving after the normal fade starts.
+  const { promise: gate, resolve: releaseScene } = Promise.withResolvers()
+  await sky.route('**/Scene-*.js', async route => {
+    await gate
+    await route.continue()
+  })
+  await sky.goto(url, { waitUntil: 'domcontentloaded' })
+  await sky.waitForFunction(() => performance.now() > 2700)
+  assert.equal(await sky.locator('#arrival:not(.leaving)').isVisible(), true)
+  releaseScene()
+  await reasons.first().waitFor()
+  await sky.locator('#arrival').waitFor({ state: 'detached' })
+  assert.equal(await sky.locator('#root').evaluate(root => root.inert), false)
   await sky.close()
   console.log('WebGL reduced-motion pair, Balance exclusion, Reserve causes and reset passed.')
 

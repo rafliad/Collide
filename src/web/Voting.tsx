@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react'
 import { ArrowRight } from 'lucide-react'
 import global from '../../experiments/voting/examples/global.json' with { type: 'json' }
 import partitioned from '../../experiments/voting/examples/partitioned.json' with { type: 'json' }
-import { load, type Model } from './model.js'
+import { load } from './load.js'
+import type { Model } from './model.js'
 import proof from '../../experiments/voting/testnet.json' with { type: 'json' }
 import { compareVotes } from '../stellar/voting.js'
-import './voting.css'
+
 
 function TestnetProof() {
   return (
@@ -31,22 +31,13 @@ function TestnetProof() {
   )
 }
 
+const layouts = [load(global), load(partitioned)]
+
 export function Voting({ apply, active }: { apply: (model: Model) => void, active: Model | null }) {
-  const panel = useRef<HTMLDetailsElement>(null)
-  useEffect(() => {
-    function reveal() {
-      if (panel.current) panel.current.open = location.hash === '#voting'
-    }
-    reveal()
-    window.addEventListener('hashchange', reveal)
-    return () => window.removeEventListener('hashchange', reveal)
-  }, [])
-  const layouts = useMemo(() => [load(global), load(partitioned)], [])
   const baseline = layouts[0]!.original.conflictingPairs
   const reduction = 100 * (1 - layouts[1]!.original.conflictingPairs / baseline)
   return (
-    <details className="voting" ref={panel}>
-      <summary>Compare voting layouts <small>Local Soroban experiment</small></summary>
+    <>
       <div className="comparison">
         <div>
           <h2>{reduction.toFixed(2)}% fewer conflicting pairs</h2>
@@ -69,6 +60,6 @@ export function Voting({ apply, active }: { apply: (model: Model) => void, activ
           authorization. They measure overlap, not latency. Choose a layout to replace the current report.</small>
       </div>
       <TestnetProof />
-    </details>
+    </>
   )
 }

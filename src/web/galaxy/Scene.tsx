@@ -1,12 +1,13 @@
 // Adapted from Cosmograph, MIT © 2026 Interspace Venture. See licenses/cosmograph-MIT.txt.
+import GalaxySystem from './GalaxySystem.js'
 import { Canvas } from '@react-three/fiber'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import { PerformanceMonitor } from '@react-three/drei/core/PerformanceMonitor.js'
 import { Stars } from '@react-three/drei/core/Stars.js'
 import * as THREE from 'three'
 import { CameraController, type Focus } from './CameraControls.js'
 export default function Scene({
-  children,
+  system,
   inspecting,
   focus,
   paused,
@@ -15,7 +16,7 @@ export default function Scene({
   failed,
   reduced,
 }: {
-  children: ReactNode
+  system: Omit<ComponentProps<typeof GalaxySystem>, 'portal'>
   inspecting: boolean
   focus: Focus | null
   paused: boolean
@@ -27,7 +28,7 @@ export default function Scene({
   // Track where the pointer went down so a drag (orbit pan / fly mouse-look)
   // that ends over empty space doesn't count as a "missed click" and clear the
   // current selection/target lock.
-  const host = useRef<HTMLDivElement>(null)
+  const host = useRef<HTMLDivElement>(null!)
   const [visible, setVisible] = useState(true)
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => setVisible(!!entries[0]?.isIntersecting))
@@ -102,7 +103,7 @@ export default function Scene({
           fade
           speed={reduced || paused ? 0 : 0.4}
         />
-        {children}
+        <GalaxySystem {...system} portal={host} />
         <CameraController inspecting={inspecting} focus={focus} reset={reset} reduced={reduced} />
       </Canvas>
     </div>

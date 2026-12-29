@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Check, CircleAlert, FlaskConical, Plus, RotateCcw, X } from 'lucide-react'
 import { createScheduler } from '../core/schedule.js'
 import { InputError } from '../core/index.js'
-import './puzzle.css'
 
 const calls = [
   { id: 'A', readOnly: [], readWrite: ['X'] },

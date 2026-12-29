@@ -24,7 +24,7 @@
     <button type="button">Skip intro</button>
   </div>
   <script>
-    // Start before React and the Stellar SDK load. Nothing in the app waits for this animation.
+    // Run alongside startup and reveal the first frame as soon as the wordmark settles.
     (() => {
       const intro = document.getElementById('arrival')
       const root = document.getElementById('root')
@@ -41,15 +41,30 @@
       }
       function finish() {
         clearTimeout(timer)
+        clearTimeout(deadline)
+        document.removeEventListener('galaxy-ready', ready)
         document.removeEventListener('keydown', key)
         motion.removeEventListener('change', finish)
         root.inert = false
         intro.remove()
       }
-      const timer = setTimeout(() => {
+      let rendered = false
+      let settled = false
+      function reveal() {
+        clearTimeout(deadline)
         intro.classList.add('leaving')
         setTimeout(finish, 550)
+      }
+      function ready() {
+        rendered = true
+        if (settled) reveal()
+      }
+      const timer = setTimeout(() => {
+        settled = true
+        if (rendered) reveal()
       }, 2350)
+      const deadline = setTimeout(reveal, 5000)
+      document.addEventListener('galaxy-ready', ready, { once: true })
       document.addEventListener('keydown', key)
       motion.addEventListener('change', finish)
       intro.querySelector('button').onclick = finish

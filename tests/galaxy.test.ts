@@ -1,11 +1,16 @@
 import { it, expect } from 'vitest'
 import recorded from '../fixtures/ledger.json' with { type: 'json' }
 import second from '../fixtures/testnet-6481194.json' with { type: 'json' }
-import { load } from '../src/web/model.js'
+import { pack, unpack } from '../src/web/recorded.js'
+import { load } from '../src/web/load.js'
 import { advance, project, writeSegments } from '../src/web/galaxy/adapter.js'
 import { excludeKey } from '../src/core/index.js'
 
 for (const fixture of [recorded, second]) {
+  it('round trips the recorded inputs for ' + fixture.ledger, () => {
+    const { batch } = load(fixture)
+    expect(unpack(JSON.parse(JSON.stringify(pack(batch))))).toEqual(batch)
+  })
   it('preserves exact report identities for ' + fixture.ledger, () => {
     const model = load(fixture)
     const report = model.original

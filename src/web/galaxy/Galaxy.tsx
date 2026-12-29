@@ -5,7 +5,7 @@ import { project } from './adapter.js'
 import type { Common } from '../model.js'
 import type { Report } from '../../core/index.js'
 const Scene = lazy(() => import('./Scene.js'))
-const System = lazy(() => import('./GalaxySystem.js'))
+
 class Boundary extends Component<{ children: ReactNode }> {
   state = { failed: false }
   static getDerivedStateFromError() {
@@ -21,6 +21,9 @@ export function Galaxy(props: Common & { report: Report; panel: Panel; show: (p:
     probe?.getExtension('WEBGL_lose_context')?.loseContext()
     return !probe
   })
+  useEffect(() => {
+    if (failed) document.dispatchEvent(new Event('galaxy-ready'))
+  }, [failed])
   const [reset, setReset] = useState(0)
   const [motion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)'))
   const [reduced, setReduced] = useState(motion.matches)
@@ -93,15 +96,8 @@ export function Galaxy(props: Common & { report: Report; panel: Panel; show: (p:
             failed={() => fail(true)}
             paused={paused}
             clear={() => props.select(null)}
-          >
-            <System
-              model={model}
-              selection={selection}
-              select={props.select}
-              scene={scene}
-              reduced={reduced || paused}
-            />
-          </Scene>
+            system={{ model, selection, select: props.select, scene, reduced: reduced || paused }}
+          />
         </Suspense>
       </Boundary>
       <div className="sky-key">
