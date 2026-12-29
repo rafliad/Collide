@@ -11,7 +11,7 @@
   "scripts": {
     "check:oracle": "node checks/oracle.cjs",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings src tests scripts",
+    "lint": "oxlint --deny-warnings src api tests scripts",
     "test": "vitest run",
     "dev": "vite --host 127.0.0.1",
     "demo": "npm run build && vite preview --host 127.0.0.1 --port 4173 --strictPort",

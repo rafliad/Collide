@@ -4,4 +4,4 @@ coverage/
 .tools/
 *.tsbuildinfo
 npm-debug.log*
-.wrangler/
+.vercel/

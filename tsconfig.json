@@ -13,5 +13,5 @@
     "noUnusedParameters": true,
     "noEmitOnError": true
   },
-  "include": ["src", "tests", "vite.config.ts"]
+  "include": ["src", "api", "tests", "vite.config.ts"]
 }

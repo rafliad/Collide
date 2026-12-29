@@ -182,7 +182,7 @@ try {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await button('Reset example').click()
   await metrics([34, 6, 30, 3])
-  const invalid = await context.request.get(url + 'api/testnet/ledgers/-1')
+  const invalid = await context.request.get(url + 'api/testnet/ledger?sequence=-1')
   assert.equal(invalid.status(), 400)
   assert.equal((await invalid.json()).error.code, 'BAD_INPUT')
   const cross = await context.request.get(url + 'api/testnet/latest', {
@@ -194,7 +194,8 @@ try {
     release = resolve
   })
   await page.route('**/api/testnet/**', async (route) => {
-    const path = route.request().url().split('/').at(-1)
+    const requestUrl = new URL(route.request().url())
+    const path = requestUrl.pathname.endsWith('/latest') ? 'latest' : requestUrl.searchParams.get('sequence')
     if (path === 'latest') return route.fulfill({ json: { sequence: 123 } })
     if (path === '123') await waiting
     if (path === '121')
@@ -207,7 +208,7 @@ try {
   await button('Use latest').click()
   const input = page.getByLabel('Recent Testnet ledger')
   await page.waitForFunction(() => document.querySelector('#sequence').value === '123')
-  const started = page.waitForRequest('**/ledgers/123')
+  const started = page.waitForRequest('**/ledger?sequence=123')
   await button('Load ledger').click()
   await started
   await metrics([34, 6, 30, 3])
