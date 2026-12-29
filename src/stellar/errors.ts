@@ -1,5 +1,5 @@
 import { InputError } from '../core/index.js'
-import { HorizonError } from './horizon.js'
+import { HorizonError } from './transport.js'
 
 export const statuses = {
   BAD_INPUT: 400,

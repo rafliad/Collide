@@ -273,6 +273,23 @@ try {
   console.log(
     'Puzzle passed. Rejected C + D on Z, scored FIFO in three rounds and keyboard AD / BC in two.',
   )
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(url + '?example=6470855#voting')
+  await page.locator('.comparison').waitFor()
+  assert.deepEqual(await page.locator('.proof strong').allTextContents(),
+    ['One counter · 6 pairs', 'Four counters · 0 pairs'])
+  assert.equal(await page.locator('.proof a').count(), 10)
+  await page.getByText('75.76% fewer conflicting pairs').waitFor()
+  await page.getByRole('button', { name: /One counter/ }).click()
+  await metrics([100, 4950, 0, 1])
+  await page.getByRole('button', { name: /Four counters/ }).click()
+  await metrics([100, 1200, 0, 4])
+  await button('Exclude key').click()
+  await metrics([100, 900, 25, 3])
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await button('Reset example').click()
+  await metrics([34, 6, 30, 3])
+  console.log('Voting comparison, exclusion and reset passed.')
   assert.deepEqual(errors, [])
   console.log(
     'Browser smoke passed. Local requests only. Desktop, mobile, clipboard, keyboard, exclusion/reset, import, empty states, dense table.',

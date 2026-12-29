@@ -10,6 +10,16 @@ you ignore it?** In Testnet ledger 6470855, three of the calls also request
 write access to two distinct Reserve entries. Inspect the keys yourself in
 the [local demo](#how-to-run) or see the [walkthrough](docs/submission.md).
 
+## Compare two voting contracts
+
+Open [Compare voting layouts](http://127.0.0.1:4173/#voting) after startup.
+Inspect the 100-vote local examples with one click. Then check our
+[own Testnet deployments and eight verified ballots](docs/testnet.md).
+The same four voters produced six potential pairs in one layout and zero
+in the other. These votes span multiple ledgers and compare storage access only.
+
+See the [demo script](docs/demo-script.md) and [optional hosting guide](docs/hosting.md).
+
 ## How to run
 
 Use Node.js 24 from the repository root. No environment variables, wallet,
@@ -253,6 +263,8 @@ TypeScript engine, decoder, React inspector, live Horizon adapter, two MCP
 tools and synthetic scheduling puzzle. See [verification evidence](STATUS.md).
 COLLIDE reads Testnet and never creates, signs or submits transactions.
 
-The owner has deferred licensing the original code. See [third-party
+Original COLLIDE code is available under the [MIT License](LICENSE).
+The separate voting contracts were deployed on Testnet outside the read-only app.
+Third-party material retains its own terms. See [third-party
 notices](THIRD-PARTY-NOTICES.txt) for direct dependencies. The supplied
 data pack specifies no separate fixture license. Redistribution review is pending.

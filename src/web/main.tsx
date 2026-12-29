@@ -22,6 +22,7 @@ import '@fontsource-variable/inter'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import './style.css'
 import { Puzzle } from './Puzzle.js'
+import { Voting } from './Voting.js'
 
 const example = load(fixture)
 
@@ -315,6 +316,7 @@ function App() {
             Load ledger
           </button>
         </form>
+        <Voting apply={apply} active={model} />
         {busy && (
           <p role="status" className="notice">
             {busy}
