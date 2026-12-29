@@ -274,6 +274,8 @@ try {
     await button('Import JSON').click()
     await page.getByLabel('Batch JSON').fill(JSON.stringify({ kind: 'synthetic', calls }))
     await button('Analyze JSON').click()
+    // The lazy decoder finishes asynchronously, even after its first import.
+    await page.getByRole('dialog', { name: 'Import JSON' }).waitFor({ state: 'hidden' })
   }
   const a = { id: 'A', readOnly: ['price'], readWrite: ['balance'] }
   const b = { id: 'B', readOnly: ['balance'], readWrite: [] }
