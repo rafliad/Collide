@@ -127,3 +127,6 @@ December 29, 2026 · release/vercel based on 5876b6e. Replaces the optional Clou
 - `npm run smoke:web` passed (local headless Chromium); `npm run smoke:mcp -- --live` and `npm run smoke:live` passed (live ledgers 6481194 and 6501048).
 - Built each API function separately with @vercel/node 44.0.0 and loaded the generated Node.js 24 bundles. The latest and ledger functions returned 200 for live Testnet ledger 6501073 (25 records), and the invalid sequence returned structured HTTP 400.
 - Full `vercel build` requires linked project settings; no account was linked, no public deployment attempted, and the real hosted URL remains to be verified by the owner. See [Vercel hosting guide](docs/hosting.md). Hosted CI and owner approval remain separate.
+
+## Cosmograph migration (review pending)
+- P0 baseline verify passed, 41 tests. Inventory and captures in docs/rebranding.md.

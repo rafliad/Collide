@@ -1,0 +1,5 @@
+# COLLIDE galaxy migration
+
+Base master c43b2d21c4b342e73d698509b9d49bc305eec7a2. Untracked strategy and wrangler.jsonc left untouched. No docs/current-state.md. Node 24.24.0 baseline npm run verify passed (41 tests, oracle, fixture and build). See galaxy/before-{desktop,mobile}.png.
+
+Local cosmograph-main/cosmograph-main archive, no Git metadata. artifacts/cosmograph/package.json SHA256 AD872077AE549FAA4FB651A5BA9F38B90D7B3898F0379E194EDA5EEBBE1A5234. Root MIT copyright 2026 Interspace Venture. Inspected source only. The donor has no installed pnpm workspace, requires internal API/release packages and uses a separate presence backend. Leave donor untouched. Extract artifacts/cosmograph/src/components/{Scene,GalaxySystem,CameraControls}.tsx to src/web/galaxy for Canvas, Stars, adaptive resolution, lighting, procedural solar materials and damped orbit/focus. Omit postprocessing, texture files, models, research snapshot, store, flight, network and workspace dependencies. Use the existing report as the sole source of geometry.
