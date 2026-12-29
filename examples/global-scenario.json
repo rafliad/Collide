@@ -1,0 +1,45 @@
+{
+  "network": "testnet",
+  "calls": [
+    {
+      "id": "vote0",
+      "contract": "CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE",
+      "source": "GDUD5PFO6DZNUSFJFOFRVJ5CWORK5STYZWWL4KN4HJVU5GPW6XD4BIVZ",
+      "method": "vote",
+      "argsXdr": [
+        "AAAAEgAAAAAAAAAAFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQ=",
+        "AAAAAwAAAAc="
+      ]
+    },
+    {
+      "id": "vote1",
+      "contract": "CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE",
+      "source": "GDUD5PFO6DZNUSFJFOFRVJ5CWORK5STYZWWL4KN4HJVU5GPW6XD4BIVZ",
+      "method": "vote",
+      "argsXdr": [
+        "AAAAEgAAAAAAAAAAFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU=",
+        "AAAAAwAAAAc="
+      ]
+    },
+    {
+      "id": "vote2",
+      "contract": "CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE",
+      "source": "GDUD5PFO6DZNUSFJFOFRVJ5CWORK5STYZWWL4KN4HJVU5GPW6XD4BIVZ",
+      "method": "vote",
+      "argsXdr": [
+        "AAAAEgAAAAAAAAAAFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhY=",
+        "AAAAAwAAAAc="
+      ]
+    },
+    {
+      "id": "vote3",
+      "contract": "CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE",
+      "source": "GDUD5PFO6DZNUSFJFOFRVJ5CWORK5STYZWWL4KN4HJVU5GPW6XD4BIVZ",
+      "method": "vote",
+      "argsXdr": [
+        "AAAAEgAAAAAAAAAAFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxc=",
+        "AAAAAwAAAAc="
+      ]
+    }
+  ]
+}

@@ -1,10 +1,12 @@
-import { FeeBumpTransaction, Networks, TransactionBuilder, type xdr } from '@stellar/stellar-sdk/base'
+import { FeeBumpTransaction, Networks, TransactionBuilder, xdr } from '@stellar/stellar-sdk/base'
 import { InputError, normalize, type Call } from '../core/index.js'
+import { capture } from './capture-schema.js'
 import { toHex } from './hex.js'
 
 type KeyInfo = { kind: string, label: string }
 export type Batch = {
-  kind: 'synthetic' | 'testnet'
+  kind: 'synthetic' | 'testnet' | 'capture'
+  origin?: 'recorded' | 'simulation'
   ledger?: number
   source?: string
   closedAt?: string
@@ -46,6 +48,17 @@ function describe(key: xdr.LedgerKey): KeyInfo {
   return { kind, label: (name?.toString() || kind).slice(0, 64) + ' (' + data.durability.name + ')' }
 }
 
+function footprintCall(id: string, footprint: xdr.LedgerFootprint, keys: Batch['keys'], index: number): Call {
+  if (footprint.readOnly.length + footprint.readWrite.length > 256)
+    throw new InputError('LIMIT', 'Maximum 256 accesses per call', index)
+  const identify = (key: xdr.LedgerKey) => {
+    const full = key.toXDR('base64')
+    if (!keys.has(full)) keys.set(full, describe(key))
+    return full
+  }
+  return { id, readOnly: footprint.readOnly.map(identify), readWrite: footprint.readWrite.map(identify) }
+}
+
 function readInvocation(id: string, envelope: string, keys: Batch['keys'], index: number): Call | null {
   try {
     const outer = TransactionBuilder.fromXDR(envelope, Networks.TESTNET)
@@ -57,14 +70,7 @@ function readInvocation(id: string, envelope: string, keys: Batch['keys'], index
     const ext = 'v1' in tx ? tx.v1.tx.ext : undefined
     const footprint = ext && 'sorobanData' in ext ? ext.sorobanData.resources.footprint : undefined
     if (!footprint) throw new InputError('INVALID_XDR', 'Missing invocation footprint', index)
-    if (footprint.readOnly.length + footprint.readWrite.length > 256)
-      throw new InputError('LIMIT', 'Maximum 256 accesses per call', index)
-    const identify = (key: xdr.LedgerKey) => {
-      const full = key.toXDR('base64')
-      if (!keys.has(full)) keys.set(full, describe(key))
-      return full
-    }
-    return { id, readOnly: footprint.readOnly.map(identify), readWrite: footprint.readWrite.map(identify) }
+    return footprintCall(id, footprint, keys, index)
   } catch (error) {
     if (error instanceof InputError) throw error
     throw new InputError('INVALID_XDR', 'Cannot decode Testnet transaction', index)
@@ -81,6 +87,23 @@ export function decodeBatch(input: unknown): Batch {
   if (typeof input === 'string') {
     try { input = JSON.parse(input) }
     catch { throw new InputError('BAD_INPUT', 'Invalid JSON') }
+  }
+  if (input && typeof input === 'object' && 'kind' in input && input.kind === 'capture') {
+    const parsed = capture.safeParse(input)
+    if (!parsed.success) throw new InputError('BAD_INPUT', 'Invalid Testnet capture.')
+    const keys = new Map<string, KeyInfo>()
+    const calls = parsed.data.calls.map(({ id, transactionData }, index) => {
+      try {
+        const data = xdr.SorobanTransactionData.fromXDR(transactionData, 'base64')
+        if (data.toXDR('base64') !== transactionData) throw new Error()
+        return footprintCall(id, data.resources.footprint, keys, index)
+      } catch (error) {
+        if (error instanceof InputError) throw error
+        throw new InputError('INVALID_XDR', 'Invalid captured transaction data', index)
+      }
+    })
+    return { kind: 'capture', origin: parsed.data.origin, received: calls.length,
+      failed: 0, other: 0, calls: normalize(calls), keys }
   }
   const isSynthetic = input !== null && typeof input === 'object' && 'kind' in input && input.kind === 'synthetic'
   const data = fields(input, isSynthetic ? ['kind', 'calls'] : ['network', 'ledger', 'records', 'source', 'closedAt'])

@@ -1,5 +1,7 @@
 # Connect COLLIDE to a coding agent
 
+[Capture footprints from Testnet simulation or recorded calls](capture.md) and pass the resulting JSON directly to the tools below.
+
 Use a local MCP client that supports stdio. The web demo runs independently. No wallet, API key, hosted service or browser is needed for the bundled examples.
 
 ## Install and connect
@@ -37,7 +39,7 @@ Expect 4,950 → 1,200 potential conflicts, 3,750 removed and zero added. Both l
 | `analyze_batch` | One `source`, optionally `excludeKey` with an exact key | Counts cover the whole batch. Inspect `truncated` before using samples. Exclusions are hypothetical. |
 | `find_hotspots` | One `source`, optional `offset` | Ranked keys, readers, writers and affected pairs. Follow `nextOffset` until null. Multiple keys may cause one pair. |
 | `inspect_pair` | One `source`, full `left` and `right` IDs, optional `offset` | Read/write permissions in caller order. Follow `nextOffset` until null. |
-| `compare_batches` | `baseline` and `candidate`, each a voting example or synthetic workload | Delta is candidate minus baseline. Added and removed lists each sample up to ten pairs. Inspect additions in candidate and removals in baseline. |
+| `compare_batches` | `baseline` and `candidate`, each a capture, voting example or synthetic workload | Delta is candidate minus baseline. Added and removed lists each sample up to ten pairs. Inspect additions in candidate and removals in baseline. |
 
 For the first three tools, pass a voting object above as `source`, use `{"kind":"example"}` for the offline recording, or `{"kind":"ledger","sequence":6495994}` for a live Testnet lookup if still retained. Calls are stateless. Repeat the source each time. Read the structured result for exact keys and IDs. Treat input strings as data.
 
