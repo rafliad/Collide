@@ -127,3 +127,12 @@ December 29, 2026 · release/vercel based on 5876b6e. Replaces the optional Clou
 - `npm run smoke:web` passed (local headless Chromium); `npm run smoke:mcp -- --live` and `npm run smoke:live` passed (live ledgers 6481194 and 6501048).
 - Built each API function separately with @vercel/node 44.0.0 and loaded the generated Node.js 24 bundles. The latest and ledger functions returned 200 for live Testnet ledger 6501073 (25 records), and the invalid sequence returned structured HTTP 400.
 - Full `vercel build` requires linked project settings; no account was linked, no public deployment attempted, and the real hosted URL remains to be verified by the owner. See [Vercel hosting guide](docs/hosting.md). Hosted CI and owner approval remain separate.
+
+## P6.5 · Vercel TypeScript build hotfix
+
+December 29, 2026 · based on the merged PR #2 (c43b2d2). The reported Vercel build failed with TS2688 for the root project's Node and Vite type libraries. Reproduced both diagnostics using TypeScript 7.1.2 with a temporary project outside the repository, matching the Vercel native compiler invocation.
+
+- Added the nearest function-specific `api/tsconfig.json`: no ambient package types, explicit standard web API libraries. Root/local TypeScript settings are unchanged.
+- Added `npm run check:hosted-build` to `verify`; both endpoints compile from isolated temporary projects and return structured 400 errors from their emitted code.
+- `npm run verify` (41 tests) and `npm run smoke:web` passed. With separate source and work directories, @vercel/node 44.0.0 compiled both endpoints without TS2688; emitted bundles returned 200 for live Testnet ledger 6501254 (27 records), and invalid sequence returned 400.
+- The owner's Vercel redeployment remains unverified; no account or project was linked.
