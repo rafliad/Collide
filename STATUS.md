@@ -128,9 +128,20 @@ December 29, 2026 · release/vercel based on 5876b6e. Replaces the optional Clou
 - Built each API function separately with @vercel/node 44.0.0 and loaded the generated Node.js 24 bundles. The latest and ledger functions returned 200 for live Testnet ledger 6501073 (25 records), and the invalid sequence returned structured HTTP 400.
 - Full `vercel build` requires linked project settings; no account was linked, no public deployment attempted, and the real hosted URL remains to be verified by the owner. See [Vercel hosting guide](docs/hosting.md). Hosted CI and owner approval remain separate.
 
+<<<<<<< HEAD
 ## Cosmograph migration (review pending)
 - P0 baseline verify passed, 41 tests. Inventory and captures in docs/rebranding.md.
 - P1 strict typecheck and build passed. Local Vite dev Chrome rendered one canvas with 34/6/30/3. Three.Clock deprecation warning.
 - P2 four projection tests passed including 19,900 links. Chrome preview selected a three-cause galaxy link, excluded Balance, inspected both Reserve causes and reset to six links (reduced motion).
 - P3 desktop and 390px Chrome screenshots reviewed. WebGL reduced-motion flow and forced 2D regression passed, including 80 keys, puzzle, voting, invalid and oversized imports. Adjusted fallback legend contrast and vertical touch scrolling for final recheck.
 - P4 clean npm ci, verify (45 tests), build, smoke:web and smoke:mcp passed. Live Horizon 6502726 returned 17 calls and one pair. Repeated verify and web smoke after adding the bundled notices link. Production notice hash matched. See docs/rebranding.md for evidence. Vercel cloud build untested (no linked project). No deployment or submission.
+=======
+## P6.5 · Vercel TypeScript build hotfix
+
+December 29, 2026 · based on the merged PR #2 (c43b2d2). The reported Vercel build failed with TS2688 for the root project's Node and Vite type libraries. Reproduced both diagnostics using TypeScript 7.1.2 with a temporary project outside the repository, matching the Vercel native compiler invocation.
+
+- Added the nearest function-specific `api/tsconfig.json`: no ambient package types, explicit standard web API libraries. Root/local TypeScript settings are unchanged.
+- Added `npm run check:hosted-build` to `verify`; both endpoints compile from isolated temporary projects and return structured 400 errors from their emitted code.
+- `npm run verify` (41 tests) and `npm run smoke:web` passed. With separate source and work directories, @vercel/node 44.0.0 compiled both endpoints without TS2688; emitted bundles returned 200 for live Testnet ledger 6501254 (27 records), and invalid sequence returned 400.
+- The owner's Vercel redeployment remains unverified; no account or project was linked.
+>>>>>>> 9aaa9eea37104d49f268c5be6439a8cabc8c7dfe

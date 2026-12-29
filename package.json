@@ -21,7 +21,8 @@
     "smoke:mcp": "node scripts/smoke-mcp.mjs",
     "smoke:live": "tsc -p tsconfig.build.json && node scripts/smoke-live.mjs",
     "bench": "tsc -p tsconfig.build.json && node scripts/bench.mjs",
-    "verify": "npm run check:oracle && npm run typecheck && npm run lint && npm test && npm run check:fixture && vite build"
+    "verify": "npm run check:oracle && npm run typecheck && npm run lint && npm run check:hosted-build && npm test && npm run check:fixture && vite build",
+    "check:hosted-build": "node scripts/check-hosted-build.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.1",
