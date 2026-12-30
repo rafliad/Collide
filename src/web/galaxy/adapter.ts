@@ -21,7 +21,13 @@ export function project(model: Model, report: Report) {
       uid: 'key:' + key,
       key,
       position,
-      radius: Math.min(17 + 7 * Math.sqrt(affectedPairs), 210 / Math.sqrt(count)),
+      // Pair counts grow quadratically. Keep the star inside the projected inner orbit.
+      radius: Math.min(
+        17 + 7 * Math.sqrt(affectedPairs),
+        30 + 3 * Math.log2(affectedPairs),
+        68,
+        76 / Math.sqrt(count),
+      ),
     }
   })
   const byKey = new Map(anchors.map((a) => [a.key, a]))
@@ -43,13 +49,21 @@ export function project(model: Model, report: Report) {
   const positions = new Map<string, Point>()
   for (const [key, ids] of groups) {
     const center: Point = key === null ? [0, 0, 0] : byKey.get(key)!.position
-    const radius = key === null ? 524 : count <= 3 ? 228 : Math.max(45, 265 / Math.sqrt(count))
-    const lanes = ids.length > 12 ? 3 : 1
+    const crowded = key !== null && ids.length > 12
+    const solo = count === 1 && crowded
+    const radius = key === null ? 524 : solo ? 450 : count <= 3 ? 228 : Math.max(45, 265 / Math.sqrt(count))
+    const lanes = solo ? Math.min(6, Math.max(3, Math.ceil(ids.length / 26))) : ids.length > 12 ? 3 : 1
+    const spacing = solo ? 224 / (lanes - 1) : radius * (crowded ? 0.14 : 0.085)
     for (let lane = 0; lane < lanes; lane++)
-      tracks.push({ center, radius: radius * (1 - 0.085 * lane) })
+      tracks.push({ center, radius: radius - spacing * lane })
     ids.sort().forEach((id, i) => {
-      const angle = (2 * Math.PI * i) / ids.length + 0.61
-      const distance = radius * (1 - 0.085 * (i % lanes))
+      const lane = i % lanes
+      const population = Math.ceil((ids.length - lane) / lanes)
+      const fraction = crowded
+        ? (Math.floor(i / lanes) + lane / lanes) / population
+        : i / ids.length
+      const angle = 2 * Math.PI * fraction + 0.61
+      const distance = radius - spacing * lane
       // Keep calls on one lane evenly spaced. The outer lanes drift more slowly.
       const speed = Math.min(0.21, 0.145 * Math.pow(228 / distance, 1.32))
       paths.set(id, { center, angle, radius: distance, speed })

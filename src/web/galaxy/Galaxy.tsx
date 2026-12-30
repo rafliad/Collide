@@ -52,11 +52,17 @@ export function Galaxy(props: Common & { report: Report; panel: Panel; show: (p:
     if (!selection || selection === overview) return null
     if ('edge' in selection) {
       const [a, b] = selection.edge.pair
-      return { start: scene.positions.get(a)!, end: scene.positions.get(b)! }
+      const start = scene.positions.get(a)!
+      const end = scene.positions.get(b)!
+      return { start, end, distance: Math.max(735, 1.15 * Math.hypot(
+        start[0] - end[0], start[1] - end[1], start[2] - end[2])) }
     }
     const start =
       'id' in selection ? scene.positions.get(selection.id) : scene.byKey.get(selection.key)?.position
-    return start ? { start } : null
+    if (!start) return null
+    const distance = 'key' in selection && scene.anchors.length === 1 && scene.links.length > 12
+      ? 940 : 515
+    return { start, distance }
   }, [scene, selection, overview])
   if (failed) return <p className="pad">3D unavailable. Use the conflict map and table below.</p>
   return (

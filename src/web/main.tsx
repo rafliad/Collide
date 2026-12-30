@@ -172,7 +172,7 @@ function Workspace({ model, panel, show, analyze }: { analyze: boolean; model: M
           ['Eligible calls', report.nodes, 'Calls included in analysis'],
           ['Conflicting pairs', report.conflictingPairs, 'Pairs sharing a key with a writer'],
           ['Isolated calls', report.isolated, 'Calls without conflicts'],
-          ['Contested keys', report.contestedKeys, 'Keys causing at least one conflict'],
+          [report.contestedKeys === 1 ? 'Contested key' : 'Contested keys', report.contestedKeys, 'Keys causing at least one conflict'],
         ].map(([name, value, definition]) => (
           <div key={name} className="metric">
             <span>{name}</span>

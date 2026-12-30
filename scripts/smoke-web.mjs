@@ -239,6 +239,20 @@ try {
   await reasons.first().waitFor()
   await sky.locator('#arrival').waitFor({ state: 'detached' })
   assert.equal(await sky.locator('#root').evaluate(root => root.inert), false)
+  // Exercise the complete one-counter graph with WebGL enabled.
+  await sky.emulateMedia({ reducedMotion: 'reduce' })
+  await sky.setViewportSize({ width: 1200, height: 620 })
+  await sky.getByRole('link', { name: 'Voting' }).click()
+  await sky.getByRole('button', { name: /One counter/ }).click()
+  await sky.getByRole('link', { name: 'Analyze' }).click()
+  await sky.locator('.star-label').filter({ hasText: 'Count-7-0' }).waitFor()
+  await fullViewport()
+  assert.deepEqual(await sky.locator('.metric strong').allTextContents(), ['100', '4950', '0', '1'])
+  // The outermost vote is directly on the left of the overview.
+  await sky.mouse.click(328, 346)
+  await inspector.getByText('Call footprint').waitFor({ timeout: 5000 })
+  await skyButton('Reset view').click()
+  await inspector.waitFor({ state: 'hidden' })
   await sky.close()
   console.log('WebGL reduced-motion pair, Balance exclusion, Reserve causes and reset passed.')
 

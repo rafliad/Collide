@@ -288,13 +288,20 @@ function Lines({
     writeSegments(links, data)
     return data
   }, [links])
-  const colors = useMemo(() => new Float32Array(links.length * 6), [links])
+  const colors = useMemo(() => new Float32Array(links.length * 8), [links])
   useLayoutEffect(() => {
     const color = new THREE.Color()
+    // Keep all pair segments pickable. Attenuate the background independently of a focused subset.
+    const matches = fade ? 0 : links.reduce((n, { edge }) => n + Number(highlight(edge)), 0)
+    const strength = (count: number) => Math.min(1, Math.pow(16 / Math.max(1, count), 0.75))
+    const active = strength(matches)
+    const background = strength(links.length)
     links.forEach(({ edge }, i) => {
-      color.set(fade ? '#79869c' : highlight(edge) ? '#ffb47e' : '#59465b')
-      color.toArray(colors, i * 6)
-      color.toArray(colors, i * 6 + 3)
+      const lit = !fade && highlight(edge)
+      color.set(fade ? '#79869c' : lit ? '#ffb47e' : '#59465b')
+      color.toArray(colors, i * 8)
+      color.toArray(colors, i * 8 + 4)
+      colors[i * 8 + 3] = colors[i * 8 + 7] = lit ? active : background
     })
     geometry.current!.getAttribute('color').needsUpdate = true
   }, [colors, links, fade, highlight])
@@ -317,12 +324,13 @@ function Lines({
     >
       <bufferGeometry ref={geometry} boundingSphere={bounds ?? null}>
         <bufferAttribute attach="attributes-position" args={[points, 3]} usage={THREE.DynamicDrawUsage} />
-        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+        <bufferAttribute attach="attributes-color" args={[colors, 4]} />
       </bufferGeometry>
       <lineBasicMaterial
         ref={material}
         vertexColors
         transparent
+        depthWrite={false}
         opacity={fade ? 0.65 : 1}
         toneMapped={false}
       />
@@ -410,7 +418,7 @@ function Planets({ planets, bounds, select, compact }: {
       worlds.current.setMatrixAt(i, matrix.makeScale(r, r, r).setPosition(...p))
       matrix.makeRotationFromQuaternion(camera.quaternion).scale(scaleVector.setScalar(r)).setPosition(...p)
       halos.current.setMatrixAt(i, matrix)
-      if (member || picked) {
+      if (picked || (member && count <= 55)) {
         const scale = r + 7
         rings.current.setMatrixAt(marked++, matrix.makeScale(scale, scale, 1).setPosition(...p))
       }
@@ -514,9 +522,9 @@ export default function GalaxySystem({
       (call.readOnly.includes(selectedKey) || call.readWrite.includes(selectedKey))
     const picked = !!selection && ('id' in selection ? selection.id === id :
       'edge' in selection && selection.edge.pair.includes(id))
-    const radius = parent ? (bodies.length > 55 ? 7 : 22) : 10
+    const radius = parent ? (labels ? 22 : Math.min(14, body.path.radius / 23)) : 10
     return { ...body, picked, member, radius }
-  }), [bodies, model, selectedKey, selection])
+  }), [bodies, model, selectedKey, selection, labels])
   return (
     <>
       <Stardust compact={compact} />
@@ -579,8 +587,8 @@ export default function GalaxySystem({
       {planets.length > 0 && (
         <Planets planets={planets} bounds={bounds} select={select} compact={compact} />
       )}
-      {labels && planets.map(({ id, uid, position, parent, picked, member }) => {
-        if (!picked && (!parent || narrow)) return null
+      {planets.map(({ id, uid, position, parent, picked, member }) => {
+        if (!picked && (!labels || !parent || narrow)) return null
         return (
           <group
             key={uid}
@@ -598,7 +606,7 @@ export default function GalaxySystem({
                     select({ id })
                   }}
                 >
-                  {id.slice(0, 5)}
+                  {id.length <= 10 ? id : id.slice(0, 5)}
                   {member && selectedKey ? ' · ' + model.mode(id, selectedKey) : ''}
                 </button>
               </Html>

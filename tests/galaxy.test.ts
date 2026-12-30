@@ -1,4 +1,5 @@
 import { it, expect } from 'vitest'
+import voting from '../experiments/voting/examples/global.json' with { type: 'json' }
 import recorded from '../fixtures/ledger.json' with { type: 'json' }
 import second from '../fixtures/testnet-6481194.json' with { type: 'json' }
 import { pack, unpack } from '../src/web/recorded.js'
@@ -73,5 +74,20 @@ it('keeps moving line endpoints on their calls before and after exclusion', () =
     }
     advance(scene, 0)
     expect(scene.positions).toEqual(start)
+  }
+})
+
+it('keeps all 100 votes clear of the counter throughout their orbits', () => {
+  const model = load(voting)
+  const scene = project(model, model.original)
+  expect(scene.links).toHaveLength(4950)
+  expect(scene.bodies).toHaveLength(100)
+  const star = scene.anchors[0]!
+  // Project onto the overview camera plane. Even the far side must clear the star and its label.
+  for (let time = 0; time < 60; time++) {
+    advance(scene, time)
+    const nearest = Math.min(...scene.bodies.map(({ position: [x, y, z] }) =>
+      Math.hypot(x, y) * (940 - star.position[2]) / (940 - z)))
+    expect(nearest).toBeGreaterThan(star.radius + 45)
   }
 })

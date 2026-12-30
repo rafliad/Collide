@@ -8,7 +8,7 @@ function easeInOutCubic(t: number): number {
 }
 
 export type Point = [number, number, number]
-export type Focus = { start: Point; end?: Point }
+export type Focus = { start: Point; end?: Point; distance?: number }
 export function CameraController({
   focus,
   inspecting,
@@ -57,7 +57,7 @@ export function CameraController({
       start: camera.position.clone(),
       look: orbit.target.clone(),
       distance:
-        (focus ? (focus.end ? 735 : 515) : 940) * Math.max(1, (1.21 * size.height) / size.width),
+        (focus ? (focus.distance ?? (focus.end ? 735 : 515)) : 940) * Math.max(1, (1.21 * size.height) / size.width),
       t: reduced ? 1 : 0,
     }
     invalidate()
