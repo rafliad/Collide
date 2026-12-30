@@ -29,7 +29,7 @@ try {
       const [baseline, candidate] = [left, right].map(name => JSON.parse(readFileSync(path(name), 'utf8')))
       const expected = await call('compare_batches', { baseline, candidate })
       const result = run(0, 'compare', path(left), path(right))
-      for (const key of ['baseline', 'candidate', 'added', 'removed', 'deltaPairs', 'origins'])
+      for (const key of ['baseline', 'candidate', 'added', 'removed', 'deltaPairs', 'origins', 'impact'])
         assert.deepEqual(result[key], expected[key])
     }
   })
@@ -43,6 +43,18 @@ try {
   assert.equal(run(0, 'check', left, right, flag, '0').policy.passed, true)
   assert.equal(run(1, 'check', right, left, flag, '99.9999').policy.passed, false)
   assert.equal(run(0, 'check', right, left, flag, '100').deltaPP, 100)
+  const check = ['check', path('examples/swap-before'), path('examples/swap-after'), flag, '0']
+  assert.equal(run(0, ...check).deltaPP, 0)
+  const caps = ['--max-added-pairs', '--max-extra-reads', '--max-extra-writes']
+  for (const cap of caps) {
+    const policy = run(1, ...check, cap, '0').policy
+    assert.equal(policy.ratePassed, true)
+    assert.equal(policy.checks[0].actual, 1)
+  }
+  assert.equal(run(0, ...check, ...caps.flatMap(k => [k, '1'])).policy.passed, true)
+  for (const bad of [[], ['-1'], ['0.5'], ['0', caps[0], '1']])
+    run(2, ...check, caps[0], ...bad)
+  run(2, ...check, '--unknown', '0')
   run(2, 'check', single, single, flag, '0')
   run(2, 'check', left, right, flag, 'NaN')
   run(2, 'check', left, right)

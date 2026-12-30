@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { recommendations } from '../dist/core/advice.js'
-import { evaluate, threshold } from './policy.mjs'
+import { budgets, evaluate, threshold } from './policy.mjs'
 import { analyze, InputError } from '../dist/core/index.js'
 import { writeFile } from 'node:fs/promises'
 import { match, visual } from '../dist/stellar/visual.js'
@@ -13,7 +13,7 @@ const usage = `COLLIDE · local Soroban footprint profiler
   collide capture --simulate scenario.json | --receipts receipts.json | --recorded global|partitioned
   collide analyze workload.json [--json]
   collide compare baseline.json candidate.json [--html report.html] [--json]
-  collide check baseline.json candidate.json --max-regression-pp N [--json]
+  collide check baseline.json candidate.json --max-regression-pp N [--max-added-pairs N] [--max-extra-reads N] [--max-extra-writes N] [--json]
 Capture always emits JSON. Exit 0 success, 1 above threshold, 2 invalid input or runtime error.`
 
 const args = process.argv.slice(2)
@@ -62,8 +62,9 @@ async function run([command, ...files]) {
     ].join('\n')
   }
   if (!(command === 'compare' && files.length === 2) &&
-      !(check && files.length === 4 && files[2] === '--max-regression-pp')) throw new Error(usage)
+      !(check && files.length >= 4 && files[2] === '--max-regression-pp')) throw new Error(usage)
   const max = check ? threshold(files[3]) : null
+  const caps = check ? budgets(files.slice(4)) : {}
   const matched = match(await readJson(files[0]), await readJson(files[1]))
   const { origins, data } = matched
   if (output) {
@@ -72,7 +73,7 @@ async function run([command, ...files]) {
     catch { throw new Error('Cannot write comparison. Choose a new .html file.') }
     console.error('Saved offline comparison to ' + JSON.stringify(output))
   }
-  const { deltaPP, policy } = evaluate(data, max)
+  const { deltaPP, policy } = evaluate(data, max, caps)
   if (policy && !policy.passed) process.exitCode = 1
   if (json) return JSON.stringify({ ...data, origins, deltaPP, policy })
   const lines = [
@@ -80,12 +81,25 @@ async function run([command, ...files]) {
     summary(data.baseline) + ' → ' + summary(data.candidate),
     data.added.count + ' added, ' + data.removed.count + ' removed',
   ]
+  const impact = data.impact
+  lines.push(impact.gainedPeers + ' calls gained conflicting peers',
+    'Entry changes · read-only ' + impact.readOnlyDelta + ' · writable ' + impact.writableDelta +
+    ' · largest per-call increases ' + impact.maxReadOnlyIncrease + ' / ' + impact.maxWritableIncrease)
+  for (const c of impact.calls.filter(c => c.added || c.removed || c.readOnlyDelta || c.writableDelta).slice(0, 5))
+    lines.push(c.id + ' · peers +' + c.added + ' / −' + c.removed +
+      ' · read-only Δ ' + c.readOnlyDelta + ' · writable Δ ' + c.writableDelta)
   for (const name of ['added', 'removed']) {
     const first = data[name].sample[0]
     if (first) lines.push('Example ' + name + ' pair ' + first.join(' / '))
   }
   if (deltaPP !== null) lines.push('Change ' + deltaPP.toFixed(6) + ' percentage points')
-  if (policy) lines.push((policy.passed ? 'PASS' : 'FAIL') + ' · allowed increase ' + max + ' pp')
+  for (const c of policy?.checks ?? [])
+    lines.push((c.passed ? 'PASS' : 'FAIL') + ' · ' + c.name + ' ' + c.actual + ' (limit ' + c.limit + ')')
+  if (policy) {
+    const ratePassed = policy.ratePassed ?? policy.passed
+    lines.push((ratePassed ? 'PASS' : 'FAIL') + ' · allowed increase ' + max + ' pp')
+    if (policy.checks) lines.push(policy.passed ? 'PASS · all limits met' : 'FAIL · policy exceeded')
+  }
   return lines.join('\n')
 }
 

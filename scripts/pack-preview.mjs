@@ -8,7 +8,7 @@ import { release } from './release.mjs'
 
 const candidate = process.argv[2] === '--release' ? release() : null
 const metadata = candidate?.manifest ?? {
-  name: 'collide-soroban-preview', version: '0.1.0-preview.3', private: true,
+  name: 'collide-soroban-preview', version: '0.1.0-preview.4', private: true,
 }
 const stage = mkdtempSync(join(tmpdir(), 'collide-pack-'))
 const output = candidate ? 'dist/collide-release.tgz' : 'dist/collide-preview.tgz'
@@ -25,6 +25,7 @@ try {
   for (const path of [
     'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'package-lock.json', 'fixtures/ledger.json',
     'scripts/profile.mjs', 'scripts/start.mjs', 'scripts/capture.mjs', 'scripts/collide.mjs', 'scripts/policy.mjs',
+    'examples/swap-before.json', 'examples/swap-after.json',
     'scripts/mcp-config.mjs', 'experiments/voting/testnet.json',
     ...['global', 'partitioned'].flatMap(layout => [
       'experiments/voting/examples/' + layout + '.json', 'examples/' + layout + '-scenario.json',

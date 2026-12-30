@@ -61,3 +61,14 @@ node ./collide-tools/node_modules/collide-soroban-preview/scripts/start.mjs mcp-
 ```
 
 Copy the printed server entry into your client's local stdio configuration. Keep the installation in place. Ask your agent to compare the global and partitioned voting examples and inspect vote000 and vote001. These are separate synthetic workloads of 100 votes. See the [MCP guide](https://github.com/rafliad/Collide/blob/master/docs/mcp.md).
+
+## Catch a regression with a flat conflict rate
+
+Use the synthetic files created by init. Alice conflicts with Bob before the change and Cara afterward. Each workload has one conflict among three pairs. Bob also gains a read-only entry and a writable entry while Alice loses one of each.
+
+```sh
+npx --yes ./collide-preview.tgz compare collide-starter/swap-before.json collide-starter/swap-after.json --html swap.html
+npx --yes ./collide-preview.tgz check collide-starter/swap-before.json collide-starter/swap-after.json --max-regression-pp 0 --max-added-pairs 0 --max-extra-reads 0 --max-extra-writes 0
+```
+
+Open swap.html and expand Alice's row under **Call impact**. The second command intentionally exits 1. Remove the three optional limits and the rate check alone passes.

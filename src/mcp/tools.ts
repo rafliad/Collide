@@ -148,7 +148,7 @@ export async function execute(
     if ('baseline' in args) {
       const { data, origins } = match(workload(args.baseline), workload(args.candidate))
       const kind = origins.every(value => value === 'synthetic') ? 'synthetic' : 'workload'
-      const text = `Comparison (${origins.join(' → ')}): ${data.baseline.conflictingPairs} → ${data.candidate.conflictingPairs} potential conflicting pairs. ${data.added.count} added, ${data.removed.count} removed. This does not measure throughput.`
+      const text = `Comparison (${origins.join(' → ')}): ${data.baseline.conflictingPairs} → ${data.candidate.conflictingPairs} potential conflicting pairs. ${data.added.count} added, ${data.removed.count} removed. ${data.impact.gainedPeers} calls gained conflicting peers. This does not measure throughput.`
       return { content: [{ type: 'text', text }], structuredContent: { ...data, kind, origins } }
     }
     const { decoded, report, route } = await resolve(args.source, signal)

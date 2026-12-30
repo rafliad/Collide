@@ -57,7 +57,7 @@ function tool(name: string, description: string, schema: z.ZodObject): Tool {
 export const tools = [
   tool(
     'compare_batches',
-    'Compare captured, synthetic or bundled voting workloads with identical call IDs. Keep inputs comparable. Rates are fractions or null for fewer than two calls. Inspect removed pairs in baseline and added pairs in candidate.',
+    'Compare captured, synthetic or bundled voting workloads with identical call IDs. Keep inputs comparable. Rates are fractions or null for fewer than two calls. impact.calls ranks new conflicting peers and reports per-call read-only and writable entry deltas. Inspect removed pairs in baseline and added pairs in candidate.',
     comparison,
   ),
   tool(

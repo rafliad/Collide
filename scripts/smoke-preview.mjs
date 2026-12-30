@@ -84,6 +84,9 @@ try {
   assert.equal(readFileSync(join(cwd, before), 'utf8'), saved)
   assert.equal(JSON.parse(run(0, start, 'analyze', before, '--json')).conflictingPairs, 6)
   assert.equal(JSON.parse(run(0, start, 'capture', '--recorded', 'global')).calls.length, 4)
+  run(1, start, 'check', after, before, '--max-regression-pp', '100', '--max-added-pairs', '0')
+  run(1, start, 'check', 'collide-starter/swap-before.json', 'collide-starter/swap-after.json',
+    '--max-regression-pp', '0', '--max-added-pairs', '0')
   run(0, start, 'compare', before, after, '--html', 'pairs.html')
   assert(readFileSync(join(cwd, 'pairs.html'), 'utf8').includes('6 removed'))
   run(2, start, 'compare', before, after, '--html', 'pairs.html')

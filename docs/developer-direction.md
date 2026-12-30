@@ -71,3 +71,12 @@ Follow the [Testnet walkthrough](discovery.md). The four phases share one review
 - **P4.10** — Vary a selected argument deterministically, keep other values fixed and allow review or saving before unsigned simulation.
 - **P4.11** — Rank storage suggestions by measured conflicts, show what would remain if only one key were ignored and disclose consistency and read costs.
 - **P4.12** — Compare two matched captures locally in the explorer or in an offline HTML report. Show additions and removals separately and reject mismatched calls.
+
+### P4.13–P4.16 · Reviewing regressions hidden by a flat rate
+
+Follow the [synthetic example](cli.md#catch-hidden-regressions).
+
+- **P4.13** — Rank calls by newly conflicting peers. Verify totals against both endpoints of every changed pair, including changes beyond the ten-pair sample.
+- **P4.14** — Compare normalized read-only and writable entry counts per call. Verify that one call's savings cannot mask another call's largest increase.
+- **P4.15** — Allow optional CLI limits on new pairs and per-call entry increases. Check equality, malformed flags, policy failures and compatibility with rate-only checks.
+- **P4.16** — Expand any changed call in the explorer or offline HTML to identify its new and lost peers. Reproduce an unchanged rate with a new conflicting pair using the packaged starter.

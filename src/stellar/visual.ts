@@ -54,6 +54,37 @@ export function visual({ before, after, origins, data }: ReturnType<typeof match
         <path stroke="#253247" stroke-width="0.04" d="${grid}"/>
       </svg>${reads} read-only · ${writes} writable</section>`
   }
+  function review() {
+    const { impact } = data
+    function neighbors(report: Report) {
+      const map = new Map(ids.map(id => [id, new Set<string>()]))
+      for (const { pair: [x, y] } of report.edges) {
+        map.get(x)!.add(y)
+        map.get(y)!.add(x)
+      }
+      return map
+    }
+    const old = neighbors(a)
+    const next = neighbors(b)
+    const signed = (v: number) => v > 0 ? '+' + v : String(v)
+    const rows = impact.calls.filter(c => c.added || c.removed || c.readOnlyDelta || c.writableDelta)
+    const peers = (label: string, from: Set<string>, other: Set<string>) => {
+      const names = Array.from(from).filter(id => !other.has(id))
+      return names.length ? '<p>' + label + ' · ' + names.map(escape).join(', ') + '</p>' : ''
+    }
+    return `<h3>Call impact</h3>
+      <p>${impact.gainedPeers} of ${n} calls gained conflicting peers.
+      Entry changes across calls · ${signed(impact.readOnlyDelta)} read-only · ${signed(impact.writableDelta)} writable.</p>
+      <small>Largest increases on any call · +${impact.maxReadOnlyIncrease} read-only · +${impact.maxWritableIncrease} writable.
+      Both endpoints list each changed pair. Unchanged peer sets with equal entry counts are hidden.</small>` +
+      rows.map(c => {
+        const left = old.get(c.id)!
+        const right = next.get(c.id)!
+        return `<details><summary>${escape(c.id)} · <span class="gain">+${c.added}</span> / <span class="loss">−${c.removed}</span> peers</summary>
+          <p>${c.retained} retained · ${signed(c.readOnlyDelta)} read-only · ${signed(c.writableDelta)} writable</p>
+          ${peers('New peers', right, left)}${peers('Lost peers', left, right)}</details>`
+      }).join('')
+  }
   function changes(label: string, diff: typeof data.added, report: Report, batch: Batch) {
     if (!diff.count) return ''
     const edges = new Map(report.edges.map(e => [JSON.stringify(e.pair), e]))
@@ -80,11 +111,13 @@ export function visual({ before, after, origins, data }: ReturnType<typeof match
   svg{width:100%;max-width:240px;background:#080e19;display:block;margin:10px auto}
   h2{margin:0;color:white;font-size:clamp(18px,4vw,28px)}small{font-size:14px;color:#b5c5df}
   b,summary{color:#fff}summary{cursor:pointer}details{border-top:1px solid #344259;padding:10px 0}
+  .gain{color:#ff986e}.loss{color:#66e4c4}h3{margin-bottom:0}small{display:block;margin-bottom:10px}h2 small{display:inline}
   p{margin:10px 0}details p{font:13px/1.5 monospace}
   </style><body><b>COLLIDE · ${origins[0]} · ${n} calls</b>
   <p><span style="color:#66e4c4">${data.removed.count} removed</span> · <span style="color:#ff986e">${data.added.count} added</span> · ${a.conflictingPairs - data.removed.count} retained</p>
   <main>${panel('Before', before, a, b, '#66e4c4')}${panel('After', after, b, a, '#ff986e')}</main>
   <p>Rows and columns follow sorted call IDs. Colored cells mirror each conflicting pair. Blue-gray pairs persist. Access counts sum entries across calls.</p>
+  ${review()}
   ${changes('Added', data.added, b, after)}${changes('Removed', data.removed, a, before)}
   ${advice(after, b, 'After')}${advice(before, a, 'Before')}
   <details><summary>Axis order</summary>${escape(ids.join(' · '))}</details>

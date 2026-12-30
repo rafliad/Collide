@@ -69,6 +69,8 @@ export function summary(result) {
     result.origin, '', result.scenario, '',
     '| Revision | Commit | Conflicting pairs | Rate |', '| --- | --- | ---: | ---: |', ...rows, '',
     '**' + deltaPP.toFixed(4) + ' pp** · ' + added.count + ' added · ' + removed.count + ' removed', '',
+    result.impact.gainedPeers + ' votes gained conflicting peers. ' +
+      'Most new peers on one vote: ' + result.impact.calls[0].added + '.', '',
     ...[added, removed].flatMap((diff, i) => diff.count ?
       [(i ? 'Removed' : 'Added') + ' example · ' + diff.sample[0].join(' / '), ''] : []),
     result.coverage, '', 'Potential contention only. No throughput measurement.', '',

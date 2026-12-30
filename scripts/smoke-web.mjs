@@ -104,6 +104,8 @@ try {
   await dialog.getByLabel('After').setInputFiles('fixtures/captures/global-votes.json')
   await setupAction('Compare files')
   await matrix.getByText('6 added', { exact: true }).waitFor()
+  await matrix.getByText('vote0 · +3 / −0 peers', { exact: true }).click()
+  await matrix.getByText('New peers · vote1, vote2, vote3', { exact: true }).waitFor()
   await setupAction('CLI')
   await setupAction('Copy profile')
   assert.equal(await sky.evaluate(() => navigator.clipboard.readText()), 'npx --yes https://collide.rafliad.site/collide-preview.tgz profile')

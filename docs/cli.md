@@ -60,3 +60,23 @@ On Windows use `node ..\Collide\scripts\collide.mjs` and run the commands indivi
 For a second view, import the captures in the explorer or send the same JSON objects to [MCP](mcp.md) as baseline and candidate in compare_batches. Use inspect_pair on a changed pair to see why it changed. Run `npm run smoke:cli` after building to verify parity with the local MCP server.
 
 For automatic checks on the voting contract, see [pull request checks](pr-checks.md).
+
+## Catch hidden regressions
+
+Run the [three-call starter](starter.md#catch-a-regression-with-a-flat-conflict-rate) or try this from a built checkout.
+
+```sh
+node scripts/start.mjs check examples/swap-before.json examples/swap-after.json --max-regression-pp 0 --max-added-pairs 0 --max-extra-reads 0 --max-extra-writes 0 --json
+```
+
+Both sides have one conflicting pair. The rate passes and all three optional checks fail by one. Each limit accepts a nonnegative integer of up to five digits once, after the required rate threshold. Equality passes. A missing optional limit leaves that metric unrestricted. With optional limits, inspect policy.ratePassed and policy.checks for individual outcomes.
+
+| Optional flag | Applies to |
+| --- | --- |
+| --max-added-pairs | Distinct newly conflicting pairs across the workload, even if other pairs disappeared |
+| --max-extra-reads | Largest positive increase in read-only entries on any one matched call |
+| --max-extra-writes | Largest positive increase in writable entries on any one matched call |
+
+Counts use normalized footprint entries. A shared key counts once per call and write access takes precedence. A read-only key becoming writable moves categories. Counts cannot measure bytes, fees, actual I/O or execution time.
+
+CLI JSON and MCP compare_batches return impact.calls for every ID, sorted by added peers, writable change, read-only change, removed peers and finally ID. Each pair contributes to both endpoints. The terminal highlights up to five changed calls. The browser and offline report list all calls with changed peers or counts. Equal counts can hide key substitutions, so inspect retained pairs separately when storage identity matters.

@@ -1,5 +1,7 @@
 # COLLIDE
 
+[Catch a regression even when the conflict rate stays flat](docs/cli.md#catch-hidden-regressions)
+
 [Discover a deployed contract, generate calls and compare two layouts](docs/discovery.md) · **Get started → Compare** in the explorer
 
 With Node 24 and npm, run the hosted preview directly. This downloads executable code from the project website. The first command uses saved simulations. The second sends public inputs to Stellar Testnet.

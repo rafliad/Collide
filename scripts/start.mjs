@@ -45,11 +45,13 @@ async function init() {
     ['examples/partitioned-scenario.json', 'after.scenario.json'],
     ['fixtures/captures/global-votes.json', 'before.json'],
     ['fixtures/captures/partitioned-votes.json', 'after.json'],
+    ['examples/swap-before.json', 'swap-before.json'],
+    ['examples/swap-after.json', 'swap-after.json'],
     ['examples/README.md', 'README.md'],
   ]) {
     await copyFile(new URL('../' + source, import.meta.url), join(folder, target), constants.COPYFILE_EXCL)
   }
-  console.log('Created collide-starter with two saved captures and two editable scenarios. See collide-starter/README.md.')
+  console.log('Created collide-starter with two saved captures, two editable scenarios and a synthetic pair swap. See collide-starter/README.md.')
 }
 
 try {
