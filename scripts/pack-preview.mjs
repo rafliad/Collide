@@ -6,7 +6,7 @@ import project from '../package.json' with { type: 'json' }
 
 import { release } from './release.mjs'
 
-const candidate = process.argv[2] === '--release' ? release(process.argv[3]) : null
+const candidate = process.argv[2] === '--release' ? release() : null
 const metadata = candidate?.manifest ?? {
   name: 'collide-soroban-preview', version: '0.1.0-preview.2', private: true,
 }

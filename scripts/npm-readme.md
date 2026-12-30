@@ -21,6 +21,16 @@ npx --yes {{spec}} check collide-starter/before.json collide-starter/after.json 
 
 Swap the two files to trigger the zero-point regression policy. Exit 0 indicates success, 1 a policy failure and 2 an input or runtime error.
 
+## Install once
+
+For frequent use, install the CLI globally and invoke the shorter command.
+
+```sh
+npm install --global {{spec}}
+collide demo
+collide profile
+```
+
 ## Profile your contract
 
 ```sh

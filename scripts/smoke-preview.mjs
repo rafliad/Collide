@@ -7,7 +7,7 @@ import { withClient } from './mcp-client.mjs'
 
 import { release } from './release.mjs'
 
-const candidate = process.argv[2] === '--release' ? release(process.argv[3]) : null
+const candidate = process.argv[2] === '--release' ? release() : null
 const name = candidate?.manifest.name ?? 'collide-soroban-preview'
 const cwd = mkdtempSync(join(tmpdir(), 'collide-install-'))
 const archive = candidate ? './collide-release.tgz' : './collide-preview.tgz'
@@ -37,10 +37,14 @@ try {
   assert.equal(pkg.bin.collide, 'scripts/start.mjs')
   assert.equal(pkg.scripts, undefined)
   if (candidate) {
+    assert.equal(pkg.name, '@collide-official/cli')
     assert.equal(pkg.private, undefined)
     assert.equal(pkg.publishConfig.access, 'public')
     assert.equal(pkg.version, candidate.manifest.version)
-    assert(readFileSync(join(root, 'README.md'), 'utf8').includes(candidate.spec))
+    const guide = readFileSync(join(root, 'README.md'), 'utf8')
+    assert(guide.includes('npx --yes ' + candidate.spec + ' demo'))
+    assert(guide.includes(JSON.stringify(candidate.spec) + ', "mcp"'))
+    assert(!guide.includes('{{spec}}'))
     run(0, npm, 'publish', archive, '--dry-run', '--ignore-scripts', '--access', 'public')
   } else assert.equal(pkg.private, true)
   run(0, start, 'init')

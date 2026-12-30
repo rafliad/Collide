@@ -70,7 +70,7 @@ function Demo({ example }: { example: Model }) {
 function Setup({ mcp }: { mcp: boolean }) {
   return (
     <>
-      <small>Local preview · Node 24 + npm</small>
+      <small>@collide-official/cli · Preview · Node 24</small>
       <h2>{mcp ? 'Connect your coding agent' : 'Profile a contract'}</h2>
       {mcp ? (
         <>

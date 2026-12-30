@@ -1,8 +1,6 @@
 // Build an npm candidate independently of the private web preview.
-export function release(scope) {
-  if (!/^@[a-z0-9][a-z0-9-]{0,62}$/.test(scope))
-    throw new Error('Pass an npm scope such as @yourname')
-  const name = scope + '/collide'
+export function release() {
+  const name = '@collide-official/cli'
   const version = '0.1.0'
   const spec = name + '@' + version
   const manifest = {

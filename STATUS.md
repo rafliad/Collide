@@ -207,5 +207,5 @@ Review by importing the two saved vote captures, inspecting the shared counter a
 2026-12-30 · feat/p4-8-distribution on fd3e20b · registry publication pending, reviewer pending.
 
 - Ran the hosted archive via npx in a fresh directory with an empty npm cache. Demo and init passed. Live profile reported six conflicting pairs and Count at Testnet ledger 6515373.
-- Local verify (56 tests), smoke:mcp and smoke:preview passed. A separately packed provisional @rafliad/collide@0.1.0 passed isolated installation, both MCP launch paths, profiling and npm publish --dry-run.
-- [Release steps](docs/release.md). The npm scope is unverified. No registry account was available, so publication and the post-publication install remain open. The website uses the hosted archive.
+- Local verify (56 tests), smoke:mcp and smoke:preview passed. A separately packed @collide-official/cli@0.1.0 passed isolated installation, both MCP launch paths, profiling and npm publish --dry-run.
+- [Release steps](docs/release.md). The owner selected @collide-official. An isolated global installation ran collide demo. Publication requires an authenticated maintainer, and the post-publication install remains open. The website uses the hosted archive.
