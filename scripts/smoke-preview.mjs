@@ -9,7 +9,10 @@ const cwd = mkdtempSync(join(tmpdir(), 'collide-install-'))
 const archive = './collide-preview.tgz'
 const start = join(cwd, 'tools/node_modules/collide-soroban-preview/scripts/start.mjs')
 function run(status, ...args) {
-  const result = spawnSync(process.execPath, args, { cwd, encoding: 'utf8',
+  return execute(status, '', ...args)
+}
+function execute(status, input, ...args) {
+  const result = spawnSync(process.execPath, args, { cwd, input, encoding: 'utf8',
     env: { ...process.env, NODE_PATH: '', npm_config_cache: join(cwd, 'cache') },
   })
   assert.equal(result.status, status, result.stderr || result.stdout)
@@ -25,6 +28,25 @@ try {
   assert.match(demo, /6 read-only entries instead of 3/)
   run(0, npm, 'install', '--ignore-scripts', '--no-audit', '--prefix', 'tools', archive)
   run(0, start, 'init')
+  const fixture = new URL('./profile-rpc-fixture.mjs', import.meta.url).href
+  const profile = ['--import', fixture, start, 'profile']
+  const load = name => JSON.parse(readFileSync(join(cwd, name), 'utf8'))
+  const [a, b] = load('collide-starter/before.scenario.json').calls
+  const replies = [a.contract, a.source, a.method, 'address u32', '',
+    a.args[0].value, '-1', '7', '', b.args[0].value, '7', ''].join('\n')
+  const result = JSON.parse(execute(0, replies, ...profile, '--json'))
+  assert.equal(result.conflictingPairs, 1)
+  assert.deepEqual(result.hotspots[0].pair, ['call000', 'call001'])
+  assert.deepEqual(load('collide-profile/scenario.json').calls[0].args, a.args)
+  assert.deepEqual(load('collide-profile/report.json'), result)
+  const replay = 'collide-profile/scenario.json'
+  run(2, ...profile, replay)
+  run(2, ...profile, 'collide-profile/capture.json', '--out', 'bad')
+  run(2, ...profile, replay, '--contract', 'invalid')
+  const target = load('collide-starter/after.scenario.json').calls[0].contract
+  run(0, ...profile, replay, '--contract', target, '--out', 'rerun')
+  assert(load('rerun/scenario.json').calls.every(call => call.contract === target))
+  assert.match(execute(0, '\n', ...profile, '--out', 'example'), /6\/6 potential conflicts/)
   const before = 'collide-starter/before.json'
   const after = 'collide-starter/after.json'
   const saved = readFileSync(join(cwd, before), 'utf8')

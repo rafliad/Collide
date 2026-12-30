@@ -6,6 +6,7 @@ import { decodeBatch } from '../dist/stellar/decode.js'
 import { capture, readJson } from './capture.mjs'
 
 const usage = `COLLIDE · local Soroban footprint profiler
+  collide profile [scenario.json] [--contract C...] [--out NEW_FOLDER] [--json]
   collide capture --simulate scenario.json | --receipts receipts.json | --recorded global|partitioned
   collide analyze workload.json [--json]
   collide compare baseline.json candidate.json [--json]
@@ -26,6 +27,7 @@ function summary(data) {
 
 async function run([command, ...files]) {
   if (command === '--help' && !files.length && !json) return usage
+  if (command === 'profile') return (await import('./profile.mjs')).profile(files, json)
   if (command === 'capture') return JSON.stringify(await capture(files))
   const check = command === 'check'
   if (files.slice(0, 2).some(file => file.startsWith('--')))

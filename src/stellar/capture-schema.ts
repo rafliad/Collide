@@ -10,7 +10,7 @@ const invocation = z.strictObject({
   argsXdr: z.array(encoded).max(32),
 })
 
-const argument = z.discriminatedUnion('type', [
+export const argument = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('u32'), value: z.uint32() }),
   z.strictObject({ type: z.literal('i32'), value: z.int32() }),
   z.strictObject({ type: z.literal('bool'), value: z.boolean() }),
