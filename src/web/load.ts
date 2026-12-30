@@ -4,3 +4,5 @@ import { createModel } from './model.js'
 export function load(value: unknown) {
   return createModel(decodeBatch(value))
 }
+
+export { match, visual } from '../stellar/visual.js'

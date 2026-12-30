@@ -1,5 +1,7 @@
 # Connect COLLIDE to a coding agent
 
+The structured analyze_batch result includes advice for up to three hotspots. Match hotspotIndex to the zero-based ranking. remainingPairs models ignoring just that key. For comparisons, use the same origin, call IDs, methods, source accounts and arguments.
+
 In the explorer, select **Get started → MCP** to download the standalone preview and copy the local installation commands. The checkout instructions below are an alternative.
 
 [Capture footprints from Testnet simulation or recorded calls](capture.md) and pass the resulting JSON directly to the tools below. You can [run the same comparison in a terminal](cli.md).

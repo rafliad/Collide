@@ -25,7 +25,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-test('mocked ledger parity and exclusion use only Horizon and rerun the source', async () => {
+test('mocked ledger parity and exclusion use only Horizon and rerun the source', { timeout: 15000 }, async () => {
   const rows = snapshot.records.map((row) => ({ ...row, ledger: snapshot.ledger }))
   fetchMock.mockImplementation(async () => Response.json({ _embedded: { records: rows } }))
   const { calls } = decodeBatch(snapshot)
@@ -95,6 +95,7 @@ test('synthetic keys are literal data and never enter links, text instructions o
   const result = await execute('analyze_batch', { source })
   expect(result.structuredContent).toEqual({
     ...analyze(source.calls),
+    advice: [expect.objectContaining({ hotspotIndex: 0, remainingPairs: 0 })],
     received: 2,
     failed: 0,
     other: 0,

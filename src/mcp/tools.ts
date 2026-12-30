@@ -1,7 +1,8 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import globalVotes from '../../experiments/voting/examples/global.json' with { type: 'json' }
 import partitionedVotes from '../../experiments/voting/examples/partitioned.json' with { type: 'json' }
-import { compareBatches } from '../core/compare.js'
+import { match } from '../stellar/visual.js'
+import { recommendations } from '../core/advice.js'
 import fixture from '../../fixtures/ledger.json' with { type: 'json' }
 import { analyze, excludeKey, InputError, type Report } from '../core/index.js'
 import { decodeBatch, type Batch } from '../stellar/decode.js'
@@ -74,6 +75,9 @@ function summarize(batch: Batch, original: Report, key?: string) {
     failed,
     other,
     ...counts(result),
+    advice: recommendations(result).map(({ key, ...item }) => ({
+      ...item, hotspotIndex: result.hotspots.findIndex(h => h.key === key),
+    })),
     hotspots,
     edges,
     truncated,
@@ -142,11 +146,7 @@ export async function execute(
   try {
     const args = parse(name, input)
     if ('baseline' in args) {
-      const data = compareBatches(
-        decodeBatch(workload(args.baseline)).calls, decodeBatch(workload(args.candidate)).calls,
-      )
-      const origin = (source: Source) => source.kind === 'capture' ? source.origin : 'synthetic'
-      const origins = [origin(args.baseline), origin(args.candidate)]
+      const { data, origins } = match(workload(args.baseline), workload(args.candidate))
       const kind = origins.every(value => value === 'synthetic') ? 'synthetic' : 'workload'
       const text = `Comparison (${origins.join(' → ')}): ${data.baseline.conflictingPairs} → ${data.candidate.conflictingPairs} potential conflicting pairs. ${data.added.count} added, ${data.removed.count} removed. This does not measure throughput.`
       return { content: [{ type: 'text', text }], structuredContent: { ...data, kind, origins } }

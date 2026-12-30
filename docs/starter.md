@@ -1,5 +1,7 @@
 # Try COLLIDE with your own contract
 
+Run `npx --yes ./collide-preview.tgz profile CONTRACT_ID` with a Testnet contract address for discovery and sample generation. See the [comparison walkthrough](https://github.com/rafliad/Collide/blob/master/docs/discovery.md).
+
 From the directory containing the archive, compare the two saved Testnet simulations. Use Node 24 with npm.
 
 ```sh
