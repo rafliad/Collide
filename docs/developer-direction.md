@@ -37,9 +37,15 @@ Run a matched workload against base and candidate revisions with a fixed scenari
 
 **Done when** a real change to the voting contract regenerates both inputs, a regression fails the configured check, a repair passes, and missing or mismatched inputs cannot produce a passing result. Document the extra reads that partitioning introduces.
 
-### Later · Distribution
+### P4.5 · Standalone developer preview
 
-Evaluate packaging and hosted MCP separately. Hosted access needs a privacy model for submitted workloads, request limits and an explicit retention policy. Keep local stdio available. Preserve the web profiler, puzzle and existing Testnet routes throughout.
+Build a private npm archive containing the local CLI, stdio MCP server and offline examples. See the [preview guide](preview.md).
+
+**Done when** an empty directory with Node 24 and npm can run the archive, reproduce the saved simulation comparison, create editable scenarios without overwriting files, test a regression and connect to all four MCP tools. Attach the tested archive to the Verify run.
+
+### Next · Onboarding and distribution
+
+Simplify profiling a developer’s own scenarios, expose onboarding in the explorer and verify registry ownership before publishing. Hosted access remains separate and needs a privacy model for submitted workloads, request limits and an explicit retention policy.
 
 ## Demo sequence
 

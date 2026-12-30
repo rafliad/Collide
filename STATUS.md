@@ -177,3 +177,11 @@ Review by importing the two saved vote captures, inspecting the shared counter a
 - Built both revisions with Stellar CLI 30.1.0 and Rust 1.99.1. Two disposable local commits changed the partitioned SHARDS constant from four to one and restored it. With a zero-point ceiling, the regression returned 1 (1,200 → 4,950 conflicting pairs) and the repair returned 0 (4,950 → 1,200). No contract changes are included here.
 - Local verification includes 56 tests, CLI/MCP parity and invalid trace tests. See [the walkthrough](docs/pr-checks.md) for reproduction, threshold setup and coverage. GitHub Actions verifies the submitted revisions separately.
 - This adapter profiles changed persistent entries in the fixed voting workload. It misses read-only access and unchanged writes. Next consider a second contract adapter before generalizing distribution.
+
+## P4.5 Standalone preview
+
+2026-12-30 · feat/p4-5-standalone-preview on 02d24ea · local checks passed, reviewer pending.
+
+- npm run verify passed with 56 tests. npm run smoke:mcp passed.
+- npm run pack:preview and npm run smoke:preview passed. An isolated install with an empty npm cache reproduced six to zero pairs and three to six total-query reads from saved Testnet simulations. The starter refused a second initialization. Reversing the workload failed the zero-point policy. Both MCP entry points exposed four tools and reported 3,750 removed synthetic pairs.
+- See the [preview walkthrough](docs/preview.md). No public registry release. Next simplify profiling user scenarios.

@@ -11,6 +11,8 @@
   "scripts": {
     "check:oracle": "node checks/oracle.cjs",
     "check:voting": "node scripts/check-voting.mjs",
+    "pack:preview": "node scripts/pack-preview.mjs",
+    "smoke:preview": "node scripts/smoke-preview.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings src api tests scripts",
     "test": "vitest run",
