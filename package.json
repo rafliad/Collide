@@ -16,9 +16,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings src api tests scripts",
     "test": "vitest run",
-    "dev": "vite --host 127.0.0.1",
+    "dev": "npm run pack:preview && vite --host 127.0.0.1",
     "demo": "npm run build && vite preview --host 127.0.0.1 --port 4173 --strictPort",
-    "build": "tsc -p tsconfig.build.json && vite build",
+    "build": "tsc -p tsconfig.build.json && vite build && npm run pack:preview -- --web",
     "check:fixture": "tsc -p tsconfig.build.json && node scripts/check-fixture.mjs",
     "smoke:web": "node scripts/smoke-web.mjs",
     "collide": "node scripts/collide.mjs",
@@ -28,7 +28,7 @@
     "smoke:mcp": "node scripts/smoke-mcp.mjs",
     "smoke:live": "tsc -p tsconfig.build.json && node scripts/smoke-live.mjs",
     "bench": "tsc -p tsconfig.build.json && node scripts/bench.mjs",
-    "verify": "npm run check:oracle && npm run typecheck && npm run lint && npm run check:hosted-build && npm test && npm run check:fixture && npm run smoke:cli && node scripts/smoke-voting.mjs && vite build",
+    "verify": "npm run check:oracle && npm run typecheck && npm run lint && npm run check:hosted-build && npm test && npm run check:fixture && npm run smoke:cli && node scripts/smoke-voting.mjs && vite build && npm run pack:preview -- --web",
     "check:hosted-build": "node scripts/check-hosted-build.mjs"
   },
   "dependencies": {

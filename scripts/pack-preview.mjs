@@ -41,6 +41,7 @@ try {
   npm('pack', '--ignore-scripts', '--silent')
   mkdirSync('dist', { recursive: true })
   copyFileSync(join(stage, 'collide-soroban-preview-' + version + '.tgz'), output)
+  if (process.argv.includes('--web')) copyFileSync(output, 'dist/web/collide-preview.tgz')
   console.log(output)
 } finally {
   rmSync(stage, { recursive: true, force: true })

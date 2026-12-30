@@ -193,3 +193,11 @@ Review by importing the two saved vote captures, inspecting the shared counter a
 - npm run verify (56 tests), smoke:mcp, pack:preview and smoke:preview passed. The isolated archive test uses simulated RPC responses to exercise typed input, numeric retries, output protection, retargeting and saved reports.
 - Unsigned live simulation returned six potential conflicts on ledger 6515149. Replaying the saved scenario with --contract against the partitioned deployment returned zero on 6515161. Network state can differ between runs.
 - Follow the [profile walkthrough](docs/preview.md#profile-your-own-testnet-contract). Developers supply the method signature and public inputs. Next expose onboarding in the explorer.
+
+## P4.7 Explorer onboarding
+
+2026-12-30 · feat/p4-7-get-started on b0944d9 · local checks passed, reviewer pending.
+
+- Open Get started and exclude Balance in the recorded example. The engine reduces six edges to three without changing the main workspace. Choose CLI or MCP for a direct package download and copyable commands.
+- npm run verify (56 tests), smoke:mcp and smoke:preview passed. Local browser checks used a separate Chromium executable because the Playwright browser download failed. Tested desktop and mobile copy actions, verified archive bytes and inspected header layouts down to 320px. CI runs the standard browser suite.
+- Package remains a preview. No npm publication or hosted MCP. Verify registry ownership before distribution.

@@ -1,5 +1,7 @@
 # Connect COLLIDE to a coding agent
 
+In the explorer, select **Get started → MCP** to download the standalone preview and copy the local installation commands. The checkout instructions below are an alternative.
+
 [Capture footprints from Testnet simulation or recorded calls](capture.md) and pass the resulting JSON directly to the tools below. You can [run the same comparison in a terminal](cli.md).
 
 Use a local MCP client that supports stdio. The web demo runs independently. No wallet, API key, hosted service or browser is needed for the bundled examples.

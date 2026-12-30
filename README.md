@@ -2,6 +2,8 @@
 
 [Try the standalone preview](docs/preview.md) · [PR checks](docs/pr-checks.md) · [CLI quickstart](docs/cli.md) · [Capture footprints](docs/capture.md) · [Connect MCP](docs/mcp.md) · [Developer roadmap](docs/developer-direction.md)
 
+**Get started** in the explorer lets you test the shared Balance key, download the CLI or connect a local MCP agent. The demo leaves your current workload intact.
+
 COLLIDE is a read-only profiler for Soroban developers investigating why several
 contract calls request access to the same ledger entry. A shared key with at
 least one writer indicates a potential conflict. It does not prove a value
