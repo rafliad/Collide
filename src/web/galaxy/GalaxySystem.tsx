@@ -189,10 +189,10 @@ function OrbitLines({ tracks }: { tracks: Projection['tracks'] }) {
   )
 }
 
-function Stardust() {
+function Stardust({ compact }: { compact: boolean }) {
   const points = useMemo(() => {
     const random = mulberry32(158)
-    const data = new Float32Array(42000 * 3)
+    const data = new Float32Array((compact ? 26000 : 42000) * 3)
     for (let i = 0; i < data.length; i += 3) {
       const x = (random() - 0.5) * 15000
       const width = 220 + random() ** 2 * 1900
@@ -201,7 +201,7 @@ function Stardust() {
       data[i + 2] = -4200 + random() * 1200
     }
     return data
-  }, [])
+  }, [compact])
   return (
     <points raycast={() => {}}>
       <bufferGeometry>
@@ -211,7 +211,7 @@ function Stardust() {
         size={1.15}
         sizeAttenuation={false}
         transparent
-        opacity={0.22}
+        opacity={compact ? 0.29 : 0.22}
         color="#b7cfff"
         depthWrite={false}
         blending={THREE.AdditiveBlending}
@@ -220,24 +220,22 @@ function Stardust() {
   )
 }
 
-function Body({
+function Sun({
   radius,
   color,
   onPick,
-  world,
 }: {
-  world?: boolean
   radius: number
   color: string
   onPick: () => void
 }) {
   return (
     <>
-      <sprite scale={[radius * (world ? 4 : 8), radius * (world ? 4 : 8), 1]} raycast={() => {}}>
+      <sprite scale={[radius * 8, radius * 8, 1]} raycast={() => {}}>
         <spriteMaterial
           map={glowTexture()}
           color={color}
-          opacity={world ? 0.3 : 1}
+          opacity={1}
           blending={THREE.AdditiveBlending}
           transparent
           depthWrite={false}
@@ -251,10 +249,10 @@ function Body({
       >
         <sphereGeometry args={[radius, 32, 24]} />
         <meshStandardMaterial
-          map={world ? planetTexture() : sunSurfaceTexture()}
+          map={sunSurfaceTexture()}
           color={color}
           emissive={color}
-          emissiveIntensity={world ? 0.08 : 0.62}
+          emissiveIntensity={0.62}
         />
       </mesh>
     </>
@@ -290,12 +288,16 @@ function Lines({
     writeSegments(links, data)
     return data
   }, [links])
-  const colors = new Float32Array(
-    links.flatMap(({ edge }) => {
-      const c = new THREE.Color(fade ? '#79869c' : highlight(edge) ? '#ffb47e' : '#59465b').toArray()
-      return [...c, ...c]
-    }),
-  )
+  const colors = useMemo(() => new Float32Array(links.length * 6), [links])
+  useLayoutEffect(() => {
+    const color = new THREE.Color()
+    links.forEach(({ edge }, i) => {
+      color.set(fade ? '#79869c' : highlight(edge) ? '#ffb47e' : '#59465b')
+      color.toArray(colors, i * 6)
+      color.toArray(colors, i * 6 + 3)
+    })
+    geometry.current!.getAttribute('color').needsUpdate = true
+  }, [colors, links, fade, highlight])
   useFrame((_s, dt) => {
     if (!fade && geometry.current) {
       writeSegments(links, points)
@@ -314,7 +316,7 @@ function Lines({
       }}
     >
       <bufferGeometry ref={geometry} boundingSphere={bounds ?? null}>
-        <bufferAttribute attach="attributes-position" args={[points, 3]} />
+        <bufferAttribute attach="attributes-position" args={[points, 3]} usage={THREE.DynamicDrawUsage} />
         <bufferAttribute attach="attributes-color" args={[colors, 3]} />
       </bufferGeometry>
       <lineBasicMaterial
@@ -366,18 +368,95 @@ function DenseAnchors({
   )
 }
 
+type Planet = Projection['bodies'][number] & {
+  radius: number
+  member: boolean
+  picked: boolean
+}
+
+// One draw each for the textured worlds, camera-facing halos and selection rings.
+// Instance order matches the projected bodies, so ray hits retain exact call IDs.
+function Planets({ planets, bounds, select, compact }: {
+  planets: Planet[]
+  bounds: THREE.Sphere
+  select: Common['select']
+  compact: boolean
+}) {
+  const worlds = useRef<THREE.InstancedMesh>(null!)
+  const halos = useRef<THREE.InstancedMesh>(null!)
+  const rings = useRef<THREE.InstancedMesh>(null!)
+  const matrix = useMemo(() => new THREE.Matrix4(), [])
+  const scaleVector = useMemo(() => new THREE.Vector3(), [])
+  const count = planets.length
+  useLayoutEffect(() => {
+    const color = new THREE.Color()
+    for (const mesh of [worlds.current, halos.current, rings.current]) {
+      mesh.boundingSphere = bounds
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    }
+    planets.forEach(({ picked, parent }, i) => {
+      color.set(picked ? '#ffffff' : parent ? '#ff9360' : '#88c4ff')
+      worlds.current.setColorAt(i, color)
+      halos.current.setColorAt(i, color)
+    })
+    for (const mesh of [worlds.current, halos.current]) {
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    }
+  }, [planets, bounds])
+  useFrame(({ camera }) => {
+    let marked = 0
+    for (let i = 0; i < count; i++) {
+      const { radius: r, position: p, member, picked } = planets[i]!
+      worlds.current.setMatrixAt(i, matrix.makeScale(r, r, r).setPosition(...p))
+      matrix.makeRotationFromQuaternion(camera.quaternion).scale(scaleVector.setScalar(r)).setPosition(...p)
+      halos.current.setMatrixAt(i, matrix)
+      if (member || picked) {
+        const scale = r + 7
+        rings.current.setMatrixAt(marked++, matrix.makeScale(scale, scale, 1).setPosition(...p))
+      }
+    }
+    rings.current.count = marked
+    worlds.current.instanceMatrix.needsUpdate = true
+    halos.current.instanceMatrix.needsUpdate = true
+    if (marked) rings.current.instanceMatrix.needsUpdate = true
+  })
+  return (
+    <>
+      <instancedMesh ref={worlds} args={[undefined, undefined, count]} onClick={event => {
+        if (event.instanceId === undefined || event.delta > 5) return
+        event.stopPropagation()
+        select({ id: planets[event.instanceId]!.id })
+      }}>
+        <sphereGeometry args={compact ? [1, 16, 12] : [1, 24, 16]} />
+        <meshStandardMaterial map={planetTexture()} emissive="#171921" />
+      </instancedMesh>
+      <instancedMesh ref={halos} args={[undefined, undefined, count]} raycast={() => {}}>
+        <planeGeometry args={[4, 4]} />
+        <meshBasicMaterial map={glowTexture()} transparent opacity={0.3}
+          depthWrite={false} blending={THREE.AdditiveBlending} />
+      </instancedMesh>
+      <instancedMesh ref={rings} args={[undefined, undefined, count]} raycast={() => {}}>
+        <ringGeometry args={[0.96, 1.04, 48]} />
+        <meshBasicMaterial color="#ffe7ca" side={THREE.DoubleSide} />
+      </instancedMesh>
+    </>
+  )
+}
+
 export default function GalaxySystem({
   portal,
+  compact,
+  narrow,
   model,
   scene,
   select,
   selection,
   reduced,
-}: Common & { portal: React.RefObject<HTMLElement>; scene: Projection; reduced: boolean }) {
+}: Common & { compact: boolean; narrow: boolean; portal: React.RefObject<HTMLElement>; scene: Projection; reduced: boolean }) {
   const { anchors, bodies, links } = scene
   const firstFrame = useRef(true)
   const elapsed = useRef(0)
-  const worlds = useRef(new Map<string, THREE.Group>())
+  const callLabels = useRef(new Map<string, THREE.Group>())
   const badges = useRef(new Map<string, THREE.Group>())
   // Cosmograph's time-based planet positions, sampled before camera and HTML projection.
   useFrame((_, delta) => {
@@ -387,9 +466,9 @@ export default function GalaxySystem({
     }
     if (!reduced) elapsed.current += Math.min(delta, 0.08)
     advance(scene, elapsed.current)
-    for (const body of bodies) {
-      const group = worlds.current.get(body.id)
-      if (group) group.position.fromArray(body.position)
+    for (const [id, group] of callLabels.current) {
+      const position = scene.positions.get(id)
+      if (position) group.position.fromArray(position)
     }
     if (links.length <= 12)
       for (const { uid, start, end } of links) {
@@ -425,12 +504,22 @@ export default function GalaxySystem({
   const bounds = useMemo(() => {
     const radius = scene.tracks.reduce((max, track) =>
       Math.max(max, Math.hypot(...track.center) + 2 * track.radius), 0)
-    return new THREE.Sphere(new THREE.Vector3(), radius)
+    return new THREE.Sphere(new THREE.Vector3(), radius + 70)
   }, [scene])
   const labels = links.length <= 12
+  const planets = useMemo(() => bodies.map(body => {
+    const { id, parent } = body
+    const call = model.calls.get(id)!
+    const member = !!selectedKey &&
+      (call.readOnly.includes(selectedKey) || call.readWrite.includes(selectedKey))
+    const picked = !!selection && ('id' in selection ? selection.id === id :
+      'edge' in selection && selection.edge.pair.includes(id))
+    const radius = parent ? (bodies.length > 55 ? 7 : 22) : 10
+    return { ...body, picked, member, radius }
+  }), [bodies, model, selectedKey, selection])
   return (
     <>
-      <Stardust />
+      <Stardust compact={compact} />
       <OrbitLines tracks={scene.tracks} />
       <sprite position={[-420, 90, -450]} scale={[1900, 1500, 1]} raycast={() => {}}>
         <spriteMaterial
@@ -459,7 +548,7 @@ export default function GalaxySystem({
       ) : (
         anchors.map(({ key, uid, position, radius }) => (
           <group key={uid} position={position}>
-            <Body
+            <Sun
               color={selectedKey === key ? '#fff19a' : '#ffad44'}
               radius={radius}
               onPick={() => select({ key })}
@@ -487,38 +576,20 @@ export default function GalaxySystem({
           </group>
         ))
       )}
-      {bodies.map(({ id, uid, position, parent }) => {
-        const call = model.calls.get(id)!
-        const member =
-          selectedKey && (call.readOnly.includes(selectedKey) || call.readWrite.includes(selectedKey))
-        const picked =
-          selection &&
-          ('id' in selection
-            ? selection.id === id
-            : 'edge' in selection && selection.edge.pair.includes(id))
-        const radius = parent ? (bodies.length > 55 ? 7 : 22) : 10
+      {planets.length > 0 && (
+        <Planets planets={planets} bounds={bounds} select={select} compact={compact} />
+      )}
+      {labels && planets.map(({ id, uid, position, parent, picked, member }) => {
+        if (!picked && (!parent || narrow)) return null
         return (
           <group
             key={uid}
             ref={(node) => {
-              if (node) worlds.current.set(id, node)
-              else worlds.current.delete(id)
+              if (node) callLabels.current.set(id, node)
+              else callLabels.current.delete(id)
             }}
             position={position}
           >
-            <Body
-              world
-              radius={radius}
-              color={picked ? '#ffffff' : parent ? '#ff9360' : '#88c4ff'}
-              onPick={() => select({ id })}
-            />
-            {(picked || member) && (
-              <mesh raycast={() => {}}>
-                <ringGeometry args={[radius + 6, radius + 8, 48]} />
-                <meshBasicMaterial color="#ffe7ca" side={THREE.DoubleSide} />
-              </mesh>
-            )}
-            {labels && (parent || picked) && (
               <Html portal={portal} center position={[0, 53, 0]} zIndexRange={[6, 2]}>
                 <button
                   className="star-label"
@@ -528,10 +599,9 @@ export default function GalaxySystem({
                   }}
                 >
                   {id.slice(0, 5)}
-                  {member ? ' · ' + model.mode(id, selectedKey) : ''}
+                  {member && selectedKey ? ' · ' + model.mode(id, selectedKey) : ''}
                 </button>
               </Html>
-            )}
           </group>
         )
       })}

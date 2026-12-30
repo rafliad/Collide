@@ -86,8 +86,11 @@ export function advance(scene: Projection, time: number) {
 export function writeSegments(links: Projection['links'], out: Float32Array) {
   let i = 0
   for (const { start, end } of links) {
-    out.set(start, i)
-    out.set(end, i + 3)
-    i += 6
+    out[i++] = start[0]
+    out[i++] = start[1]
+    out[i++] = start[2]
+    out[i++] = end[0]
+    out[i++] = end[1]
+    out[i++] = end[2]
   }
 }

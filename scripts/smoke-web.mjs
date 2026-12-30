@@ -63,6 +63,22 @@ try {
   // Exercise the real WebGL layer first, then run the full regression suite without WebGL.
   const sky = await context.newPage()
   sky.on('pageerror', (error) => { console.error(sky.url(), error.stack); errors.push(error.message) })
+  // Count GPU submissions between clears, including instanced geometry.
+  await sky.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype
+    const clear = gl.clear
+    gl.clear = function (...args) {
+      window.draws = 0
+      return clear.apply(this, args)
+    }
+    for (const method of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+      const draw = gl[method]
+      gl[method] = function (...args) {
+        window.draws++
+        return draw.apply(this, args)
+      }
+    }
+  })
   const scripts = []
   sky.on('request', request => {
     if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname)
@@ -132,6 +148,20 @@ try {
   assert.equal(await inspector.isVisible(), false)
   assert.equal(await reasons.count(), 6)
   assert.equal(await sky.locator('#arrival').isVisible(), false)
+  const draws = await sky.evaluate(() => window.draws)
+  assert(draws > 0 && draws <= 20, 'Recorded galaxy draw calls: ' + draws)
+  // Click the planet below its label, away from its incident lines.
+  const overview = await reasons.first().boundingBox()
+  const label = await sky.locator('.star-label').filter({ hasText: '91291' }).first().boundingBox()
+  await sky.mouse.click(label.x + label.width / 2, label.y + label.height / 2 + 48)
+  await inspector.getByText('Call footprint').waitFor({ timeout: 5000 })
+  assert.match(await inspector.locator('summary code').first().innerText(), /^9129166/)
+  await skyButton('Reset view').click()
+  await inspector.waitFor({ state: 'hidden' })
+  await sky.waitForFunction(({ x, y }) => {
+    const badge = document.querySelector('.reason').getBoundingClientRect()
+    return Math.hypot(badge.x - x, badge.y - y) < 1
+  }, overview, { timeout: 5000 })
   // The first recorded segment is nearly horizontal in the initial overview.
   // Pick the canvas 22px to the right of its cause badge, outside the HTML button.
   const firstBadge = await reasons.first().boundingBox()

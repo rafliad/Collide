@@ -1,11 +1,31 @@
 // Adapted from Cosmograph, MIT © 2026 Interspace Venture. See licenses/cosmograph-MIT.txt.
 import GalaxySystem from './GalaxySystem.js'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useFrame } from '@react-three/fiber'
 import { useEffect, useRef, useState, type ComponentProps } from 'react'
-import { PerformanceMonitor } from '@react-three/drei/core/PerformanceMonitor.js'
 import { Stars } from '@react-three/drei/core/Stars.js'
 import * as THREE from 'three'
 import { CameraController, type Focus } from './CameraControls.js'
+// Ignore idle gaps. Require sustained headroom before restoring detail.
+function FrameBudget({ change }: { change: (step: number) => void }) {
+  const sample = useRef({ seconds: 0, frames: 0, fast: 0 })
+  useFrame((_, delta) => {
+    const s = sample.current
+    if (delta > 0.5 || delta <= 0) return
+    s.frames++
+    s.seconds += delta
+    if (s.seconds < 1.25) return
+    const fps = s.frames / s.seconds
+    s.fast = fps > 55 ? s.fast + 1 : 0
+    if (fps < 40) change(-1)
+    if (s.fast === 5) {
+      change(1)
+      s.fast = 0
+    }
+    s.seconds = s.frames = 0
+  })
+  return null
+}
+
 export default function Scene({
   system,
   inspecting,
@@ -16,7 +36,7 @@ export default function Scene({
   failed,
   reduced,
 }: {
-  system: Omit<ComponentProps<typeof GalaxySystem>, 'portal'>
+  system: Omit<ComponentProps<typeof GalaxySystem>, 'portal' | 'compact' | 'narrow'>
   inspecting: boolean
   focus: Focus | null
   paused: boolean
@@ -37,12 +57,20 @@ export default function Scene({
   }, [])
   const downPos = useRef<{ x: number; y: number } | null>(null)
 
-  // Adaptive resolution: start at up to 1.5x DPR, drop to 1x when the measured
-  // frame rate declines (weaker GPUs, thermal throttling), climb back when it
-  // recovers. PerformanceMonitor handles the sampling + hysteresis.
-  const [dpr, setDpr] = useState(() =>
-    typeof window === 'undefined' ? 1.5 : Math.min(1.5, window.devicePixelRatio),
-  )
+  const [size, setSize] = useState(() => ({ width: innerWidth, height: innerHeight }))
+  const [level, setLevel] = useState(2)
+  const narrow = size.width <= 650
+  const compact = narrow || level === 0
+  const active = !reduced && !paused && visible
+  // Cap fragment work on high-DPI panels. Keep labels at native CSS resolution.
+  const ceiling = Math.min(window.devicePixelRatio, 1.5,
+    Math.sqrt(2_500_000 / (size.width * size.height)))
+  const dpr = level === 2 ? ceiling : Math.min(level === 1 ? 1 : 0.85, ceiling * (level === 1 ? 0.9 : 0.8))
+  useEffect(() => {
+    const resize = () => setSize({ width: innerWidth, height: innerHeight })
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [])
 
   return (
     <div
@@ -54,7 +82,7 @@ export default function Scene({
     >
       <Canvas
         fallback={<p>WebGL unavailable. Use Table / 2D below.</p>}
-        frameloop={reduced || paused || !visible ? 'demand' : 'always'}
+        frameloop={active ? 'always' : 'demand'}
         camera={{
           position: [0, 0, 1100],
           fov: 55,
@@ -80,15 +108,7 @@ export default function Scene({
           if (moved <= 8) clear()
         }}
       >
-        {/* flipflops+onFallback: if the fps hovers around the threshold and the
-            monitor keeps toggling, stop oscillating after 3 flips and settle at
-            1x for the session (each dpr change resizes the render buffers). */}
-        <PerformanceMonitor
-          flipflops={3}
-          onDecline={() => setDpr(1)}
-          onIncline={() => setDpr(Math.min(1.5, window.devicePixelRatio))}
-          onFallback={() => setDpr(1)}
-        />
+        {active && <FrameBudget change={step => setLevel(n => Math.max(0, Math.min(2, n + step)))} />}
         <color attach="background" args={['#03030a']} />
 
         <ambientLight intensity={0.32} />
@@ -97,13 +117,13 @@ export default function Scene({
         <Stars
           radius={6000}
           depth={1500}
-          count={19800}
+          count={compact ? 12000 : 19800}
           factor={100}
           saturation={0}
           fade
           speed={reduced || paused ? 0 : 0.4}
         />
-        <GalaxySystem {...system} portal={host} />
+        <GalaxySystem {...system} portal={host} compact={compact} narrow={narrow} />
         <CameraController inspecting={inspecting} focus={focus} reset={reset} reduced={reduced} />
       </Canvas>
     </div>
