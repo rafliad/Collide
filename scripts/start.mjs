@@ -54,7 +54,7 @@ async function init() {
 
 try {
   if (action === '--help' && !args.length) {
-    console.log('COLLIDE preview · Node 24\n  collide demo          Run a saved Testnet comparison offline\n  collide init          Create a new collide-starter directory\n  collide mcp           Start the local stdio MCP server\n  collide mcp-config    Print client JSON for this installation\n')
+    console.log('COLLIDE · Node 24\n  collide demo          Run a saved Testnet comparison offline\n  collide init          Create a new collide-starter directory\n  collide mcp           Start the local stdio MCP server\n  collide mcp-config    Print client JSON for this installation\n')
     await import('./collide.mjs')
   } else if (!args.length && (!action || action === 'demo')) await demo()
   else if (!args.length && action === 'init') await init()

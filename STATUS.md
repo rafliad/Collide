@@ -201,3 +201,11 @@ Review by importing the two saved vote captures, inspecting the shared counter a
 - Open Get started and exclude Balance in the recorded example. The engine reduces six edges to three without changing the main workspace. Choose CLI or MCP for a direct package download and copyable commands.
 - npm run verify (56 tests), smoke:mcp and smoke:preview passed. Local browser checks used a separate Chromium executable because the Playwright browser download failed. Tested desktop and mobile copy actions, verified archive bytes and inspected header layouts down to 320px. CI runs the standard browser suite.
 - Package remains a preview. No npm publication or hosted MCP. Verify registry ownership before distribution.
+
+## P4.8 Hosted preview and npm release preparation
+
+2026-12-30 · feat/p4-8-distribution on fd3e20b · registry publication pending, reviewer pending.
+
+- Ran the hosted archive via npx in a fresh directory with an empty npm cache. Demo and init passed. Live profile reported six conflicting pairs and Count at Testnet ledger 6515373.
+- Local verify (56 tests), smoke:mcp and smoke:preview passed. A separately packed provisional @rafliad/collide@0.1.0 passed isolated installation, both MCP launch paths, profiling and npm publish --dry-run.
+- [Release steps](docs/release.md). The npm scope is unverified. No registry account was available, so publication and the post-publication install remain open. The website uses the hosted archive.

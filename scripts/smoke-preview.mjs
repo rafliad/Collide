@@ -5,9 +5,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { withClient } from './mcp-client.mjs'
 
+import { release } from './release.mjs'
+
+const candidate = process.argv[2] === '--release' ? release(process.argv[3]) : null
+const name = candidate?.manifest.name ?? 'collide-soroban-preview'
 const cwd = mkdtempSync(join(tmpdir(), 'collide-install-'))
-const archive = './collide-preview.tgz'
-const start = join(cwd, 'tools/node_modules/collide-soroban-preview/scripts/start.mjs')
+const archive = candidate ? './collide-release.tgz' : './collide-preview.tgz'
+const start = join(cwd, 'tools/node_modules', name, 'scripts/start.mjs')
 function run(status, ...args) {
   return execute(status, '', ...args)
 }
@@ -20,13 +24,25 @@ function execute(status, input, ...args) {
 }
 
 try {
-  copyFileSync('dist/collide-preview.tgz', join(cwd, archive))
+  copyFileSync(join('dist', archive), join(cwd, archive))
   const npm = process.env.npm_execpath
   const demo = run(0, npm, 'exec', '--yes', '--ignore-scripts', '--', archive, 'demo')
   assert.match(demo, /6 of 6 pairs conflict/)
   assert.match(demo, /0 of 6 pairs conflict/)
   assert.match(demo, /6 read-only entries instead of 3/)
   run(0, npm, 'install', '--ignore-scripts', '--no-audit', '--prefix', 'tools', archive)
+  const root = join(cwd, 'tools/node_modules', name)
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  assert.equal(pkg.name, name)
+  assert.equal(pkg.bin.collide, 'scripts/start.mjs')
+  assert.equal(pkg.scripts, undefined)
+  if (candidate) {
+    assert.equal(pkg.private, undefined)
+    assert.equal(pkg.publishConfig.access, 'public')
+    assert.equal(pkg.version, candidate.manifest.version)
+    assert(readFileSync(join(root, 'README.md'), 'utf8').includes(candidate.spec))
+    run(0, npm, 'publish', archive, '--dry-run', '--ignore-scripts', '--access', 'public')
+  } else assert.equal(pkg.private, true)
   run(0, start, 'init')
   const fixture = new URL('./profile-rpc-fixture.mjs', import.meta.url).href
   const profile = ['--import', fixture, start, 'profile']
@@ -57,7 +73,7 @@ try {
   run(0, start, 'check', before, after, '--max-regression-pp', '0')
   run(1, start, 'check', after, before, '--max-regression-pp', '0')
   const config = JSON.parse(run(0, start, 'mcp-config')).mcpServers.collide
-  assert.equal(config.args[0], join(cwd, 'tools/node_modules/collide-soroban-preview/dist/mcp/index.js'))
+  assert.equal(config.args[0], join(cwd, 'tools/node_modules', name, 'dist/mcp/index.js'))
   for (const launch of [config, { command: process.execPath, args: [start, 'mcp'] }]) {
     await withClient(async call => {
       const result = await call('compare_batches', {
