@@ -10,6 +10,31 @@ npx --yes ./collide-preview.tgz check collide-starter/before.json collide-starte
 
 Expect six conflicts removed. Swap the two paths in the last command for a failing check. A regression exits 1. Invalid input exits 2. These simulations use four voters selected to span the four counters.
 
+## Profile your own Testnet contract
+
+From the folder containing the preview archive, use Node 24 and run
+
+```sh
+npx --yes ./collide-preview.tgz profile
+```
+
+Enter your deployed contract address (C…), a public source account (G…), the method name and its argument types in order. For a voting method taking an address and a candidate number, type `address u32`. Then give sample values for each independent call. Press Enter at the source prompt on later calls to reuse the first source. Choose inputs that reflect different users or operations. Repeating identical inputs measures repeated contention on that same path.
+
+Pressing Enter at the **first** prompt instead runs four illustrative votes on the bundled Testnet contract. This makes live RPC requests and depends on deployment availability. Use `demo` for an offline example.
+
+Use only public test values. COLLIDE sends unsigned calls to the public Stellar Testnet RPC. No wallet or transaction submission is involved. Each simulation starts from network state independently. Check ledger numbers for drift. The wizard supports 2–200 calls of one method and up to 32 arguments per call. Use address, u32, i32, bool, symbol or string, or press Enter for no arguments. For complex ScVals and mixed methods use a [scenario file](https://github.com/rafliad/Collide/blob/master/docs/capture.md).
+
+The new collide-profile folder contains reusable scenario.json, the explorer's capture.json and a report.json with potential conflict counts and up to ten ranked keys. Labels may repeat. Use the full key for identity. If simulation fails, the scenario remains for editing. Choose a fresh folder with --out for retries. Keep these files out of public repositories unless you intend to share the inputs.
+
+To profile a second deployment, replace CANDIDATE_ID with its contract address. Passing a scenario starts simulation immediately. This preserves the original call IDs and arguments. Verify that both deployments have equivalent initial state and behavior.
+
+```sh
+npx --yes ./collide-preview.tgz profile collide-profile/scenario.json --contract CANDIDATE_ID --out candidate
+npx --yes ./collide-preview.tgz compare collide-profile/capture.json candidate/capture.json
+```
+
+Use --json for a machine-readable report on stdout. Prompts and progress go to stderr. A failed profile exits 2.
+
 ## Capture a new comparison
 
 Edit the scenario files. Use the public source account, deployed Testnet contract, method and typed arguments for each call. Match call IDs, actors, arguments and starting conditions across both versions and use at least two unique IDs. COLLIDE checks matching IDs, but only you can establish comparable scenarios. Use public test inputs only.

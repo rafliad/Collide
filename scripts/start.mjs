@@ -32,7 +32,7 @@ async function demo() {
     'These voters were chosen to cover four partitions. Other voters can still',
     'overlap. These results describe potential conflicts. They cannot predict speed.',
     '',
-    'Next, run the same command with init to get editable Testnet scenarios.',
+    'Next, use profile for live Testnet calls or init for editable scenarios.',
     'Use --help for local analysis, regression checks and MCP setup.',
   ].join('\n'))
 }

@@ -9,7 +9,7 @@ const output = 'dist/collide-preview.tgz'
 const npm = (...args) => execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
   cwd: stage, stdio: 'inherit',
 })
-const version = '0.1.0-preview.1'
+const version = '0.1.0-preview.2'
 try {
   rmSync(output, { force: true })
   execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.build.json',
@@ -18,7 +18,7 @@ try {
     mkdirSync(join(stage, path), { recursive: true })
   for (const path of [
     'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'package-lock.json', 'fixtures/ledger.json',
-    'scripts/start.mjs', 'scripts/capture.mjs', 'scripts/collide.mjs', 'scripts/policy.mjs',
+    'scripts/profile.mjs', 'scripts/start.mjs', 'scripts/capture.mjs', 'scripts/collide.mjs', 'scripts/policy.mjs',
     'scripts/mcp-config.mjs', 'experiments/voting/testnet.json',
     ...['global', 'partitioned'].flatMap(layout => [
       'experiments/voting/examples/' + layout + '.json', 'examples/' + layout + '-scenario.json',

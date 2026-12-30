@@ -43,9 +43,15 @@ Build a private npm archive containing the local CLI, stdio MCP server and offli
 
 **Done when** an empty directory with Node 24 and npm can run the archive, reproduce the saved simulation comparison, create editable scenarios without overwriting files, test a regression and connect to all four MCP tools. Attach the tested archive to the Verify run.
 
+### P4.6 · Guided Testnet profiling
+
+Use [profile](preview.md#profile-your-own-testnet-contract) to collect typed calls and simulate them without writing JSON.
+
+**Done when** the archive can guide a first run, save the capture and report, replay the same calls against a second deployment and compare both results without replacing prior files.
+
 ### Next · Onboarding and distribution
 
-Simplify profiling a developer’s own scenarios, expose onboarding in the explorer and verify registry ownership before publishing. Hosted access remains separate and needs a privacy model for submitted workloads, request limits and an explicit retention policy.
+Expose onboarding in the explorer and verify registry ownership before publishing. Hosted access remains separate and needs a privacy model for submitted workloads, request limits and an explicit retention policy.
 
 ## Demo sequence
 

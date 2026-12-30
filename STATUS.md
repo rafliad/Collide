@@ -185,3 +185,11 @@ Review by importing the two saved vote captures, inspecting the shared counter a
 - npm run verify passed with 56 tests. npm run smoke:mcp passed.
 - npm run pack:preview and npm run smoke:preview passed. An isolated install with an empty npm cache reproduced six to zero pairs and three to six total-query reads from saved Testnet simulations. The starter refused a second initialization. Reversing the workload failed the zero-point policy. Both MCP entry points exposed four tools and reported 3,750 removed synthetic pairs.
 - See the [preview walkthrough](docs/preview.md). No public registry release. Next simplify profiling user scenarios.
+
+## P4.6 Guided Testnet profiling
+
+2026-12-30 · feat/p4-6-profile on 314b36e · local checks passed, reviewer pending.
+
+- npm run verify (56 tests), smoke:mcp, pack:preview and smoke:preview passed. The isolated archive test uses simulated RPC responses to exercise typed input, numeric retries, output protection, retargeting and saved reports.
+- Unsigned live simulation returned six potential conflicts on ledger 6515149. Replaying the saved scenario with --contract against the partitioned deployment returned zero on 6515161. Network state can differ between runs.
+- Follow the [profile walkthrough](docs/preview.md#profile-your-own-testnet-contract). Developers supply the method signature and public inputs. Next expose onboarding in the explorer.
