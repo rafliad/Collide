@@ -13,10 +13,10 @@ export function clientEnvironment(env, origin) {
   return origin ? { ...network, COLLIDE_WEB_ORIGIN: origin } : network
 }
 
-export async function withClient(run, origin) {
+export async function withClient(run, origin, launch) {
   const transport = new StdioClientTransport({
-    command: process.execPath,
-    args: [fileURLToPath(new URL('../dist/mcp/index.js', import.meta.url))],
+    command: launch?.command ?? process.execPath,
+    args: launch?.args ?? [fileURLToPath(new URL('../dist/mcp/index.js', import.meta.url))],
     cwd: tmpdir(),
     env: clientEnvironment(process.env, origin),
   })
