@@ -1,5 +1,12 @@
 # Try COLLIDE without cloning the repository
 
+With Node 24 and npm, run the hosted preview directly. This downloads executable code from the project website. The first command uses saved simulations. The second sends public inputs to Stellar Testnet.
+
+```sh
+npx --yes https://collide.rafliad.site/collide-preview.tgz demo
+npx --yes https://collide.rafliad.site/collide-preview.tgz profile
+```
+
 In the web explorer, choose **Get started → CLI → Download preview**. Keep the .tgz intact. The same archive is available from GitHub Actions as described below.
 
 Use Node 24 with npm. Open a successful [Verify run](https://github.com/rafliad/Collide/actions/workflows/verify.yml) for a revision you trust that includes the preview. Download the **collide-preview** artifact. Extract the GitHub ZIP and keep the .tgz intact. From its folder run

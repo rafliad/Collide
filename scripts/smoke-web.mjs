@@ -96,7 +96,7 @@ try {
   assert.equal(await dialog.locator('line').count(), 6)
   await setupAction('CLI')
   await setupAction('Copy profile')
-  assert.equal(await sky.evaluate(() => navigator.clipboard.readText()), 'npx --yes ./collide-preview.tgz profile')
+  assert.equal(await sky.evaluate(() => navigator.clipboard.readText()), 'npx --yes https://collide.rafliad.site/collide-preview.tgz profile')
   const downloaded = sky.waitForEvent('download')
   await dialog.getByRole('link', { name: 'Download preview' }).click()
   const file = await downloaded

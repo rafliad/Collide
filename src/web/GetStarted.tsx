@@ -70,12 +70,12 @@ function Demo({ example }: { example: Model }) {
 function Setup({ mcp }: { mcp: boolean }) {
   return (
     <>
-      <small>Local preview · Node 24 + npm</small>
+      <small>@collide-official/cli · Preview · Node 24</small>
       <h2>{mcp ? 'Connect your coding agent' : 'Profile a contract'}</h2>
-      <p>Save the archive without extracting it. Open a terminal in the download folder.</p>
-      <a className="get-file" download="collide-preview.tgz" href={archive}><Download />Download preview</a>
       {mcp ? (
         <>
+          <p>Save the archive without extracting it. Open a terminal in the download folder.</p>
+          <a className="get-file" download="collide-preview.tgz" href={archive}><Download />Download preview</a>
           <p>Install locally, then print the configuration for this machine.</p>
           <Snippet label="install" text="npm install --ignore-scripts --prefix ./collide-tools ./collide-preview.tgz" />
           <Snippet label="configuration command" text="node ./collide-tools/node_modules/collide-soroban-preview/scripts/start.mjs mcp-config" />
@@ -85,11 +85,13 @@ function Setup({ mcp }: { mcp: boolean }) {
         </>
       ) : (
         <>
-          <p>Start with saved simulations. npm downloads dependencies on first use.</p>
-          <Snippet label="demo" text="npx --yes ./collide-preview.tgz demo" />
+          <p>Run the hosted preview in your terminal. npm downloads the CLI and its dependencies on first use. The demo uses saved simulations.</p>
+          <Snippet label="demo" text="npx --yes https://collide.rafliad.site/collide-preview.tgz demo" />
           <p>For live simulation, enter a deployed contract or press Enter for four votes. Use public inputs only. Calls go to Stellar Testnet.</p>
-          <Snippet label="profile" text="npx --yes ./collide-preview.tgz profile" />
+          <Snippet label="profile" text="npx --yes https://collide.rafliad.site/collide-preview.tgz profile" />
           <p>Choose Import JSON in the explorer and open <code>collide-profile/capture.json</code>.</p>
+          <a className="get-file" download="collide-preview.tgz" href={archive}><Download />Download preview</a>
+          <p>Prefer a local copy? Replace the URL with <code>./collide-preview.tgz</code> in the download folder.</p>
           <a href={docs + 'preview.md'}>Profile another deployment ↗</a>
         </>
       )}

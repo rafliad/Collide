@@ -1,15 +1,21 @@
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import project from '../package.json' with { type: 'json' }
 
+import { release } from './release.mjs'
+
+const candidate = process.argv[2] === '--release' ? release() : null
+const metadata = candidate?.manifest ?? {
+  name: 'collide-soroban-preview', version: '0.1.0-preview.2', private: true,
+}
 const stage = mkdtempSync(join(tmpdir(), 'collide-pack-'))
-const output = 'dist/collide-preview.tgz'
+const output = candidate ? 'dist/collide-release.tgz' : 'dist/collide-preview.tgz'
 const npm = (...args) => execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
   cwd: stage, stdio: 'inherit',
 })
-const version = '0.1.0-preview.2'
+
 try {
   rmSync(output, { force: true })
   execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.build.json',
@@ -25,11 +31,16 @@ try {
       'fixtures/captures/' + layout + '-votes.json', 'fixtures/captures/' + layout + '-live.json',
     ]),
   ]) copyFileSync(path, join(stage, path))
-  copyFileSync('docs/starter.md', join(stage, 'examples/README.md'))
-  copyFileSync('docs/preview.md', join(stage, 'README.md'))
+  if (candidate) {
+    const guide = readFileSync('scripts/npm-readme.md', 'utf8').replaceAll('{{spec}}', candidate.spec)
+    for (const path of ['README.md', 'examples/README.md']) writeFileSync(join(stage, path), guide)
+  } else {
+    copyFileSync('docs/starter.md', join(stage, 'examples/README.md'))
+    copyFileSync('docs/preview.md', join(stage, 'README.md'))
+  }
   const runtime = ['@modelcontextprotocol/sdk', '@stellar/stellar-sdk', 'zod']
   writeFileSync(join(stage, 'package.json'), JSON.stringify({
-    name: 'collide-soroban-preview', version, private: true, type: 'module',
+    ...metadata, type: 'module',
     license: project.license, engines: project.engines, bin: { collide: 'scripts/start.mjs' },
     dependencies: Object.fromEntries(runtime.map(name => [name, project.dependencies[name]])),
     overrides: project.overrides,
@@ -40,8 +51,9 @@ try {
   npm('shrinkwrap')
   npm('pack', '--ignore-scripts', '--silent')
   mkdirSync('dist', { recursive: true })
-  copyFileSync(join(stage, 'collide-soroban-preview-' + version + '.tgz'), output)
-  if (process.argv.includes('--web')) copyFileSync(output, 'dist/web/collide-preview.tgz')
+  const stem = metadata.name.replace(/^@/, '').replace('/', '-')
+  copyFileSync(join(stage, stem + '-' + metadata.version + '.tgz'), output)
+  if (!candidate && process.argv.includes('--web')) copyFileSync(output, 'dist/web/collide-preview.tgz')
   console.log(output)
 } finally {
   rmSync(stage, { recursive: true, force: true })

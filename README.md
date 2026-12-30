@@ -1,5 +1,12 @@
 # COLLIDE
 
+With Node 24 and npm, run the hosted preview directly. This downloads executable code from the project website. The first command uses saved simulations. The second sends public inputs to Stellar Testnet.
+
+```sh
+npx --yes https://collide.rafliad.site/collide-preview.tgz demo
+npx --yes https://collide.rafliad.site/collide-preview.tgz profile
+```
+
 [Try the standalone preview](docs/preview.md) · [PR checks](docs/pr-checks.md) · [CLI quickstart](docs/cli.md) · [Capture footprints](docs/capture.md) · [Connect MCP](docs/mcp.md) · [Developer roadmap](docs/developer-direction.md)
 
 **Get started** in the explorer lets you test the shared Balance key, download the CLI or connect a local MCP agent. The demo leaves your current workload intact.

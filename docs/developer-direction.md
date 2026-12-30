@@ -55,9 +55,9 @@ Open Get started for a recorded demo, standalone CLI download and local MCP setu
 
 **Done when** visitors can explore the Balance exclusion without replacing their workload, copy setup commands on mobile and desktop and download the same archive verified in CI.
 
-### Next · Distribution
+### P4.8 · Distribution
 
-Verify registry ownership before publishing. Hosted access remains separate and needs a privacy model for submitted workloads, request limits and an explicit retention policy.
+Use the hosted archive for one-command access. [Prepare the npm release](release.md) with a controlled scope. Completion requires a verified public installation by registry name. Hosted access remains separate and needs a privacy model for submitted workloads, request limits and an explicit retention policy.
 
 ## Demo sequence
 
