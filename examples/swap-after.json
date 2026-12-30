@@ -1,0 +1,8 @@
+{
+  "kind": "synthetic",
+  "calls": [
+    { "id": "alice", "readOnly": [], "readWrite": ["x"] },
+    { "id": "bob", "readOnly": ["config"], "readWrite": ["y", "z"] },
+    { "id": "cara", "readOnly": [], "readWrite": ["x"] }
+  ]
+}

@@ -224,3 +224,7 @@ The smoke client logged these combined fields. Here `pairs` denotes
   "totalKeys": 7
 }
 ```
+
+### Investigate a flat rate
+
+Ask compare_batches for impact.calls. Each row shows added, removed and retained peer counts and readOnlyDelta and writableDelta. To investigate a peer substitution, call inspect_pair on the baseline for a removed pair and on the candidate for an added pair. The [worked example](cli.md#catch-hidden-regressions) shows how CLI limits apply to the same metrics.

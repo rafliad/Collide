@@ -219,3 +219,13 @@ Review by importing the two saved vote captures, inspecting the shared counter a
 - P4.12. Replayed identical calls against the partitioned contract at ledger 6518755. The standalone report showed six removed and zero added. Different ledgers and a small generated sample limit the inference to these footprints.
 - npm run verify (60 tests), smoke:mcp, smoke:preview and browser smoke passed locally. Used a local Chromium executable for Playwright. Fixed a two-file loading race and increased the mocked MCP parity test timeout after a parallel timeout.
 - [Reproduce the experiment](docs/discovery.md) or open Get started → Compare → Try saved Testnet votes. Next, review with a representative developer workload. Registry publication remains deferred.
+
+## P4.13–P4.16 Reviewing regressions hidden by a flat rate
+
+2026-12-30 · feat/p4-13-16-regression-review on b2ce2a1 · implemented, reviewer pending.
+
+- P4.13. The shared engine counts both endpoints across all 19,900 pairs in the dense 200-call test, independently of the ten-pair display sample.
+- P4.14. The synthetic swap keeps both entry totals flat. Bob gains one read-only and one writable entry. Alice loses one of each.
+- P4.15. The rate stays at 1/3. Rate-only passes. Each optional zero limit fails independently, equality passes and invalid input exits 2.
+- P4.16. [Run the starter](docs/starter.md#catch-a-regression-with-a-flat-conflict-rate) and expand alice in Call impact. The lost peer is bob and the new peer is cara. These are footprint counts only.
+- Local npm run verify passed (62 tests) with three CPUs after a ledger replay timed out under higher parallelism. No timeouts changed. CLI and stdio MCP agreed on both synthetic and saved simulation comparisons. Next, review limits against a representative project workload.
