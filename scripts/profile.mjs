@@ -4,6 +4,7 @@ import { createInterface } from 'node:readline'
 import { parseArgs } from 'node:util'
 import { StrKey } from '@stellar/stellar-sdk/base'
 import { analyze } from '../dist/core/index.js'
+import { recommendations } from '../dist/core/advice.js'
 import { metrics } from '../dist/core/compare.js'
 import { argument, scenario } from '../dist/stellar/capture-schema.js'
 import { simulateScenario } from '../dist/stellar/capture.js'
@@ -11,7 +12,7 @@ import { decodeBatch } from '../dist/stellar/decode.js'
 import { readJson } from './capture.mjs'
 import example from '../examples/global-scenario.json' with { type: 'json' }
 
-const usage = `collide profile [scenario.json] [--contract C...] [--out NEW_FOLDER] [--json]
+const usage = `collide profile [C… | scenario.json] [--contract C...] [--out NEW_FOLDER] [--json]
 Without a file, follow the prompts or press Enter for the voting example.
 A file argument requests immediate unsigned simulation on public Stellar Testnet.
 Use public inputs only. The default output directory is collide-profile.`
@@ -26,7 +27,49 @@ function convert(type, value) {
   return value
 }
 
-async function guided() {
+const signatureOf = fn => fn.name + '(' +
+  fn.inputs.map(i => i.name + ': ' + i.type).join(', ') + ') → ' +
+  (fn.outputs.join(', ') || 'void') + (fn.supported ? '' : ' [needs argsXdr]')
+
+export async function inspect(contract, json) {
+  const { discover } = await import('../dist/stellar/discovery.js')
+  const methods = await discover(contract)
+  if (!methods.length) throw new Error('No public methods found.')
+  return json ? JSON.stringify({ network: 'testnet', contract, methods }) : methods.map(signatureOf).join('\n')
+}
+
+async function automatic(contract, ask) {
+  const { discover, generate } = await import('../dist/stellar/discovery.js')
+  const methods = await discover(contract)
+  for (const method of methods) console.error(signatureOf(method))
+  if (!methods.some(m => m.supported)) throw new Error('No supported methods. Use a scenario with argsXdr.')
+  const name = await ask('Choose a method by name', s => methods.some(m => m.name === s && m.supported))
+  const fn = methods.find(m => m.name === name)
+  const source = await ask('Public source G…', s => StrKey.isValidEd25519PublicKey(s))
+  const count = Number(await ask('Calls, 2–200 (Enter for 4)',
+    s => !s || (/^\d+$/.test(s) && Number(s) >= 2 && Number(s) <= 200)) || 4)
+  const first = fn.inputs.find(i => i.type === 'Address') ?? fn.inputs[0]
+  const vary = first ? await ask('Input to vary (Enter for ' + first.name + ')',
+    s => !s || fn.inputs.some(i => i.name === s)) || first.name : undefined
+  const constants = new Map()
+  for (const input of fn.inputs) {
+    if (input.name === vary) continue
+    const value = await ask('Fixed ' + input.name + ' (' + input.type + ', Enter for sample)')
+    if (value) constants.set(input.name, convert(input.type.toLowerCase(), value))
+  }
+  const plan = generate(contract, fn, source, count, vary, constants)
+  console.error('Generated public test inputs. Synthetic addresses may not have balances or permissions.')
+  if (!vary || fn.inputs.find(i => i.name === vary).type === 'Bool')
+    console.error('Inputs may repeat. Check that this represents your use case.')
+  for (const call of plan.calls.slice(0, 4))
+    console.error(call.id, JSON.stringify(call.args.map(a => a.value)))
+  if (count > 4) console.error('… last call', JSON.stringify(plan.calls.at(-1).args.map(a => a.value)))
+  const simulate = await ask('Simulate ' + count + ' calls now? [y/N] (Enter saves scenario only)',
+    s => /^(y|n|yes|no)?$/i.test(s))
+  return { plan, saveOnly: !/^y/i.test(simulate) }
+}
+
+async function guided(target) {
   const rl = createInterface({ input: process.stdin, output: process.stderr, crlfDelay: Infinity })
   const lines = rl[Symbol.asyncIterator]()
   async function ask(prompt, valid = () => true) {
@@ -40,6 +83,7 @@ async function guided() {
   }
   try {
     console.error('Stellar Testnet · Public inputs only. Never enter a secret key.')
+    if (target) return await automatic(target, ask)
     const contract = await ask('Contract C… (Enter for four example votes)',
       s => !s || StrKey.isValidContract(s))
     if (!contract) return example
@@ -78,7 +122,11 @@ export async function profile(args, json) {
   if (values.help) return usage
   if (positionals.length > 1 || (values.contract !== undefined &&
       (!positionals.length || !StrKey.isValidContract(values.contract)))) throw new Error(usage)
-  const raw = positionals.length ? await readJson(positionals[0]) : await guided()
+  const [file] = positionals
+  const direct = file && StrKey.isValidContract(file)
+  if (direct && values.contract) throw new Error(usage)
+  const generated = direct ? await guided(file) : undefined
+  const raw = generated ? generated.plan : file ? await readJson(file) : await guided()
   const parsed = scenario.safeParse(raw)
   if (!parsed.success || parsed.data.calls.length < 2)
     throw new Error('Expected a Testnet scenario with 2–200 calls. Use scenario.json instead of capture.json.')
@@ -100,6 +148,10 @@ export async function profile(args, json) {
     throw error
   }
   await save('scenario.json', input)
+  if (generated?.saveOnly) {
+    const path = join(values.out, 'scenario.json')
+    return json ? JSON.stringify({ simulated: false, path }) : 'Saved ' + path + ' without simulation.'
+  }
   console.error('Simulating ' + input.calls.length + ' independent calls on public Stellar Testnet…')
   const capture = await simulateScenario(input)
   const batch = decodeBatch(capture)
@@ -109,7 +161,8 @@ export async function profile(args, json) {
     ...h, label: batch.keys.get(h.key).label,
     pair: report.edges.find(edge => edge.keys.includes(h.key)).pair,
   }))
-  const result = { origin: 'simulation', network: 'testnet', ledgers, ...metrics(report), hotspots }
+  const advice = recommendations(report).map(h => ({ ...h, label: batch.keys.get(h.key).label }))
+  const result = { advice, origin: 'simulation', network: 'testnet', ledgers, ...metrics(report), hotspots }
   await save('capture.json', capture)
   await save('report.json', result)
   if (json) return JSON.stringify(result)
@@ -118,6 +171,8 @@ export async function profile(args, json) {
     'Testnet · ' + result.nodes + ' calls · ' + result.conflictingPairs + '/' + result.possiblePairs + ' potential conflicts',
     top ? 'Top key ' + JSON.stringify(top.label) + ' affects ' + top.affectedPairs + ' pairs including ' +
       top.pair.join(' / ') : 'No shared key with write access in these simulations.',
+    ...(top ? [advice[0].suggestion,
+      'Ignoring this key alone would leave ' + advice[0].remainingPairs + ' conflicting pairs. Reprofile to validate.'] : []),
     ledgers.length > 1 ? 'Multiple ledgers observed. State may differ between calls.' : 'Ledger ' + ledgers[0],
     'Saved scenario.json, capture.json and report.json in ' + JSON.stringify(values.out),
     'Import capture.json in the explorer to inspect permissions.',

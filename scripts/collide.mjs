@@ -1,15 +1,18 @@
 #!/usr/bin/env node
+import { recommendations } from '../dist/core/advice.js'
 import { evaluate, threshold } from './policy.mjs'
 import { analyze, InputError } from '../dist/core/index.js'
-import { compareBatches, metrics } from '../dist/core/compare.js'
+import { writeFile } from 'node:fs/promises'
+import { match, visual } from '../dist/stellar/visual.js'
+import { metrics } from '../dist/core/compare.js'
 import { decodeBatch } from '../dist/stellar/decode.js'
 import { capture, readJson } from './capture.mjs'
 
 const usage = `COLLIDE · local Soroban footprint profiler
-  collide profile [scenario.json] [--contract C...] [--out NEW_FOLDER] [--json]
+  collide discover C... [--json]\n  collide profile [C... | scenario.json] [--contract C...] [--out NEW_FOLDER] [--json]
   collide capture --simulate scenario.json | --receipts receipts.json | --recorded global|partitioned
   collide analyze workload.json [--json]
-  collide compare baseline.json candidate.json [--json]
+  collide compare baseline.json candidate.json [--html report.html] [--json]
   collide check baseline.json candidate.json --max-regression-pp N [--json]
 Capture always emits JSON. Exit 0 success, 1 above threshold, 2 invalid input or runtime error.`
 
@@ -27,9 +30,17 @@ function summary(data) {
 
 async function run([command, ...files]) {
   if (command === '--help' && !files.length && !json) return usage
+  if (command === 'discover' && files.length === 1)
+    return (await import('./profile.mjs')).inspect(files[0], json)
   if (command === 'profile') return (await import('./profile.mjs')).profile(files, json)
   if (command === 'capture') return JSON.stringify(await capture(files))
   const check = command === 'check'
+  let output
+  if (command === 'compare' && files.length === 4 && files[2] === '--html') {
+    output = files[3]
+    if (!output.endsWith('.html')) throw new Error('Use a new .html path.')
+    files.splice(2)
+  }
   if (files.slice(0, 2).some(file => file.startsWith('--')))
     throw new Error(usage)
   if (command === 'analyze' && files.length === 1) {
@@ -42,21 +53,25 @@ async function run([command, ...files]) {
     }))
     const top = hotspots[0]
     const coverage = { received: batch.received, failed: batch.failed, other: batch.other }
-    if (json) return JSON.stringify({ origin, coverage, ...data, hotspots })
+    const advice = recommendations(report)
+    if (json) return JSON.stringify({ origin, coverage, ...data, hotspots, advice })
     return [
       origin + ' · ' + data.nodes + '/' + batch.received + ' calls analyzed · ' + summary(data),
       top ? 'Top key ' + JSON.stringify(top.label) + ' affects ' + top.affectedPairs + ' pairs' : 'No contested keys',
+      ...(top ? [advice[0].suggestion] : []),
     ].join('\n')
   }
   if (!(command === 'compare' && files.length === 2) &&
       !(check && files.length === 4 && files[2] === '--max-regression-pp')) throw new Error(usage)
   const max = check ? threshold(files[3]) : null
-  const before = decodeBatch(await readJson(files[0]))
-  const after = decodeBatch(await readJson(files[1]))
-  const origins = [before.origin ?? before.kind, after.origin ?? after.kind]
-  if (origins.includes('testnet') || origins[0] !== origins[1])
-    throw new Error('Use two synthetic workloads or two captures of the same origin')
-  const data = compareBatches(before.calls, after.calls)
+  const matched = match(await readJson(files[0]), await readJson(files[1]))
+  const { origins, data } = matched
+  if (output) {
+    const html = visual(matched)
+    try { await writeFile(output, html, { flag: 'wx' }) }
+    catch { throw new Error('Cannot write comparison. Choose a new .html file.') }
+    console.error('Saved offline comparison to ' + JSON.stringify(output))
+  }
   const { deltaPP, policy } = evaluate(data, max)
   if (policy && !policy.passed) process.exitCode = 1
   if (json) return JSON.stringify({ ...data, origins, deltaPP, policy })

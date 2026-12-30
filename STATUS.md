@@ -209,3 +209,13 @@ Review by importing the two saved vote captures, inspecting the shared counter a
 - Ran the hosted archive via npx in a fresh directory with an empty npm cache. Demo and init passed. Live profile reported six conflicting pairs and Count at Testnet ledger 6515373.
 - Local verify (56 tests), smoke:mcp and smoke:preview passed. A separately packed @collide-official/cli@0.1.0 passed isolated installation, both MCP launch paths, profiling and npm publish --dry-run.
 - [Release steps](docs/release.md). The owner selected @collide-official. An isolated global installation ran collide demo. Publication requires an authenticated maintainer, and the post-publication install remains open. The website uses the hosted archive.
+
+## P4.9–P4.12 Contract discovery through visual comparison
+
+2026-12-30 · feat/p4-9-12-contract-profiler on 2c8c662 · implemented, reviewer pending.
+
+- P4.9 and P4.10. Discovered vote and total from the deployed Testnet interface. Generated four deterministic voters for candidate 7 and reviewed them before unsigned simulation. Complex inputs still require manual scenarios.
+- P4.11. Six of six pairs shared Count at ledger 6518753. Removing that sole cause leaves zero in the model. The advice suggests testing partitioning and checking read costs.
+- P4.12. Replayed identical calls against the partitioned contract at ledger 6518755. The standalone report showed six removed and zero added. Different ledgers and a small generated sample limit the inference to these footprints.
+- npm run verify (60 tests), smoke:mcp, smoke:preview and browser smoke passed locally. Used a local Chromium executable for Playwright. Fixed a two-file loading race and increased the mocked MCP parity test timeout after a parallel timeout.
+- [Reproduce the experiment](docs/discovery.md) or open Get started → Compare → Try saved Testnet votes. Next, review with a representative developer workload. Registry publication remains deferred.

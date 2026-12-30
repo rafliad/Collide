@@ -1,5 +1,7 @@
 # Try COLLIDE without cloning the repository
 
+Run `npx --yes ./collide-preview.tgz profile CONTRACT_ID` with a Testnet contract address for discovery and sample generation. See the [comparison walkthrough](https://github.com/rafliad/Collide/blob/master/docs/discovery.md).
+
 With Node 24 and npm, run the hosted preview directly. This downloads executable code from the project website. The first command uses saved simulations. The second sends public inputs to Stellar Testnet.
 
 ```sh

@@ -33,6 +33,9 @@ collide profile
 
 ## Profile your contract
 
+Pass a deployed Testnet address after profile for automatic method discovery and sample generation. Use discover with the same address to list methods only. Compare matching captures with compare before.json after.json --html report.html.
+
+
 ```sh
 npx --yes {{spec}} profile
 ```

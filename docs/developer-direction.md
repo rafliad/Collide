@@ -62,3 +62,12 @@ Use the hosted archive for one-command access. [Prepare the npm release](release
 ## Demo sequence
 
 Show the recorded ledger’s six pairs, exclude Balance and inspect why three remain. Compare the synthetic 100-vote layouts and inspect a changed pair. Finish with the separate four-voter Testnet evidence in [testnet.md](testnet.md). The votes span multiple ledgers and the four voters were chosen to cover all partitions.
+
+### P4.9–P4.12 · Contract discovery through visual comparison
+
+Follow the [Testnet walkthrough](discovery.md). The four phases share one review and one installation.
+
+- **P4.9** — Discover methods and named arguments by contract ID. Unsupported types must be marked and manual input preserved.
+- **P4.10** — Vary a selected argument deterministically, keep other values fixed and allow review or saving before unsigned simulation.
+- **P4.11** — Rank storage suggestions by measured conflicts, show what would remain if only one key were ignored and disclose consistency and read costs.
+- **P4.12** — Compare two matched captures locally in the explorer or in an offline HTML report. Show additions and removals separately and reject mismatched calls.

@@ -5,7 +5,7 @@ import { excludeKey } from '../core/index.js'
 import type { Model } from './model.js'
 import './start.css'
 
-const paths = ['Demo', 'CLI', 'MCP'] as const
+const paths = ['Demo', 'Compare', 'CLI', 'MCP'] as const
 const archive = import.meta.env.DEV ? '/dist/collide-preview.tgz' : '/collide-preview.tgz'
 const docs = 'https://github.com/rafliad/Collide/blob/master/docs/'
 
@@ -67,6 +67,61 @@ function Demo({ example }: { example: Model }) {
   )
 }
 
+function Comparison() {
+  const [html, setHtml] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function compare(form?: HTMLFormElement) {
+    setError('')
+    setHtml('')
+    setBusy(true)
+    try {
+      const files = form && new FormData(form)
+      const { match, visual } = await import('./load.js')
+      async function read(name: string) {
+        const file = files?.get(name)
+        if (!(file instanceof File) || !file.size || file.size > 5 * 1024 * 1024)
+          throw new Error('Choose two nonempty JSON files up to 5 MiB each.')
+        return JSON.parse(await file.text())
+      }
+      const inputs = form ? [await read('Before'), await read('After')] : [
+        (await import('../../fixtures/captures/global-votes.json')).default,
+        (await import('../../fixtures/captures/partitioned-votes.json')).default,
+      ]
+      setHtml(visual(match(inputs[0], inputs[1])))
+    } catch (e) {
+      setError(e instanceof SyntaxError ? 'Invalid JSON file.' :
+        e instanceof Error ? e.message : 'Could not compare these workloads.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      <h2>Compare workloads</h2>
+      {html ? (
+        <>
+          <button onClick={() => setHtml('')}>Choose other files</button>
+          <iframe title="Conflict comparison" sandbox="" srcDoc={html} />
+        </>
+      ) : (
+        <>
+          <p>Choose two capture.json files with matching calls, or two synthetic workloads. Files stay on this device.</p>
+          <form onSubmit={e => { e.preventDefault(); void compare(e.currentTarget) }}>
+            {['Before', 'After'].map(name => (
+              <label key={name}>{name}<input type="file" required name={name} accept=".json" disabled={busy} /></label>
+            ))}
+            <button className="get-file" disabled={busy}>Compare files</button>
+          </form>
+          <button disabled={busy} onClick={() => void compare()}>Try saved Testnet votes</button>
+          {busy && <p role="status">Comparing…</p>}
+          {error && <p role="alert">{error}</p>}
+        </>
+      )}
+    </>
+  )
+}
+
 function Setup({ mcp }: { mcp: boolean }) {
   return (
     <>
@@ -87,9 +142,9 @@ function Setup({ mcp }: { mcp: boolean }) {
         <>
           <p>Run the hosted preview in your terminal. npm downloads the CLI and its dependencies on first use. The demo uses saved simulations.</p>
           <Snippet label="demo" text="npx --yes https://collide.rafliad.site/collide-preview.tgz demo" />
-          <p>For live simulation, enter a deployed contract or press Enter for four votes. Use public inputs only. Calls go to Stellar Testnet.</p>
+          <p>Append a contract ID after profile to discover its methods and generate calls. Without an ID, press Enter for four votes. Use public inputs only. Calls go to Stellar Testnet.</p>
           <Snippet label="profile" text="npx --yes https://collide.rafliad.site/collide-preview.tgz profile" />
-          <p>Choose Import JSON in the explorer and open <code>collide-profile/capture.json</code>.</p>
+          <p>Choose Compare for two workloads or Import JSON for one. Open <code>collide-profile/capture.json</code>.</p>
           <a className="get-file" download="collide-preview.tgz" href={archive}><Download />Download preview</a>
           <p>Prefer a local copy? Replace the URL with <code>./collide-preview.tgz</code> in the download folder.</p>
           <a href={docs + 'preview.md'}>Profile another deployment ↗</a>
@@ -105,14 +160,14 @@ export function GetStarted({ example }: { example: Model }) {
   return (
     <>
       <button className="get-started" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>Get started</button>
-      {createPortal(<dialog className="start-panel" ref={dialog} aria-label="Get started">
+      {createPortal(<dialog className="start-panel" data-path={path} ref={dialog} aria-label="Get started">
         <div className="between">
           <div className="path-picker">
             {paths.map(item => <button key={item} aria-pressed={item === path} onClick={() => choose(item)}>{item}</button>)}
           </div>
           <button aria-label="Close setup" onClick={() => dialog.current?.close()}><X /></button>
         </div>
-        {path === 'Demo' ? <Demo example={example} /> : <Setup key={path} mcp={path === 'MCP'} />}
+        {path === 'Demo' ? <Demo example={example} /> : path === 'Compare' ? <Comparison /> : <Setup key={path} mcp={path === 'MCP'} />}
       </dialog>, document.body)}
     </>
   )

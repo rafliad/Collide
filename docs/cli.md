@@ -1,5 +1,7 @@
 # Check Soroban contention from a terminal
 
+[Discover methods, generate calls and compare layouts](discovery.md)
+
 Run [profile](preview.md#profile-your-own-testnet-contract) for a guided Testnet simulation. From a built checkout use `npm run --silent collide -- profile`.
 
 Use this when you have two versions of a contract and want to know whether previously independent calls now share writable storage. The CLI reads workloads you supply. It does not infer storage access from a Git diff.

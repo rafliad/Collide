@@ -8,7 +8,7 @@ import { release } from './release.mjs'
 
 const candidate = process.argv[2] === '--release' ? release() : null
 const metadata = candidate?.manifest ?? {
-  name: 'collide-soroban-preview', version: '0.1.0-preview.2', private: true,
+  name: 'collide-soroban-preview', version: '0.1.0-preview.3', private: true,
 }
 const stage = mkdtempSync(join(tmpdir(), 'collide-pack-'))
 const output = candidate ? 'dist/collide-release.tgz' : 'dist/collide-preview.tgz'
