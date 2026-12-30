@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
@@ -86,9 +86,23 @@ try {
   await sky.reload()
   await reasons.first().waitFor()
   assert.deepEqual(chunks(), ['Scene', 'index'])
-  const setup = sky.getByRole('link', { name: 'Connect MCP' })
-  assert(await setup.isVisible())
-  assert.equal(await setup.getAttribute('href'), 'https://github.com/rafliad/Collide/blob/master/docs/mcp.md')
+  const setup = sky.getByRole('button', { name: 'Get started' })
+  const dialog = sky.getByRole('dialog', { name: 'Get started' })
+  const setupAction = name => dialog.getByRole('button', { name, exact: true }).click()
+  await setup.click()
+  await setupAction('Exclude Balance')
+  assert.equal(await dialog.locator('line').count(), 3)
+  await setupAction('Restore Balance')
+  assert.equal(await dialog.locator('line').count(), 6)
+  await setupAction('CLI')
+  await setupAction('Copy profile')
+  assert.equal(await sky.evaluate(() => navigator.clipboard.readText()), 'npx --yes ./collide-preview.tgz profile')
+  const downloaded = sky.waitForEvent('download')
+  await dialog.getByRole('link', { name: 'Download preview' }).click()
+  const file = await downloaded
+  assert.equal(file.suggestedFilename(), 'collide-preview.tgz')
+  assert(readFileSync(await file.path()).equals(readFileSync('dist/collide-preview.tgz')))
+  await setupAction('Close setup')
   console.log('Cold route and deferred renderer requests passed.')
   assert.equal(await sky.locator('canvas').count(), 1)
   const skyButton = (name) => sky.getByRole('button', { name, exact: true })
@@ -140,6 +154,14 @@ try {
   await sky.getByRole('button', { name: 'Reset view' }).click()
   await sky.setViewportSize({ width: 390, height: 844 })
   await fullViewport()
+  assert(Number.parseFloat(await setup.evaluate(el => getComputedStyle(el).fontSize)) >= 12)
+  await setup.click()
+  await setupAction('MCP')
+  assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth))
+  await setupAction('Copy configuration command')
+  assert.match(await sky.evaluate(() => navigator.clipboard.readText()), /start.mjs mcp-config$/)
+  await sky.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden' })
   await reasons.filter({ hasText: '3' }).first().click()
   await inspector.waitFor()
   assert((await inspector.boundingBox()).y > 300)

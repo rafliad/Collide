@@ -27,6 +27,7 @@ import './voting.css'
 
 import './universe.css'
 import './sky.css'
+import { GetStarted } from './GetStarted.js'
 
 declare const __RECORDED_BATCH__: ReturnType<typeof pack>
 const example = createModel(unpack(__RECORDED_BATCH__))
@@ -326,14 +327,7 @@ function App() {
                 </>
               )}
             </a>
-            <a
-              className="switch-view"
-              href="https://github.com/rafliad/Collide/blob/master/docs/mcp.md"
-              aria-label="Connect MCP"
-              title="Connect MCP"
-            >
-              MCP
-            </a>
+            <GetStarted example={example} />
             <button hidden={playing} onClick={() => help.current?.showModal()}>
               <CircleHelp />
               Guide

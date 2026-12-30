@@ -1,5 +1,7 @@
 # Try COLLIDE without cloning the repository
 
+In the web explorer, choose **Get started → CLI → Download preview**. Keep the .tgz intact. The same archive is available from GitHub Actions as described below.
+
 Use Node 24 with npm. Open a successful [Verify run](https://github.com/rafliad/Collide/actions/workflows/verify.yml) for a revision you trust that includes the preview. Download the **collide-preview** artifact. Extract the GitHub ZIP and keep the .tgz intact. From its folder run
 
 ```sh

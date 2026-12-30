@@ -4,7 +4,7 @@ Help a Soroban developer answer one question before merging a change. Which call
 
 ## First user journey
 
-1. Follow the MCP link from the profiler. Generate a local client configuration and connect without a wallet.
+1. Choose Get started → MCP in the profiler. Generate a local client configuration and connect without a wallet.
 2. Ask the agent to compare the bundled global and partitioned voting workloads. Follow one changed pair into the keys and permissions.
 3. Repeat with two versions of the developer’s own workload. Keep the call IDs, arguments, scenario and starting conditions comparable.
 4. Eventually run the same comparison in a pull request. A reviewer should be able to reproduce the result locally.
@@ -49,9 +49,15 @@ Use [profile](preview.md#profile-your-own-testnet-contract) to collect typed cal
 
 **Done when** the archive can guide a first run, save the capture and report, replay the same calls against a second deployment and compare both results without replacing prior files.
 
-### Next · Onboarding and distribution
+### P4.7 · Explorer onboarding
 
-Expose onboarding in the explorer and verify registry ownership before publishing. Hosted access remains separate and needs a privacy model for submitted workloads, request limits and an explicit retention policy.
+Open Get started for a recorded demo, standalone CLI download and local MCP setup.
+
+**Done when** visitors can explore the Balance exclusion without replacing their workload, copy setup commands on mobile and desktop and download the same archive verified in CI.
+
+### Next · Distribution
+
+Verify registry ownership before publishing. Hosted access remains separate and needs a privacy model for submitted workloads, request limits and an explicit retention policy.
 
 ## Demo sequence
 
