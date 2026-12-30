@@ -54,3 +54,5 @@ On Windows use `node ..\Collide\scripts\collide.mjs` and run the commands indivi
 - Add `--json` for a machine-readable report on stdout. Capture always emits JSON. Exit **0** means success, **1** means the increase exceeds policy (report on stdout), and **2** means a usage, input or runtime error (diagnostic on stderr). Checking a rate with fewer than two calls returns **2**.
 
 For a second view, import the captures in the explorer or send the same JSON objects to [MCP](mcp.md) as baseline and candidate in compare_batches. Use inspect_pair on a changed pair to see why it changed. Run `npm run smoke:cli` after building to verify parity with the local MCP server.
+
+For automatic checks on the voting contract, see [pull request checks](pr-checks.md).
