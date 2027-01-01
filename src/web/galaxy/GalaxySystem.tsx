@@ -1,4 +1,4 @@
-// Adapted from Cosmograph, MIT © 2026 Interspace Venture. See licenses/cosmograph-MIT.txt.
+// Adapted rendering code, MIT © 2026 Interspace Venture. See THIRD-PARTY-NOTICES.txt.
 import * as THREE from 'three'
 const mulberry32 = (a: number) => () => {
   let t = (a += 0x6d2b79f5)
@@ -466,7 +466,7 @@ export default function GalaxySystem({
   const elapsed = useRef(0)
   const callLabels = useRef(new Map<string, THREE.Group>())
   const badges = useRef(new Map<string, THREE.Group>())
-  // Cosmograph's time-based planet positions, sampled before camera and HTML projection.
+  // Time-based planet positions, sampled before camera and HTML projection.
   useFrame((_, delta) => {
     if (firstFrame.current) {
       firstFrame.current = false

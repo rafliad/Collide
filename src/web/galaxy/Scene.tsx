@@ -1,4 +1,4 @@
-// Adapted from Cosmograph, MIT © 2026 Interspace Venture. See licenses/cosmograph-MIT.txt.
+// Adapted rendering code, MIT © 2026 Interspace Venture. See THIRD-PARTY-NOTICES.txt.
 import GalaxySystem from './GalaxySystem.js'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useEffect, useRef, useState, type ComponentProps } from 'react'

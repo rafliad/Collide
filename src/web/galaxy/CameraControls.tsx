@@ -1,4 +1,4 @@
-// Adapted from Cosmograph, MIT © 2026 Interspace Venture. See licenses/cosmograph-MIT.txt.
+// Adapted rendering code, MIT © 2026 Interspace Venture. See THIRD-PARTY-NOTICES.txt.
 import { useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { useRef, useLayoutEffect, useMemo } from 'react'

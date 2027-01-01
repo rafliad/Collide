@@ -42,11 +42,6 @@ The floating **Inspector** opens on selection. Collapse it with Escape or the cl
 and reopen it to resume inspection. On phones it occupies the lower half of the screen.
 The map and inspector also work when WebGL is unavailable.
 
-The rendering and camera code adapts [Cosmograph](https://github.com/Interspace-Ventures/cosmograph)
-by Interspace Venture under the [MIT license](licenses/cosmograph-MIT.txt).
-COLLIDE supplies the Soroban analysis, report projection, inspector, voting experiment, scheduling
-exercise and MCP tools. See [migration evidence](docs/rebranding.md) and [credits](THIRD-PARTY-NOTICES.txt).
-
 ## Compare two voting contracts
 
 Open [Compare voting layouts](http://127.0.0.1:4173/#voting) after startup.
