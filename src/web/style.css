@@ -141,11 +141,9 @@ footer,
   font-weight: 850;
   letter-spacing: -0.035em;
 }
-.brand svg {
+.brand img {
   width: 32px;
   height: 32px;
-  color: var(--purple);
-  stroke-width: 2.6;
 }
 .brand span {
   font-size: 14px;

@@ -235,3 +235,7 @@ Review by importing the two saved vote captures, inspecting the shared counter a
 ## P4.17 Native developer documentation
 
 2027-01-01 · Review pending. Open /docs from Get started or Guide. Search for mcp-config, reload the MCP chapter and copy the setup commands. Local route checks returned 200 for both slash forms and the assets in dev and preview. 62 unit tests passed. Browser checks run in CI because this workspace lacks a working Chromium binary. Hosted deployment remains unverified.
+
+## P4.18 Shared identity
+
+2027-01-01 · Review pending. Explorer, arrival animation, docs and both favicons reference /collide.svg. Verify the header mark remains visible on narrow phones. Browser assertions check the shared path on both pages.

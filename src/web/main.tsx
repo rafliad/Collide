@@ -10,7 +10,6 @@ import {
   X,
   Activity,
   CircleHelp,
-  Orbit,
   Puzzle as PuzzleIcon,
 } from 'lucide-react'
 import { unpack, type pack } from './recorded.js'
@@ -300,7 +299,7 @@ function App() {
       <header>
         <div className="wrap between">
           <div className="brand">
-            <Orbit />
+            <img src="/collide.svg" alt="" width="34" height="34" />
             COLLIDE
           </div>
           <nav className="actions">

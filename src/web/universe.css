@@ -51,9 +51,6 @@ header .wrap {
   letter-spacing: 0.085em;
   font-size: 18px;
 }
-.brand svg {
-  stroke-width: 1.7;
-}
 header .actions {
   gap: 16px;
   flex-direction: row;
@@ -382,8 +379,8 @@ footer a:first-of-type {
     font-size: 14px;
     gap: 5px;
   }
-  .brand svg {
-    width: 23px;
+  .brand img {
+    width: 23px; height: 23px;
   }
   .source {
     font-size: 11px;
