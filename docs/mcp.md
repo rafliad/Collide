@@ -1,5 +1,7 @@
 # Connect COLLIDE to a coding agent
 
+For a remote client, see [Streamable HTTP setup](remote-mcp.md). The hosted service offers ten tools when enabled. The following instructions cover the four local tools.
+
 The structured analyze_batch result includes advice for up to three hotspots. Match hotspotIndex to the zero-based ranking. remainingPairs models ignoring just that key. For comparisons, use the same origin, call IDs, methods, source accounts and arguments.
 
 ## Start from npm

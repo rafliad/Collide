@@ -247,3 +247,13 @@ Review by importing the two saved vote captures, inspecting the shared counter a
 ## P4.20 Public npm onboarding
 
 2027-01-02 · Registry install verified, reviewer pending. Ran npx --yes @collide-official/cli@0.1.0 demo and init with a fresh cache on Node 24. Saved simulation results went from six conflicting pairs to zero. Loaded the exact documentation configuration via stdio from the warm cache offline, listed all four tools and called compare_batches on synthetic votes (4,950 to 1,200 pairs). The preview remains a separate development download. No hosted MCP endpoint is advertised.
+
+## P7.1–P7.10 Remote MCP
+
+2027-01-02 · One review on 7a85478. Implementation complete, activation and hosted verification pending.
+
+- P7.1–2. Shared server factory keeps the local four-tool surface and adds a ten-tool Streamable HTTP endpoint. SDK loopback discovery and calls passed.
+- P7.3. Tested origin rejection, byte cap, batch rejection, disabled mode, unavailable quota backend and inclusive budget boundaries with mocked counters. Real shared Redis verification remains open.
+- P7.4. Get started and /docs#remote include the URL, local fallback and privacy boundaries.
+- P7.5–8. npm run smoke:remote -- --live exercised discovery, generation, simulation and profiling over loopback against Stellar Testnet. Four generated votes at ledger 6564507 produced six potential conflicts. Fixture version also passed.
+- P7.9–10. Verified recommendations and documentation with the SDK. MCP Inspector CLI independently listed ten tools against the local HTTP service. Raw HTTP test listed tools and requested privacy information. Local npm run verify passed with 67 tests. See docs/remote-mcp.md for production enablement, verification and rollback. No production secrets configured, no deployment or publication performed.

@@ -1,5 +1,7 @@
 # COLLIDE
 
+[Remote MCP setup and activation](docs/remote-mcp.md) · [Hosted tool reference](https://collide.rafliad.site/docs#remote)
+
 [Read the developer documentation](https://collide.rafliad.site/docs)
 
 [Catch a regression even when the conflict rate stays flat](docs/cli.md#catch-hidden-regressions)

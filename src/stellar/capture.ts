@@ -52,9 +52,9 @@ export function fromReceipts(rows: Array<{
   return checked({ kind: 'capture', origin: 'recorded', network: 'testnet', calls })
 }
 
-async function simulate(transaction: string, id: number) {
+async function simulate(transaction: string, id: number, signal?: AbortSignal) {
   const response = await fetch(rpc, {
-    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
+    method: 'POST', redirect: 'error', signal: AbortSignal.any([AbortSignal.timeout(10000), ...(signal ? [signal] : [])]),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id, method: 'simulateTransaction', params: { transaction } }),
   })
@@ -82,7 +82,7 @@ async function simulate(transaction: string, id: number) {
   return { ledger: latestLedger, transactionData }
 }
 
-export async function simulateScenario(input: unknown): Promise<Capture> {
+export async function simulateScenario(input: unknown, signal?: AbortSignal): Promise<Capture> {
   const parsed = scenario.safeParse(input)
   if (!parsed.success) throw new InputError('BAD_INPUT', 'Expected a Testnet invocation scenario.')
   const ids = new Set<string>()
@@ -114,7 +114,7 @@ export async function simulateScenario(input: unknown): Promise<Capture> {
   let bytes = 0
   for (const [index, { call, transaction }] of requests.entries()) {
     try {
-      const row = { ...call, ...await simulate(transaction, index + 1) }
+      const row = { ...call, ...await simulate(transaction, index + 1, signal) }
       bytes += Buffer.byteLength(JSON.stringify(row))
       if (bytes > limit) throw new Error('Capture exceeds 5 MiB')
       calls.push(row)
