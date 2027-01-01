@@ -7,7 +7,6 @@ import './start.css'
 
 const paths = ['Demo', 'Compare', 'CLI', 'MCP'] as const
 const archive = import.meta.env.DEV ? '/dist/collide-preview.tgz' : '/collide-preview.tgz'
-const docs = 'https://github.com/rafliad/Collide/blob/master/docs/'
 
 function Snippet({ text, label }: { text: string; label: string }) {
   const [status, setStatus] = useState('')
@@ -136,7 +135,7 @@ function Setup({ mcp }: { mcp: boolean }) {
           <Snippet label="configuration command" text="node ./collide-tools/node_modules/collide-soroban-preview/scripts/start.mjs mcp-config" />
           <p>Add the printed entry to your client’s stdio settings. Keep the folder in place, restart the client and try this prompt.</p>
           <Snippet label="prompt" text="Use COLLIDE to compare the global and partitioned voting examples. Why did vote000 and vote001 stop colliding?" />
-          <a href={docs + 'mcp.md'}>MCP tool reference ↗</a>
+          <a href="/docs#mcp">MCP tool reference →</a>
         </>
       ) : (
         <>
@@ -147,7 +146,7 @@ function Setup({ mcp }: { mcp: boolean }) {
           <p>Choose Compare for two workloads or Import JSON for one. Open <code>collide-profile/capture.json</code>.</p>
           <a className="get-file" download="collide-preview.tgz" href={archive}><Download />Download preview</a>
           <p>Prefer a local copy? Replace the URL with <code>./collide-preview.tgz</code> in the download folder.</p>
-          <a href={docs + 'preview.md'}>Profile another deployment ↗</a>
+          <a href="/docs#profile">Profile another deployment →</a>
         </>
       )}
     </>
@@ -168,6 +167,7 @@ export function GetStarted({ example }: { example: Model }) {
           <button aria-label="Close setup" onClick={() => dialog.current?.close()}><X /></button>
         </div>
         {path === 'Demo' ? <Demo example={example} /> : path === 'Compare' ? <Comparison /> : <Setup key={path} mcp={path === 'MCP'} />}
+        <a href="/docs" style={{color: "#ffbd92"}}>Developer docs →</a>
       </dialog>, document.body)}
     </>
   )

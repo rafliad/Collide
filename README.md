@@ -1,5 +1,7 @@
 # COLLIDE
 
+[Read the developer documentation](https://collide.rafliad.site/docs)
+
 [Catch a regression even when the conflict rate stays flat](docs/cli.md#catch-hidden-regressions)
 
 [Discover a deployed contract, generate calls and compare two layouts](docs/discovery.md) · **Get started → Compare** in the explorer
