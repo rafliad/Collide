@@ -1,7 +1,7 @@
 // Build an npm candidate independently of the private web preview.
 export function release() {
   const name = '@collide-official/cli'
-  const version = '0.1.0'
+  const version = '0.1.1'
   const spec = name + '@' + version
   const manifest = {
     name, version,
