@@ -6,14 +6,14 @@
 
 [Discover a deployed contract, generate calls and compare two layouts](docs/discovery.md) · **Get started → Compare** in the explorer
 
-With Node 24 and npm, run the hosted preview directly. This downloads executable code from the project website. The first command uses saved simulations. The second sends public inputs to Stellar Testnet.
+With Node 24 and npm, run [COLLIDE from npm](https://www.npmjs.com/package/@collide-official/cli). No global installation is required. The first command uses saved simulations. The second sends public inputs to Stellar Testnet.
 
 ```sh
-npx --yes https://collide.rafliad.site/collide-preview.tgz demo
-npx --yes https://collide.rafliad.site/collide-preview.tgz profile
+npx --yes @collide-official/cli@0.1.0 demo
+npx --yes @collide-official/cli@0.1.0 profile
 ```
 
-[Try the standalone preview](docs/preview.md) · [PR checks](docs/pr-checks.md) · [CLI quickstart](docs/cli.md) · [Capture footprints](docs/capture.md) · [Connect MCP](docs/mcp.md) · [Developer roadmap](docs/developer-direction.md)
+[Connect your coding agent](https://collide.rafliad.site/docs#mcp) · [Try the standalone preview](docs/preview.md) · [PR checks](docs/pr-checks.md) · [CLI quickstart](docs/cli.md) · [Capture footprints](docs/capture.md) · [Connect MCP](docs/mcp.md) · [Developer roadmap](docs/developer-direction.md)
 
 **Get started** in the explorer lets you test the shared Balance key, download the CLI or connect a local MCP agent. The demo leaves your current workload intact.
 

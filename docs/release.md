@@ -43,4 +43,4 @@ npm view @collide-official/cli@0.1.0 version
 npx --yes @collide-official/cli@0.1.0 demo
 ```
 
-Only then advertise the registry command. Until then, use the hosted preview.
+The first public release, @collide-official/cli@0.1.0, was verified on January 2, 2027. For future releases, substitute the new version throughout and update pinned examples only after verifying the public install.

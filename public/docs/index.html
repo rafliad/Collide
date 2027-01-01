@@ -26,9 +26,9 @@
 <h3>Try it without a wallet</h3>
 <ol><li>Open the <a href="/">explorer</a> and choose <b>Get started → Compare → Try saved Testnet votes</b>.</li><li>Each dot above represents a vote. Each line connects a pair that requests conflicting access. Expand <b>vote0</b> under Call impact to see its three lost peers.</li><li>Check the trade-off. Reading the total now requires six read-only entries instead of three. These four voters were chosen to cover all partitions.</li></ol>
 <h3>Run the same demo in a terminal</h3>
-<p>Use Node.js 24 and npm. <a href="/collide-preview.tgz" download>Download the CLI preview ↓</a> and open a terminal in its folder. All commands below use this archive.</p>
-<pre>npx --yes ./collide-preview.tgz demo
-npx --yes ./collide-preview.tgz init</pre>
+<p>Use Node.js 24 and npm. Run these commands in a fresh folder. The first run downloads <a href="https://www.npmjs.com/package/@collide-official/cli">COLLIDE from npm</a>. No global install is needed.</p>
+<pre>npx --yes @collide-official/cli@0.1.0 demo
+npx --yes @collide-official/cli@0.1.0 init</pre>
 <p>Run init once in a fresh directory. It creates <code>collide-starter</code> with saved captures, editable scenarios and a synthetic regression example.</p>
 </section>
 <section id="explorer">
@@ -43,15 +43,15 @@ npx --yes ./collide-preview.tgz init</pre>
 <section id="profile">
 <small>03 / Testnet</small><h2>Profile a contract</h2>
 <p>Use a deployed Testnet contract ID. Discovery contacts Stellar RPC to retrieve method signatures. Simulations use public inputs and never require a secret key.</p>
-<pre>npx --yes ./collide-preview.tgz discover CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE --json</pre>
-<pre>npx --yes ./collide-preview.tgz profile CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE --out baseline</pre>
+<pre>npx --yes @collide-official/cli@0.1.0 discover CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE --json</pre>
+<pre>npx --yes @collide-official/cli@0.1.0 profile CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE --out baseline</pre>
 <ol><li>Select <code>vote</code>. Use the example public source below.</li></ol>
 <pre>GDUD5PFO6DZNUSFJFOFRVJ5CWORK5STYZWWL4KN4HJVU5GPW6XD4BIVZ</pre>
 <p>Accept four calls, vary voter and set candidate to 7. Review the samples. Enter saves only the scenario. Type <code>y</code> to simulate each call independently and save the capture and report.</p>
 <p>Generated addresses are deterministic and unfunded. Replace them if the contract checks balances or authorization. Use realistic starting state. These calls do not commit state for the next invocation.</p>
 <h3>Replay on a second deployment</h3>
-<pre>npx --yes ./collide-preview.tgz profile baseline/scenario.json --contract CD72KPB7HXMBOJY4ITLVKJ4TQTD4IELRL25QVX77F423TLB5L6KZ3SBQ --out candidate
-npx --yes ./collide-preview.tgz compare baseline/capture.json candidate/capture.json --html comparison.html</pre>
+<pre>npx --yes @collide-official/cli@0.1.0 profile baseline/scenario.json --contract CD72KPB7HXMBOJY4ITLVKJ4TQTD4IELRL25QVX77F423TLB5L6KZ3SBQ --out candidate
+npx --yes @collide-official/cli@0.1.0 compare baseline/capture.json candidate/capture.json --html comparison.html</pre>
 <p>Choose new output names on each run. If Testnet has reset, use the saved files in <a href="#cli">CLI reference</a>.</p>
 </section>
 <section id="inputs">
@@ -74,29 +74,39 @@ npx --yes ./collide-preview.tgz compare baseline/capture.json candidate/capture.
 <section id="cli">
 <small>05 / Reference</small><h2>CLI reference</h2>
 <p>Run <a href="#start">init</a> first. These examples need no live Testnet connection.</p>
-<pre>npx --yes ./collide-preview.tgz --help
-npx --yes ./collide-preview.tgz analyze collide-starter/before.json --json
-npx --yes ./collide-preview.tgz compare collide-starter/before.json collide-starter/after.json --html votes.html</pre>
+<pre>npx --yes @collide-official/cli@0.1.0 --help
+npx --yes @collide-official/cli@0.1.0 analyze collide-starter/before.json --json
+npx --yes @collide-official/cli@0.1.0 compare collide-starter/before.json collide-starter/after.json --html votes.html</pre>
 <p><b>analyze</b> ranks contested keys. A hotspot’s affected pairs include all conflicts involving that key. Exclusive pairs disappear if you ignore only that key. Review suggestions against your consistency requirements.</p>
 <p><b>compare</b> matches call IDs. Captures must also match origin, methods, sources and encoded arguments. The deployment may differ. Verify equivalent starting conditions yourself.</p>
 <p>Open votes.html locally. Teal marks removed pairs, orange marks added pairs and blue-gray marks retained pairs. Each pair is mirrored across the diagonal. Expand Call impact to see individual changes. Use <code>--json</code> for structured output.</p>
 <p><b>capture</b> writes JSON to stdout. Use <code>--simulate scenario.json</code> for Testnet, <code>--receipts receipts.json</code> for recorded invocations or the built-in example below.</p>
-<pre>npx --yes ./collide-preview.tgz capture --recorded global</pre>
+<pre>npx --yes @collide-official/cli@0.1.0 capture --recorded global</pre>
 </section>
 <section id="checks">
 <small>06 / Automation</small><h2>Regression checks</h2>
 <p>The conflict rate divides conflicting pairs by all distinct pairs. In the synthetic swap, Alice stops conflicting with Bob and starts conflicting with Cara. Both rates are one third. Bob gains a read-only entry and a writable entry.</p>
-<pre>npx --yes ./collide-preview.tgz check collide-starter/swap-before.json collide-starter/swap-after.json --max-regression-pp 0 --max-added-pairs 0 --max-extra-reads 0 --max-extra-writes 0</pre>
+<pre>npx --yes @collide-official/cli@0.1.0 check collide-starter/swap-before.json collide-starter/swap-after.json --max-regression-pp 0 --max-added-pairs 0 --max-extra-reads 0 --max-extra-writes 0</pre>
 <p>This intentionally exits 1. Remove the last three limits to see the rate alone pass.</p>
 <dl><dt>--max-regression-pp</dt><dd>Required increase limit in percentage points, 0–100 with up to four decimal places.</dd><dt>--max-added-pairs</dt><dd>New pairs across the batch, even if others disappeared.</dd><dt>--max-extra-reads / --max-extra-writes</dt><dd>Largest increase in read-only or writable entries on any one call. Equality passes.</dd></dl>
 <p>In CI regenerate matched inputs from both revisions using a fixed workload. Fail on any nonzero exit. Code 0 means pass, 1 means policy failure and 2 means invalid input or runtime error. Rate checks require at least two calls.</p>
 </section>
 <section id="mcp">
 <small>07 / Integrations</small><h2>MCP for coding agents</h2>
-<p>Install the <a href="/collide-preview.tgz" download>preview archive</a> locally. Run these commands in its directory.</p>
-<pre>npm install --ignore-scripts --prefix ./collide-tools ./collide-preview.tgz
-node ./collide-tools/node_modules/collide-soroban-preview/scripts/start.mjs mcp-config</pre>
-<p>Merge the printed collide entry into your client’s mcpServers configuration. For other clients, register the printed executable and arguments as a local stdio server. Restart the client and verify four tools appear. Regenerate the configuration if you move the folder.</p>
+<p>Merge the collide entry into your client’s mcpServers settings. The server runs locally over stdio. npm downloads the package on first use.</p>
+<pre>{
+  "mcpServers": {
+    "collide": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "@collide-official/cli@0.1.0",
+        "mcp"
+      ]
+    }
+  }
+}</pre>
+<p>For clients with separate fields, use npx as the command and the three arguments above in order. Restart the client and verify four tools appear.</p>
 <dl><dt>analyze_batch</dt><dd>Send source and optionally excludeKey. Check coverage, hotspots and remaining pairs.</dd><dt>find_hotspots</dt><dd>Send source and optional offset. Follow nextOffset for more results.</dd><dt>inspect_pair</dt><dd>Provide source, left and right call IDs. Inspect permissions on each shared key.</dd><dt>compare_batches</dt><dd>Pass baseline and candidate as JSON objects, not file paths. Inspect impact.calls for new peers.</dd></dl>
 <h3>Try this prompt</h3>
 <pre>Compare the global and partitioned voting examples with COLLIDE. Inspect vote000 and vote001 in both layouts. Explain the read trade-off.</pre>
@@ -124,7 +134,7 @@ node scripts/check-votes.mjs --live</pre>
 <h3>Contract discovery fails</h3><p>Check the Testnet deployment and network connection. A reset can remove contracts. Use the saved demo to isolate network issues.</p>
 <h3>Comparison rejected</h3><p>Replay the original scenario with --contract. Keep the same call IDs and inputs. Compare two simulations or two recorded captures. Mixing origins is rejected.</p>
 <h3>No conflicts appeared</h3><p>Check eligible calls and failed records. Try repeated writes to a shared key. A zero count only describes this particular sample.</p>
-<h3>Agent tools missing</h3><p>Run mcp-config again and check the absolute paths. Use Node 24 and restart the client. The explorer alone does not launch a local MCP server.</p>
+<h3>Agent tools missing</h3><p>Check that the client can launch npx and reach npm on first use. Use Node 24 and restart the client. The explorer alone does not launch a local MCP server.</p>
 <a href="#start">Back to quickstart ↑</a>
 </section>
 </main></div></body></html>

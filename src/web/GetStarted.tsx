@@ -124,28 +124,27 @@ function Comparison() {
 function Setup({ mcp }: { mcp: boolean }) {
   return (
     <>
-      <small>@collide-official/cli · Preview · Node 24</small>
+      <small>@collide-official/cli · 0.1.0 · Node 24</small>
       <h2>{mcp ? 'Connect your coding agent' : 'Profile a contract'}</h2>
       {mcp ? (
         <>
-          <p>Save the archive without extracting it. Open a terminal in the download folder.</p>
-          <a className="get-file" download="collide-preview.tgz" href={archive}><Download />Download preview</a>
-          <p>Install locally, then print the configuration for this machine.</p>
-          <Snippet label="install" text="npm install --ignore-scripts --prefix ./collide-tools ./collide-preview.tgz" />
-          <Snippet label="configuration command" text="node ./collide-tools/node_modules/collide-soroban-preview/scripts/start.mjs mcp-config" />
-          <p>Add the printed entry to your client’s stdio settings. Keep the folder in place, restart the client and try this prompt.</p>
+          <p>Merge this entry into your local MCP client settings. npm downloads COLLIDE on first use.</p>
+          <Snippet label="MCP configuration" text={JSON.stringify({
+            mcpServers: { collide: { command: 'npx', args: ['--yes', '@collide-official/cli@0.1.0', 'mcp'] } },
+          }, null, 2)} />
+          <p>Restart your client, check for four tools and try this prompt.</p>
           <Snippet label="prompt" text="Use COLLIDE to compare the global and partitioned voting examples. Why did vote000 and vote001 stop colliding?" />
           <a href="/docs#mcp">MCP tool reference →</a>
         </>
       ) : (
         <>
-          <p>Run the hosted preview in your terminal. npm downloads the CLI and its dependencies on first use. The demo uses saved simulations.</p>
-          <Snippet label="demo" text="npx --yes https://collide.rafliad.site/collide-preview.tgz demo" />
+          <p>Run COLLIDE from npm in your terminal. npm downloads the CLI and its dependencies on first use. The demo uses saved simulations.</p>
+          <Snippet label="demo" text="npx --yes @collide-official/cli@0.1.0 demo" />
           <p>Append a contract ID after profile to discover its methods and generate calls. Without an ID, press Enter for four votes. Use public inputs only. Calls go to Stellar Testnet.</p>
-          <Snippet label="profile" text="npx --yes https://collide.rafliad.site/collide-preview.tgz profile" />
+          <Snippet label="profile" text="npx --yes @collide-official/cli@0.1.0 profile" />
           <p>Choose Compare for two workloads or Import JSON for one. Open <code>collide-profile/capture.json</code>.</p>
           <a className="get-file" download="collide-preview.tgz" href={archive}><Download />Download preview</a>
-          <p>Prefer a local copy? Replace the URL with <code>./collide-preview.tgz</code> in the download folder.</p>
+          <p>For the development preview, replace the package name and version with <code>./collide-preview.tgz</code> in the download folder.</p>
           <a href="/docs#profile">Profile another deployment →</a>
         </>
       )}

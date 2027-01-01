@@ -2,13 +2,30 @@
 
 The structured analyze_batch result includes advice for up to three hotspots. Match hotspotIndex to the zero-based ranking. remainingPairs models ignoring just that key. For comparisons, use the same origin, call IDs, methods, source accounts and arguments.
 
-In the explorer, select **Get started → MCP** to download the standalone preview and copy the local installation commands. The checkout instructions below are an alternative.
+## Start from npm
+
+With Node 24 and npm installed, merge this entry into your client settings. You can also copy it from **Get started → MCP**. Restart the client after saving. The first launch downloads the package. The server runs locally over stdio.
+
+```json
+{
+  "mcpServers": {
+    "collide": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "@collide-official/cli@0.1.0",
+        "mcp"
+      ]
+    }
+  }
+}
+```
 
 [Capture footprints from Testnet simulation or recorded calls](capture.md) and pass the resulting JSON directly to the tools below. You can [run the same comparison in a terminal](cli.md).
 
 Use a local MCP client that supports stdio. The web demo runs independently. No wallet, API key, hosted service or browser is needed for the bundled examples.
 
-## Install and connect
+## Alternative installation from source
 
 Use Node.js 24 and npm. From a terminal run the following commands, skipping the clone if you already have the project.
 

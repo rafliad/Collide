@@ -57,7 +57,7 @@ Open Get started for a recorded demo, standalone CLI download and local MCP setu
 
 ### P4.8 · Distribution
 
-Use the hosted archive for one-command access. [Prepare the npm release](release.md) with a controlled scope. Completion requires a verified public installation by registry name. Hosted access remains separate and needs a privacy model for submitted workloads, request limits and an explicit retention policy.
+Use the verified npm release @collide-official/cli@0.1.0 for the CLI and local stdio MCP. Keep the preview archive available for testing. [Release process](release.md). Hosted MCP access remains separate and needs a privacy model for submitted workloads, request limits and an explicit retention policy.
 
 ## Demo sequence
 
