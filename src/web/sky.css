@@ -51,7 +51,7 @@
     height: 34px;
   }
   & header .brand span,
-  & header .actions svg:not(button svg),
+  & header .actions .switch-view svg,
   & header .switch-view:first-child {
     display: none;
   }
