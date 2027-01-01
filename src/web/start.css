@@ -105,8 +105,8 @@ dialog.start-panel {
   .mini-map button { padding: 8px; }
 }
 @media (max-width: 380px) {
-  :root header .wrap .brand svg { display: none; }
-  :root header .wrap .brand { font-size: 13px; }
+  :root header .wrap .brand img { width: 20px; height: 20px; }
+  :root header .wrap .brand { font-size: 0; gap: 0; }
 }
 @media (max-width: 450px) {
   :root:has(.voting[open]) header a[href="#voting"],

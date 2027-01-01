@@ -25,6 +25,8 @@ try {
     await docsPage.goto(new URL('/docs', url).href)
     await docsPage.getByRole('heading', { name: 'Find your first conflict' }).waitFor({timeout:5000})
     assert.equal(await docsPage.locator('nav a').count(), 9)
+    assert.equal(await docsPage.locator('.brand img').getAttribute('src'), '/collide.svg')
+    assert.equal(await docsPage.locator('link[rel=icon]').getAttribute('href'), '/collide.svg')
     assert(await docsPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await docsPage.getByRole('searchbox').fill('mcp-config')
     await docsPage.getByRole('link', { name: 'MCP for coding agents' }).click({timeout:3000})
@@ -163,6 +165,7 @@ try {
   assert.equal(await inspector.isVisible(), false)
   assert.equal(await reasons.count(), 6)
   assert.equal(await sky.locator('#arrival').isVisible(), false)
+  assert.equal(await sky.locator('.brand img').getAttribute('src'), '/collide.svg')
   const draws = await sky.evaluate(() => window.draws)
   assert(draws > 0 && draws <= 20, 'Recorded galaxy draw calls: ' + draws)
   // Click the planet below its label, away from its incident lines.

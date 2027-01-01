@@ -3,8 +3,7 @@ body{margin:0;color:#b8c2d1;font:16px/1.72 system-ui,sans-serif;overflow-wrap:an
 a{color:#ffbb91;text-underline-offset:4px}a:hover{color:white}
 header{position:sticky;top:0;z-index:2;background:#090c12f5;border-bottom:1px solid #262c37;height:66px;display:flex;align-items:center;gap:18px;padding:0 max(5vw,calc((100vw - 1120px)/2));font-size:14px}
 header a,nav a{text-decoration:none}header span{border-left:1px solid #394250;padding-left:18px;margin-right:auto}
-.brand{color:white;letter-spacing:.16em;font-weight:700;display:flex;align-items:center;gap:11px}
-i,i:after{display:block;width:25px;height:13px;border:1px solid #ffad80;border-radius:50%;transform:rotate(-32deg)}i:after{content:"";transform:rotate(64deg)}
+.brand{color:white;letter-spacing:.06em;font-weight:730;display:flex;align-items:center;gap:11px}
 .layout{width:min(90%,1120px);margin:auto;display:grid;grid-template-columns:244px minmax(0,740px);gap:clamp(32px,7vw,110px)}
 aside{position:sticky;top:96px;align-self:start;max-height:calc(100dvh - 112px);overflow:auto;font-size:14px}
 input{font:inherit;background:#11161e;border:1px solid #303847;border-radius:9px;padding:10px 12px;width:100%;margin-bottom:18px}

@@ -38,14 +38,18 @@ body {
   animation-delay: 0.15s;
 }
 .signature strong {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
   font:
     700 clamp(27px, min(8vw, 10vh), 76px) / 1 'Inter Variable',
     sans-serif;
   padding-left: 0.15em;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.06em;
   color: #f8faff;
   animation: assemble 1.45s cubic-bezier(0.16, 0.84, 0.21, 1) both;
 }
+.signature img { width: 1.4em; height: 1.4em; }
 .signature i {
   position: absolute;
   width: 2%;
