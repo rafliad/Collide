@@ -503,3 +503,13 @@
     display: contents;
   }
 }
+
+@media (max-width: 520px) {
+  :root:has(.analysis:not([hidden]) .observatory):not(:has(.voting[open])) header {
+    inset-inline: 8px;
+    & .wrap { gap: 4px; }
+    & .wrap .brand { font-size: 0; gap: 0; }
+    & .wrap .actions .switch-view { padding-inline: 4px; font-size: 12px; }
+    & .wrap .actions { gap: 0; }
+  }
+}
