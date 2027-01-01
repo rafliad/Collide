@@ -1,12 +1,12 @@
 # From a Testnet contract address to a comparison
 
-Use Node 24. Run these commands beside the new preview archive. From a built checkout you can replace `npx --yes ./collide-preview.tgz` with `node scripts/start.mjs`.
+Use Node 24. Use npm in a fresh folder. From a built checkout you can replace `npx --yes @collide-official/cli@0.1.0` with `node scripts/start.mjs`.
 
 ## Discover a contract and generate votes
 
 ```sh
-npx --yes ./collide-preview.tgz discover CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE --json
-npx --yes ./collide-preview.tgz profile CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE --out baseline
+npx --yes @collide-official/cli@0.1.0 discover CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE --json
+npx --yes @collide-official/cli@0.1.0 profile CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE --out baseline
 ```
 
 The first command lists methods and input types via the Stellar SDK on Testnet. The second discovers the interface again and walks you through a workload. For the example above, use these responses in order.
@@ -25,8 +25,8 @@ Generation varies one argument while holding the others fixed. Synthetic address
 ## Check a change
 
 ```sh
-npx --yes ./collide-preview.tgz profile baseline/scenario.json --contract CD72KPB7HXMBOJY4ITLVKJ4TQTD4IELRL25QVX77F423TLB5L6KZ3SBQ --out candidate
-npx --yes ./collide-preview.tgz compare baseline/capture.json candidate/capture.json --html comparison.html
+npx --yes @collide-official/cli@0.1.0 profile baseline/scenario.json --contract CD72KPB7HXMBOJY4ITLVKJ4TQTD4IELRL25QVX77F423TLB5L6KZ3SBQ --out candidate
+npx --yes @collide-official/cli@0.1.0 compare baseline/capture.json candidate/capture.json --html comparison.html
 ```
 
 Open comparison.html locally. The report contains no scripts or remote resources. Or open **Get started → Compare** in the explorer and choose both captures. The saved voting example works offline without the deployments. The comparison accepts two synthetic workloads or two captures with matching origins, IDs, methods, sources and encoded arguments. Ensure equivalent initial conditions yourself. The two deployments may be observed at different ledgers.

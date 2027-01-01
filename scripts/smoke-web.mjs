@@ -28,12 +28,13 @@ try {
     assert.equal(await docsPage.locator('.brand img').getAttribute('src'), '/collide.svg')
     assert.equal(await docsPage.locator('link[rel=icon]').getAttribute('href'), '/collide.svg')
     assert(await docsPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-    await docsPage.getByRole('searchbox').fill('mcp-config')
+    await docsPage.getByRole('searchbox').fill('mcpServers')
     await docsPage.getByRole('link', { name: 'MCP for coding agents' }).click({timeout:3000})
     await docsPage.reload()
     assert.equal(new URL(docsPage.url()).hash, '#mcp')
     await docsPage.locator('#mcp button').first().click({timeout:3000})
-    assert.match(await docsPage.evaluate(() => navigator.clipboard.readText()), /mcp-config/)
+    assert.deepEqual(JSON.parse(await docsPage.evaluate(() => navigator.clipboard.readText())).mcpServers.collide,
+      { command: 'npx', args: ['--yes', '@collide-official/cli@0.1.0', 'mcp'] })
   }
   await docsPage.close()
   await context.route('**/*', (route) => {
@@ -141,7 +142,7 @@ try {
   await matrix.getByText('New peers · vote1, vote2, vote3', { exact: true }).waitFor()
   await setupAction('CLI')
   await setupAction('Copy profile')
-  assert.equal(await sky.evaluate(() => navigator.clipboard.readText()), 'npx --yes https://collide.rafliad.site/collide-preview.tgz profile')
+  assert.equal(await sky.evaluate(() => navigator.clipboard.readText()), 'npx --yes @collide-official/cli@0.1.0 profile')
   const downloaded = sky.waitForEvent('download')
   await dialog.getByRole('link', { name: 'Download preview' }).click()
   const file = await downloaded
@@ -222,8 +223,9 @@ try {
   await setup.click()
   await setupAction('MCP')
   assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth))
-  await setupAction('Copy configuration command')
-  assert.match(await sky.evaluate(() => navigator.clipboard.readText()), /start.mjs mcp-config$/)
+  await setupAction('Copy MCP configuration')
+  assert.deepEqual(JSON.parse(await sky.evaluate(() => navigator.clipboard.readText())).mcpServers.collide,
+      { command: 'npx', args: ['--yes', '@collide-official/cli@0.1.0', 'mcp'] })
   await sky.keyboard.press('Escape')
   await dialog.waitFor({ state: 'hidden' })
   await reasons.filter({ hasText: '3' }).first().click()

@@ -243,3 +243,7 @@ Review by importing the two saved vote captures, inspecting the shared counter a
 ## P4.19 Direct documentation navigation
 
 2027-01-01 · Review pending. Docs opens the first-party guide, GitHub opens the repository, and Get started retains the notices. Map controls and color meanings are in /docs#explorer. Verify desktop and phone navigation in browser smoke tests.
+
+## P4.20 Public npm onboarding
+
+2027-01-02 · Registry install verified, reviewer pending. Ran npx --yes @collide-official/cli@0.1.0 demo and init with a fresh cache on Node 24. Saved simulation results went from six conflicting pairs to zero. Loaded the exact documentation configuration via stdio from the warm cache offline, listed all four tools and called compare_batches on synthetic votes (4,950 to 1,200 pairs). The preview remains a separate development download. No hosted MCP endpoint is advertised.
