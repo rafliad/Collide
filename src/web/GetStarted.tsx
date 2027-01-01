@@ -168,6 +168,7 @@ export function GetStarted({ example }: { example: Model }) {
         </div>
         {path === 'Demo' ? <Demo example={example} /> : path === 'Compare' ? <Comparison /> : <Setup key={path} mcp={path === 'MCP'} />}
         <a href="/docs" style={{color: "#ffbd92"}}>Developer docs →</a>
+        {' · '}<a href={new URL('../../THIRD-PARTY-NOTICES.txt', import.meta.url).href}>Licenses</a>
       </dialog>, document.body)}
     </>
   )

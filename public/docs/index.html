@@ -33,6 +33,9 @@ npx --yes ./collide-preview.tgz init</pre>
 </section>
 <section id="explorer">
 <small>02 / Concepts</small><h2>Read the explorer</h2>
+<h3>Reading the map</h3>
+<p>Gold stars represent contested keys. Larger stars affect more pairs. Coral calls have conflicts and blue calls are isolated. A number on a line counts distinct causes.</p>
+<p>Drag to orbit, pinch or scroll to zoom and right-drag to pan. Faint orbits guide placement. Choose a line, number or table row to compare permissions. Expand identifiers for the full bytes. Select a ranked key to highlight affected pairs and model its removal.</p>
 <p>A footprint lists the ledger entries a transaction requests permission to read or write. Two readers can share a key. If either call requests write access to that shared key, the pair has a potential conflict. Multiple shared keys still count as one pair.</p>
 <p>Open <a href="/?example=6470855">the saved ledger</a>. Select a connection to inspect every shared cause. Exclude Balance to see six pairs fall to three. Reset to restore the original graph. Exclusion models ignoring one key. It cannot establish that removing it would preserve contract behavior.</p>
 <p>Use <b>Data</b> to load a Testnet ledger or import JSON. Check coverage first. Failed and unrelated transactions are excluded from eligible calls. Ledger history may expire. Saved examples work without live RPC access.</p>
