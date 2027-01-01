@@ -239,3 +239,7 @@ Review by importing the two saved vote captures, inspecting the shared counter a
 ## P4.18 Shared identity
 
 2027-01-01 · Review pending. Explorer, arrival animation, docs and both favicons reference /collide.svg. Verify the header mark remains visible on narrow phones. Browser assertions check the shared path on both pages.
+
+## P4.19 Direct documentation navigation
+
+2027-01-01 · Review pending. Docs opens the first-party guide, GitHub opens the repository, and Get started retains the notices. Map controls and color meanings are in /docs#explorer. Verify desktop and phone navigation in browser smoke tests.

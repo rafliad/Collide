@@ -9,7 +9,6 @@ import {
   ArrowRight,
   X,
   Activity,
-  CircleHelp,
   Puzzle as PuzzleIcon,
 } from 'lucide-react'
 import { unpack, type pack } from './recorded.js'
@@ -293,7 +292,6 @@ function App() {
   }, [panel])
   const batch = model?.batch
   const synthetic = batch?.kind === 'synthetic'
-  const help = useRef<HTMLDialogElement>(null)
   return (
     <>
       <header>
@@ -327,41 +325,16 @@ function App() {
               )}
             </a>
             <GetStarted example={example} />
-            <button hidden={playing} onClick={() => help.current?.showModal()}>
-              <CircleHelp />
-              Guide
-            </button>
+            <a className="switch-view docs-link" href="/docs">Docs</a>
+            <a className="repo-link" href="https://github.com/rafliad/Collide"
+              target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.24.83 1.24.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.66 7.66 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.74-3.65 3.94.29.25.54.74.54 1.49v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/>
+              </svg>
+            </a>
           </nav>
         </div>
       </header>
-      <dialog aria-label="Guide" ref={help}>
-        <div className="between">
-          <h2>Reading the map</h2>
-          <button aria-label="Close" onClick={() => help.current?.close()}>
-            <X />
-          </button>
-        </div>
-        <p>
-          Gold stars represent contested keys. Larger stars affect more pairs. Coral calls have
-          conflicts and blue calls are isolated. A line connects two calls when they share a key and at
-          least one requests write access. The number counts distinct causes.
-        </p>
-        <p>
-          Drag to orbit, pinch or scroll to zoom and right-drag to pan. Faint orbits only guide
-          placement. Choose a line, number or table row to compare permissions. Expand identifiers for
-          the full bytes. Select a ranked key to highlight affected pairs and model its removal.
-        </p>
-        <p>
-          Write permission includes reading. A conflict does not prove a value changed or predict
-          latency.
-        </p>
-        <footer>
-          <a href="https://github.com/rafliad/Collide">GitHub</a>
-          <a href="/docs">Docs</a>
-          <a href="/docs#cli">CLI guide</a>
-          <a href={new URL('../../THIRD-PARTY-NOTICES.txt', import.meta.url).href}>Licenses</a>
-        </footer>
-      </dialog>
       {playing && (
         <Suspense fallback={<p role="status" className="notice">Loading puzzle…</p>}>
           <Puzzle />

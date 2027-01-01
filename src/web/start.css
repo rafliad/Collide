@@ -124,3 +124,19 @@ dialog.start-panel {
 @media (max-width: 460px) {
   .start-panel .path-picker button { padding: 9px 6px; font-size: 12px; }
 }
+
+:root header .actions .repo-link {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 40px;
+  color: #d6e1f4;
+  border-radius: 9px;
+}
+:root header .actions .repo-link svg { display: block; }
+:root header .actions .repo-link:hover { color: white; background: #ffffff15; }
+@media (max-width: 480px) {
+  :root header .wrap .brand { font-size: 0; gap: 0; }
+  :root header .actions .repo-link { width: 32px; }
+  :root header .wrap .actions .docs-link { font-size: 13px; padding-inline: 6px; }
+}
