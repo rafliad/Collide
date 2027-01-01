@@ -360,7 +360,6 @@ function App() {
           <a href="https://github.com/rafliad/Collide">GitHub</a>
           <a href="https://github.com/rafliad/Collide/tree/master/docs">Docs</a>
           <a href="https://github.com/rafliad/Collide/blob/master/docs/cli.md">CLI guide</a>
-          <a href="https://github.com/Interspace-Ventures/cosmograph">Cosmograph credit</a>
           <a href={new URL('../../THIRD-PARTY-NOTICES.txt', import.meta.url).href}>Licenses</a>
         </footer>
       </dialog>
