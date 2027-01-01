@@ -28,9 +28,10 @@
     "capture": "node scripts/capture.mjs",
     "mcp:config": "node scripts/mcp-config.mjs",
     "smoke:mcp": "node scripts/smoke-mcp.mjs",
+    "smoke:remote": "node scripts/smoke-remote.mjs",
     "smoke:live": "tsc -p tsconfig.build.json && node scripts/smoke-live.mjs",
     "bench": "tsc -p tsconfig.build.json && node scripts/bench.mjs",
-    "verify": "npm run check:oracle && npm run typecheck && npm run lint && npm run check:hosted-build && npm test && npm run check:fixture && npm run smoke:cli && node scripts/smoke-voting.mjs && vite build && npm run pack:preview -- --web",
+    "verify": "npm run check:oracle && npm run typecheck && npm run lint && npm run check:hosted-build && npm test && npm run check:fixture && npm run smoke:cli && npm run smoke:remote && node scripts/smoke-voting.mjs && vite build && npm run pack:preview -- --web",
     "check:hosted-build": "node scripts/check-hosted-build.mjs"
   },
   "dependencies": {

@@ -27,7 +27,7 @@ const local = z.discriminatedUnion('kind', [
     calls: z.array(z.strictObject({ id, readOnly: keys, readWrite: keys })).max(200),
   }),
 ])
-const source = z.discriminatedUnion('kind', [...recorded, ...local.options])
+export const source = z.discriminatedUnion('kind', [...recorded, ...local.options])
 const comparison = z.strictObject({ baseline: local, candidate: local })
 const ranking = z.strictObject({ source, offset: z.int().min(0).max(10000).optional() })
 export type Source = z.infer<typeof source>
@@ -40,7 +40,7 @@ const inspection = z.strictObject({
   offset: z.int().min(0).max(256).optional(),
 })
 
-function tool(name: string, description: string, schema: z.ZodObject): Tool {
+export function tool(name: string, description: string, schema: z.ZodObject): Tool {
   return {
     name,
     description,

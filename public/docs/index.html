@@ -93,6 +93,8 @@ npx --yes @collide-official/cli@0.1.0 compare collide-starter/before.json collid
 </section>
 <section id="mcp">
 <small>07 / Integrations</small><h2>MCP for coding agents</h2>
+<p><a href="#remote">Skip to remote setup ↓</a></p>
+<h3>Local · stdio</h3>
 <p>Merge the collide entry into your client’s mcpServers settings. The server runs locally over stdio. npm downloads the package on first use.</p>
 <pre>{
   "mcpServers": {
@@ -108,6 +110,26 @@ npx --yes @collide-official/cli@0.1.0 compare collide-starter/before.json collid
 }</pre>
 <p>For clients with separate fields, use npx as the command and the three arguments above in order. Restart the client and verify four tools appear.</p>
 <dl><dt>analyze_batch</dt><dd>Send source and optionally excludeKey. Check coverage, hotspots and remaining pairs.</dd><dt>find_hotspots</dt><dd>Send source and optional offset. Follow nextOffset for more results.</dd><dt>inspect_pair</dt><dd>Provide source, left and right call IDs. Inspect permissions on each shared key.</dd><dt>compare_batches</dt><dd>Pass baseline and candidate as JSON objects, not file paths. Inspect impact.calls for new peers.</dd></dl>
+<h3 id="remote">Remote · Streamable HTTP</h3>
+<p>Choose Add remote server in a compatible client. Name it COLLIDE, choose Streamable HTTP with no authentication and paste this URL. A browser tab alone cannot run MCP. If you see 503, use the local setup above.</p>
+<pre>https://collide.rafliad.site/mcp</pre>
+<p>Check for ten tools. The four above also run remotely. The six additional tools work with public Testnet inputs.</p>
+<dl><dt>discover_contract</dt><dd>Supply a deployed contract ID to list its methods and supported inputs.</dd>
+<dt>generate_workload</dt><dd>Choose a method, a public source account and an argument to vary. Review the generated scenario before simulation.</dd>
+<dt>simulate_workload</dt><dd>Send the scenario for unsigned simulations. Use the returned capture as the source for analysis.</dd>
+<dt>profile_contract</dt><dd>Discover, generate, simulate and analyze together. For example, send these arguments to profile_contract.</dd></dl>
+<pre>{
+  "contract": "CBNS4PUG5R55D5BF4QYHRTWEPUNYGE5WJESNFSLEODLTMOKICZUS7ESE",
+  "method": "vote",
+  "source": "GDUD5PFO6DZNUSFJFOFRVJ5CWORK5STYZWWL4KN4HJVU5GPW6XD4BIVZ",
+  "count": 4,
+  "vary": "voter",
+  "constants": { "candidate": 7 }
+}</pre>
+<dl><dt>get_recommendations</dt><dd>Pass a source for hotspot advice. Check read costs and consistency before changing the contract.</dd>
+<dt>get_documentation</dt><dd>Choose start, profile, checks, mcp or privacy.</dd></dl>
+<p><b>Privacy and limits.</b> Only send public inputs. Remote requests reach Vercel. Discovery and simulations contact Stellar Testnet. The application keeps no workload history. Hashed address counters expire after 60 seconds. Hosting and RPC providers may retain logs. Use local stdio for private workloads.</p>
+<p>Allow 30 requests per minute per IP, including at most five simulation or profiling requests. Each simulation workload supports up to ten calls. Reduce payloads over 1 MiB or results over 64 KiB. Wait a minute after a 429.</p>
 <h3>Try this prompt</h3>
 <pre>Compare the global and partitioned voting examples with COLLIDE. Inspect vote000 and vote001 in both layouts. Explain the read trade-off.</pre>
 <p>The 100-call synthetic example goes from 4,950 to 1,200 pairs. It uses a different workload from the four Testnet votes.</p>

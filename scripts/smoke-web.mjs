@@ -223,6 +223,8 @@ try {
   await setup.click()
   await setupAction('MCP')
   assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth))
+  await setupAction('Copy remote MCP URL')
+  assert.equal(await sky.evaluate(() => navigator.clipboard.readText()), 'https://collide.rafliad.site/mcp')
   await setupAction('Copy MCP configuration')
   assert.deepEqual(JSON.parse(await sky.evaluate(() => navigator.clipboard.readText())).mcpServers.collide,
       { command: 'npx', args: ['--yes', '@collide-official/cli@0.1.0', 'mcp'] })

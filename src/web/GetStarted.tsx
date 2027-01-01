@@ -128,6 +128,11 @@ function Setup({ mcp }: { mcp: boolean }) {
       <h2>{mcp ? 'Connect your coding agent' : 'Profile a contract'}</h2>
       {mcp ? (
         <>
+          <h3>Remote · Streamable HTTP</h3>
+          <p>Use a remote MCP client with the URL below. Public Testnet data only. If the service returns 503, use local setup.</p>
+          <Snippet label="remote MCP URL" text="https://collide.rafliad.site/mcp" />
+          <a href="/docs#remote">Remote tools, limits and privacy →</a>
+          <h3>Local · stdio</h3>
           <p>Merge this entry into your local MCP client settings. npm downloads COLLIDE on first use.</p>
           <Snippet label="MCP configuration" text={JSON.stringify({
             mcpServers: { collide: { command: 'npx', args: ['--yes', '@collide-official/cli@0.1.0', 'mcp'] } },
