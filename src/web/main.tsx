@@ -358,8 +358,8 @@ function App() {
         </p>
         <footer>
           <a href="https://github.com/rafliad/Collide">GitHub</a>
-          <a href="https://github.com/rafliad/Collide/tree/master/docs">Docs</a>
-          <a href="https://github.com/rafliad/Collide/blob/master/docs/cli.md">CLI guide</a>
+          <a href="/docs">Docs</a>
+          <a href="/docs#cli">CLI guide</a>
           <a href={new URL('../../THIRD-PARTY-NOTICES.txt', import.meta.url).href}>Licenses</a>
         </footer>
       </dialog>

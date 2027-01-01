@@ -19,6 +19,21 @@ try {
   )
   const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })
   const errors = []
+  const docsPage = await context.newPage()
+  for (const width of [390, 1280]) {
+    await docsPage.setViewportSize({ width, height: 840 })
+    await docsPage.goto(new URL('/docs', url).href)
+    await docsPage.getByRole('heading', { name: 'Find your first conflict' }).waitFor({timeout:5000})
+    assert.equal(await docsPage.locator('nav a').count(), 9)
+    assert(await docsPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await docsPage.getByRole('searchbox').fill('mcp-config')
+    await docsPage.getByRole('link', { name: 'MCP for coding agents' }).click({timeout:3000})
+    await docsPage.reload()
+    assert.equal(new URL(docsPage.url()).hash, '#mcp')
+    await docsPage.locator('#mcp button').first().click({timeout:3000})
+    assert.match(await docsPage.evaluate(() => navigator.clipboard.readText()), /mcp-config/)
+  }
+  await docsPage.close()
   await context.route('**/*', (route) => {
     if (route.request().url().startsWith(url)) return route.continue()
     errors.push(route.request().url())
@@ -137,7 +152,7 @@ try {
   await skyButton('Guide').click()
   const guide = sky.getByRole('dialog', { name: 'Guide' })
   assert.equal(await guide.getByRole('link', { name: 'CLI guide' }).getAttribute('href'),
-    'https://github.com/rafliad/Collide/blob/master/docs/cli.md')
+    '/docs#cli')
   await guide.getByRole('button', { name: 'Close' }).click()
   const inspector = sky.locator('#inspector')
   const fullViewport = () => sky.waitForFunction(() => {
